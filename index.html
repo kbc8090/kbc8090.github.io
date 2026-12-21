@@ -54,7 +54,7 @@
 	--g2: oklch(calc(var(--l2) * 0.84) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
-	--groove: color-mix(in oklab, var(--c2) 30%, #000);
+	--groove: oklch(0.165 calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
 	--cell: 56px; /* grid size, also read by main.js */
