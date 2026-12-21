@@ -32,7 +32,7 @@ document.querySelector('.colors').addEventListener('click', () => {
 	root.style.setProperty('--h2', hues.h2);
 });
 
-/* ---------- Menu: the lit piece of border goes to the hovered link,
+/* ---------- Menu: the line of light goes to the hovered link,
    or rests under the section you are reading ---------- */
 const menu = document.querySelector('.menu');
 const lit = document.querySelector('.lit');
@@ -45,9 +45,7 @@ function light() {
 	lit.classList.toggle('on', Boolean(link));
 	if (!link) return;
 	const a = link.getBoundingClientRect();
-	const middle = a.left - menu.getBoundingClientRect().left - menu.clientLeft + a.width / 2;
-	// Stop short of the rounded corner: the light is 100px wide, the corner 18px
-	lit.style.setProperty('--to', `${Math.min(middle, menu.clientWidth - 68)}px`);
+	lit.style.setProperty('--to', `${a.left - menu.getBoundingClientRect().left + a.width / 2}px`);
 }
 const point = (link) => { pointed = link; light(); };
 for (const link of links) {

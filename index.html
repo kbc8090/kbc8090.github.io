@@ -104,19 +104,23 @@ a { color: inherit; }
 .grid-lines canvas { display: block; }
 
 /* ---------- Floating menu ---------- */
-.menu {
-	position: sticky;
-	top: 14px;
-	z-index: 10;
-	width: 90%;
-	margin: 14px auto 0;
+.menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; }
+/* The glass: solid behind the links, then blur, tint and border all dissolve below them.
+   It is its own layer so the fade never touches the text. */
+.menu::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 -34px;
+	z-index: -1;
+	border: 1px solid #ffffff2b;
 	border-radius: 18px;
-	background: #171a2280;
+	background: #171a228c;
+	background-clip: padding-box;
 	-webkit-backdrop-filter: blur(16px) saturate(1.7);
 	backdrop-filter: blur(16px) saturate(1.7);
-	background-clip: padding-box;
-	border: 1px solid var(--line);
-	box-shadow: 0 12px 40px #0008;
+	-webkit-mask-image: linear-gradient(#000 52px, #000000a6 66px, #0000003d 80px, transparent);
+	mask-image: linear-gradient(#000 52px, #000000a6 66px, #0000003d 80px, transparent);
+	pointer-events: none;
 }
 .menu nav { display: flex; align-items: center; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
 .menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); transition: color 0.2s; }
@@ -127,6 +131,8 @@ a { color: inherit; }
 .colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .colors circle { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .colors circle:first-of-type { fill: var(--c1); }
+/* Without this the blend below isolates the whole menu, and its glass stops blurring the page */
+.colors svg { isolation: isolate; }
 .colors circle:last-of-type { fill: var(--c2); mix-blend-mode: screen; }
 .colors:hover circle:first-of-type { transform: translateX(-1.5px); }
 .colors:hover circle:last-of-type { transform: translateX(1.5px); }
@@ -151,14 +157,14 @@ a { color: inherit; }
 }
 .colors:focus-visible .tip { opacity: 1; transform: none; }
 @media (hover: hover) { .colors:hover .tip { opacity: 1; transform: none; } }
-/* A piece of the menu's border lights up and slides to the link you point at */
+/* A short line of light that slides to the link you point at */
 .lit {
 	position: absolute;
 	left: 0;
-	bottom: -1px;
-	width: 100px;
+	bottom: 9px;
+	width: 56px;
 	height: 1px;
-	margin-left: -50px;
+	margin-left: -28px;
 	opacity: 0;
 	background: linear-gradient(90deg, transparent, var(--c1), var(--mid), var(--c2), transparent);
 	transform: translateX(var(--to, 0px));
@@ -168,7 +174,7 @@ a { color: inherit; }
 .lit::after {
 	content: "";
 	position: absolute;
-	inset: -22px 0 0;
+	inset: -14px 0 0;
 	background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--mid) 30%, transparent), transparent);
 }
 .lit.on { opacity: 1; }
@@ -295,7 +301,8 @@ footer a:hover { color: var(--ink); }
 	.track { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-	.menu, .boxed { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+	.menu::before, .boxed { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
+	.menu::before { bottom: 0; }
 }
 </style>
 <script src="main.js" defer></script>
