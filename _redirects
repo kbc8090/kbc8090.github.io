@@ -1,0 +1,27 @@
+# Read by Cloudflare Pages. The old site lives in /old now, so send its former addresses there.
+# Pages with and without .html are both listed, as Cloudflare serves them without it.
+/Xresources /old/Xresources 301
+/archcommand.txt /old/archcommand.txt 301
+/archlinux.png /old/archlinux.png 301
+/archlogo.png /old/archlogo.png 301
+/gradient.js /old/gradient.js 301
+/operatormonofont.png /old/operatormonofont.png 301
+/style.css /old/style.css 301
+/style2.css /old/style2.css 301
+/wall.jpg /old/wall.jpg 301
+/fonts/FiraCode-Medium.woff2 /old/fonts/FiraCode-Medium.woff2 301
+/fonts/IndustryTGBold.woff2 /old/fonts/IndustryTGBold.woff2 301
+/fonts/Invention.woff2 /old/fonts/Invention.woff2 301
+/fonts/JetBrainsMono-Medium.woff2 /old/fonts/JetBrainsMono-Medium.woff2 301
+/fonts/OperatorMono-Medium.woff2 /old/fonts/OperatorMono-Medium.woff2 301
+/font /old/font 301
+/font.html /old/font 301
+/grad /old/grad 301
+/grad.html /old/grad 301
+/index2 /old/index2 301
+/index2.html /old/index2 301
+/fonts/fonts /old/fonts/fonts 301
+/fonts/fonts.html /old/fonts/fonts 301
+/fonts /old/fonts/ 301
+/fonts/ /old/fonts/ 301
+/fonts/index.html /old/fonts/ 301

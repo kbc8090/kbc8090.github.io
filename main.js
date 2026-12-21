@@ -59,7 +59,8 @@ function light() {
 const point = (link) => { pointed = link; light(); };
 for (const link of links) {
 	link.addEventListener('pointerenter', () => point(link));
-	link.addEventListener('focus', () => point(link));
+	// Only for the keyboard: a tap also focuses, and would hold the light there while you scroll on
+	link.addEventListener('focus', () => link.matches(':focus-visible') && point(link));
 	link.addEventListener('blur', () => point(null));
 }
 menu.addEventListener('pointerleave', () => point(null));
@@ -80,7 +81,7 @@ function whereAmI() {
 }
 addEventListener('scroll', whereAmI, { passive: true });
 addEventListener('resize', () => { whereAmI(); light(); });
-document.fonts.ready.then(light);
+document.fonts.addEventListener('loadingdone', light);
 whereAmI();
 
 /* ---------- One clock for everything that moves ----------
@@ -108,7 +109,7 @@ function wake() {
 	before = touched;
 	requestAnimationFrame(tick);
 }
-for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(type, wake, { passive: true });
+for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
 calm.addEventListener('change', wake);
 
@@ -216,6 +217,7 @@ calm.addEventListener('change', wake);
 		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
 	});
 	new ResizeObserver(measure).observe(document.body);
+	document.fonts.addEventListener('loadingdone', measure); // the buttons change width, but the page may not
 	addEventListener('resize', measure);
 	calm.addEventListener('change', () => calm.matches && (layer.replaceChildren(), lines.length = 0));
 	measure();
@@ -236,14 +238,19 @@ if (track) {
 		const turn = ((h2 - h1 + 540) % 360) - 180; // the short way round the color wheel
 		return `oklch(${l1 + (l2 - l1) * t} ${k1 + (k2 - k1) * t} ${h1 + turn * t} / ${alpha})`;
 	};
-	let w, h, r, around, head = 0, seen = false;
+	let w, h, r, around, ratio, head = 0, seen = false;
 
 	const measure = () => {
-		const dpr = Math.max(1, devicePixelRatio || 1);
+		ratio = devicePixelRatio;
+		const dpr = Math.max(1, ratio || 1);
 		w = box.offsetWidth;
 		h = box.offsetHeight;
-		track.width = Math.round((w + EDGE * 2) * dpr);
-		track.height = Math.round((h + EDGE * 2) * dpr);
+		const [across, down] = [w, h].map((n) => Math.round((n + EDGE * 2) * dpr));
+		if (track.width === across && track.height === down) return;
+		// This also wipes the canvas, so make sure it is drawn again
+		track.width = across;
+		track.height = down;
+		wake();
 		pen.setTransform(dpr, 0, 0, dpr, 0, 0);
 		// Down the middle of the 1px border
 		r = parseFloat(getComputedStyle(box).borderTopLeftRadius) - 0.5;
@@ -307,11 +314,12 @@ if (track) {
 	};
 	steps.push((now, dt) => {
 		if (!seen) return;
+		if (ratio !== devicePixelRatio) measure(); // zoomed, or moved to another screen: the box itself stays the same size
 		head = (head + PACE * dt) % around;
 		paint(now);
 	});
 	new ResizeObserver(measure).observe(box);
-	new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
+	new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; }).observe(box); // the newest is last
 	calm.addEventListener('change', () => calm.matches && pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2));
 	measure();
 }

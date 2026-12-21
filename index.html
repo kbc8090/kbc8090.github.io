@@ -334,7 +334,8 @@ footer a:hover { color: var(--ink); }
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="main.js" defer></script>
+<!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
+<script src="main.js?v=2" defer></script>
 <!-- Loads the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
