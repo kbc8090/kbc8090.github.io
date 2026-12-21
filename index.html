@@ -54,6 +54,7 @@
 	--g2: oklch(calc(var(--l2) * 0.84) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
+	--groove: color-mix(in oklab, var(--c2) 30%, #000);
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
 	--cell: 56px; /* grid size, also read by main.js */
@@ -67,14 +68,14 @@
 	text-size-adjust: 100%;
 	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
 	scroll-behavior: smooth;
-	scrollbar-color: var(--bar) var(--bg); /* the handle, then the groove */
+	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
 	scroll-padding-top: 50px;
 }
 
 /* Older Safari does not know scrollbar-color */
 @supports not (scrollbar-color: auto) {
-	::-webkit-scrollbar { width: 14px; background: var(--bg); }
-	::-webkit-scrollbar-thumb { border: 3px solid var(--bg); border-radius: 9px; background: var(--bar); }
+	::-webkit-scrollbar { width: 14px; background: var(--groove); }
+	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
