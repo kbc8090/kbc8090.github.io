@@ -31,6 +31,10 @@
 /* Registered so the browser can glide from one hue to the next */
 @property --h1 { syntax: "<number>"; inherits: true; initial-value: 184; }
 @property --h2 { syntax: "<number>"; inherits: true; initial-value: 298; }
+@property --l1 { syntax: "<number>"; inherits: true; initial-value: 0.82; }
+@property --l2 { syntax: "<number>"; inherits: true; initial-value: 0.65; }
+@property --k1 { syntax: "<number>"; inherits: true; initial-value: 0.15; }
+@property --k2 { syntax: "<number>"; inherits: true; initial-value: 0.21; }
 
 :root {
 	color-scheme: dark;
@@ -39,17 +43,19 @@
 	--ink: #f1f3f7;
 	--soft: #aeb6c4;
 	--line: #ffffff1c;
-	/* Everything colored comes from these two hues. The button in the menu rolls new ones. */
-	--h1: 184;
-	--h2: 298;
-	--c1: oklch(0.82 0.15 var(--h1));
-	--c2: oklch(0.65 0.21 var(--h2));
+	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
+	   The button in the menu rolls new ones. */
+	--h1: 184; --l1: 0.82; --k1: 0.15;
+	--h2: 298; --l2: 0.65; --k2: 0.21;
+	--c1: oklch(var(--l1) var(--k1) var(--h1));
+	--c2: oklch(var(--l2) var(--k2) var(--h2));
 	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
-	--g1: oklch(0.64 0.19 var(--h1));
-	--g2: oklch(0.55 0.25 var(--h2));
+	--g1: oklch(calc(var(--l1) * 0.8) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
-	transition: --h1 0.7s ease, --h2 0.7s ease;
-	--cell: 56px; /* grid size */
+	transition: 0.7s ease;
+	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
+	--cell: 56px; /* grid size, also read by main.js */
 
 	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
 	font-optical-sizing: auto;
@@ -101,6 +107,11 @@ a { color: inherit; }
 		linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
 		linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
 }
+
+/* The snakes main.js draws along the grid. They sit in front of the page and are cut away wherever
+   something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
+.snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
+.snakes i { position: absolute; }
 
 /* ---------- Floating menu ---------- */
 .menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px #0009; }

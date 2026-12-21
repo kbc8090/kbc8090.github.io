@@ -31,21 +31,14 @@ for (const el of document.querySelectorAll('.flood')) {
 }
 
 /* ---------- Random colors ---------- */
-const hues = { h1: 184, h2: 298 };
+const colors = { h1: 184, l1: 0.82, k1: 0.15, h2: 298, l2: 0.65, k2: 0.21 };
 document.querySelector('.colors').addEventListener('click', () => {
-	const middle = (hues.h1 + hues.h2) / 2;
-	let start, span;
-	// Two hues a fair way apart, from everything except the muddy yellows and olives
-	// (70 to 138), and never close to the pair already showing.
-	do {
-		span = between(70, 130);
-		start = between(138, 430 - span);
-	} while (Math.abs(start + span / 2 - middle) < 45);
-	const flip = Math.random() < 0.5;
-	hues.h1 = flip ? start + span : start;
-	hues.h2 = flip ? start : start + span;
-	root.style.setProperty('--h1', hues.h1);
-	root.style.setProperty('--h2', hues.h2);
+	for (const n of [1, 2]) {
+		colors[`h${n}`] = between(0, 360);     // any hue at all
+		colors[`l${n}`] = between(0.6, 0.92);  // never too dark to see on this page
+		colors[`k${n}`] = between(0.04, 0.29); // from pastel to vivid
+	}
+	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
 });
 
 /* ---------- Menu: the line of light goes to the hovered link,
@@ -90,19 +83,160 @@ addEventListener('resize', () => { whereAmI(); light(); });
 document.fonts.ready.then(light);
 whereAmI();
 
+/* ---------- One clock for everything that moves ----------
+   Both kinds of snake step together, so the screen is redrawn once per step and not twice.
+   It stops when the tab is hidden, and when nobody has touched the page for a while. */
+const FPS = 30;   // steps per second; more costs more
+const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
+const steps = [];
+let ticking = false, before = 0, touched = 0;
+function tick(now) {
+	if (calm.matches || document.hidden || now - touched > REST * 1000) {
+		ticking = false;
+		return;
+	}
+	const dt = Math.min((now - before) / 1000, 0.1); // no leaps after a pause
+	before = now;
+	for (const step of steps) step(now, dt);
+	// Not on every frame: fast screens would redraw far more often than anyone can see
+	setTimeout(() => requestAnimationFrame(tick), 1000 / FPS - 8);
+}
+function wake() {
+	touched = performance.now();
+	if (ticking || calm.matches || document.hidden) return;
+	ticking = true;
+	before = touched;
+	requestAnimationFrame(tick);
+}
+for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(type, wake, { passive: true });
+document.addEventListener('visibilitychange', wake);
+calm.addEventListener('change', wake);
+
+/* ---------- Snakes that wander along the background grid ---------- */
+{
+	const CELL = parseFloat(getComputedStyle(root).getPropertyValue('--cell'));
+	const FAINT = 0.18;      // brightness at the head; lower is fainter
+	const SPEED = [70, 130]; // pixels per second, slowest and fastest
+	const TURN = 0.4;        // chance of turning at each crossing
+	const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+	const layer = document.createElement('div');
+	layer.className = 'snakes';
+	layer.setAttribute('aria-hidden', 'true');
+	document.body.append(layer);
+	const menu = document.querySelector('.menu');
+	const tip = document.querySelector('.tip');
+	const lines = []; // the elements, reused from step to step
+	let cols, rows, covers = [], snakes = [];
+
+	const hatch = (anywhere) => {
+		const dir = Math.floor(Math.random() * 4);
+		const [dx, dy] = DIRS[dir];
+		let x = Math.floor(Math.random() * (cols + 1));
+		let y = Math.floor(Math.random() * (rows + 1));
+		if (!anywhere) { // come in from the edge it is facing away from
+			if (dx) x = dx > 0 ? -1 : cols + 1;
+			else y = dy > 0 ? -1 : rows + 1;
+		}
+		return { dir, trail: [[x, y]], step: 0, length: between(5, 11), speed: between(...SPEED) / CELL }; // in cells
+	};
+
+	const move = (s, dt) => {
+		s.step += s.speed * dt;
+		while (s.step >= 1) {
+			s.step -= 1;
+			const [x, y] = s.trail[0];
+			const [dx, dy] = DIRS[s.dir];
+			s.trail.unshift([x + dx, y + dy]);
+			s.trail.length = Math.min(s.trail.length, Math.ceil(s.length) + 2);
+			if (Math.random() < TURN) s.dir = (s.dir + (Math.random() < 0.5 ? 1 : 3)) % 4;
+		}
+		return s.trail.some(([x, y]) => x >= -1 && y >= -1 && x <= cols + 1 && y <= rows + 1);
+	};
+
+	// Where cards, buttons and pictures are on the page. Measured rarely, as it is slow.
+	const measure = () => {
+		cols = Math.ceil(root.clientWidth / CELL);
+		rows = Math.ceil(innerHeight / CELL);
+		const count = Math.max(3, Math.min(10, Math.round((root.clientWidth * innerHeight) / 190000)));
+		while (snakes.length < count) snakes.push(hatch(true));
+		snakes.length = count;
+		covers = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')].map((el) => {
+			const box = el.getBoundingClientRect();
+			return [box.left, box.top + scrollY, box.right, box.bottom + scrollY];
+		});
+	};
+
+	let used;
+	const put = (left, top, width, height, light) => {
+		const css = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:rgb(255 255 255/${light})`;
+		const line = lines[used] ??= layer.appendChild(document.createElement('i'));
+		if (line.css !== css) line.style.cssText = line.css = css; // most pieces are the same as last time
+		used++;
+	};
+	// One straight piece, minus whatever is covered
+	const piece = (ax, ay, bx, by, light, hidden) => {
+		const flat = ay === by;
+		const [x, y] = [Math.min(ax, bx), Math.min(ay, by)].map((n) => Math.round(n * CELL));
+		const at = flat ? y : x;
+		let spans = [flat ? [x, Math.round(Math.max(ax, bx) * CELL)] : [y, Math.round(Math.max(ay, by) * CELL)]];
+		for (const [left, top, right, bottom] of hidden) {
+			const [near, far, from, to] = flat ? [top, bottom, left, right] : [left, right, top, bottom];
+			if (at < near - 1 || at >= far) continue;
+			spans = spans.flatMap(([a, b]) => (b <= from || a >= to ? [[a, b]] : [[a, from], [to, b]].filter(([p, q]) => q > p)));
+		}
+		for (const [a, b] of spans) flat ? put(a, at, b - a, 1, light) : put(at, a, 1, b - a, light);
+	};
+
+	steps.push((now, dt) => {
+		const hidden = covers
+			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
+			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
+		for (const el of [menu, ...(tip.parentElement.matches(':hover, :focus-visible') ? [tip] : [])]) {
+			const box = el.getBoundingClientRect();
+			hidden.push([box.left, box.top, box.right, box.bottom]);
+		}
+		used = 0;
+		snakes = snakes.map((s) => (move(s, dt) ? s : hatch(false)));
+		for (const s of snakes) {
+			const [dx, dy] = DIRS[s.dir];
+			const [hx, hy] = s.trail[0];
+			const path = [[hx + dx * s.step, hy + dy * s.step], ...s.trail];
+			for (let i = 0, gone = 0; i < path.length - 1 && gone < s.length; i++) {
+				const [ax, ay] = path[i];
+				const [bx, by] = path[i + 1];
+				const full = Math.abs(bx - ax) + Math.abs(by - ay);
+				if (!full) continue;
+				const part = Math.min(full, s.length - gone);
+				// Fades in small steps, too fine to see, so a piece only changes now and then
+				const light = Math.round(FAINT * (1 - (gone + part / 2) / s.length) * 80) / 80;
+				if (light) piece(ax, ay, ax + (bx - ax) * (part / full), ay + (by - ay) * (part / full), light, hidden);
+				gone += part;
+			}
+		}
+		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
+	});
+	new ResizeObserver(measure).observe(document.body);
+	addEventListener('resize', measure);
+	calm.addEventListener('change', () => calm.matches && (layer.replaceChildren(), lines.length = 0));
+	measure();
+}
+
 /* ---------- The snake running round the boxed paragraph ---------- */
 const track = document.querySelector('.track');
 if (track) {
 	const PACE = 65;    // pixels per second
-	const FPS = 30;     // redraws per second; more costs more
 	const LENGTH = 240; // spark to tip of tail, in pixels
 	const EDGE = 25;    // how far the canvas reaches past the box (matches .track in index.html)
 	const SPARK = 20;   // size of the glow round the spark
 	const pen = track.getContext('2d');
 	const box = track.parentElement;
 	// First color at the head, second at the tail, passing through the hues between
-	const mix = (t, alpha) => `oklch(${0.82 - 0.17 * t} ${0.15 + 0.06 * t} ${hues.h1 + (hues.h2 - hues.h1) * t} / ${alpha})`;
-	let w, h, r, around, raf = 0, last = 0, head = 0, seen = false;
+	const mix = (t, alpha) => {
+		const { h1, l1, k1, h2, l2, k2 } = colors;
+		const turn = ((h2 - h1 + 540) % 360) - 180; // the short way round the color wheel
+		return `oklch(${l1 + (l2 - l1) * t} ${k1 + (k2 - k1) * t} ${h1 + turn * t} / ${alpha})`;
+	};
+	let w, h, r, around, head = 0, seen = false;
 
 	const measure = () => {
 		const dpr = Math.max(1, devicePixelRatio || 1);
@@ -171,26 +305,17 @@ if (track) {
 		pen.fillStyle = glow;
 		pen.fillRect(x - SPARK, y - SPARK, SPARK * 2, SPARK * 2);
 	};
-	const step = (now) => {
-		raf = requestAnimationFrame(step);
-		if (now - last < 1000 / FPS - 2) return; // fast screens would redraw it far more often than anyone can see
-		head = (head + PACE * Math.min((now - last) / 1000, 0.1)) % around;
-		last = now;
+	steps.push((now, dt) => {
+		if (!seen) return;
+		head = (head + PACE * dt) % around;
 		paint(now);
-	};
-	const go = () => {
-		cancelAnimationFrame(raf);
-		if (calm.matches) return pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2);
-		if (!seen || document.hidden) return;
-		last = performance.now();
-		raf = requestAnimationFrame(step);
-	};
+	});
 	new ResizeObserver(measure).observe(box);
-	new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(box);
-	document.addEventListener('visibilitychange', go);
-	calm.addEventListener('change', go);
+	new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
+	calm.addEventListener('change', () => calm.matches && pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2));
 	measure();
 }
+wake();
 
 /* ---------- Open the connection to GitHub as soon as you point at a link to it ---------- */
 addEventListener('pointerover', function warm(e) {
