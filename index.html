@@ -49,7 +49,7 @@
 	--g2: oklch(0.55 0.25 var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	transition: --h1 0.7s ease, --h2 0.7s ease;
-	--cell: 56px; /* grid size, also read by main.js */
+	--cell: 56px; /* grid size */
 
 	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
 	font-optical-sizing: auto;
@@ -92,7 +92,7 @@ a { color: inherit; }
 }
 @keyframes glow { from { opacity: 0; } }
 
-/* ---------- Background grid. main.js draws the snakes on the canvas. ---------- */
+/* ---------- Background grid ---------- */
 .grid-lines {
 	position: fixed;
 	inset: 0;
@@ -101,24 +101,21 @@ a { color: inherit; }
 		linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
 		linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
 }
-.grid-lines canvas { display: block; }
 
 /* ---------- Floating menu ---------- */
-.menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; }
-/* Two layers: ::after is the bar itself, with a clear edge all round. ::before is the blur behind it,
-   full strength behind the links and gone by the bottom edge. Blurs weaken close to their own edge, so that
-   layer reaches 32px further out and is cut back to the shape of the bar. */
-.menu::before, .menu::after { content: ""; position: absolute; pointer-events: none; }
+.menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px #0009; }
+/* The glass. Blurs weaken close to their own edge, so it reaches 32px past the bar and is cut back to size. */
 .menu::before {
+	content: "";
+	position: absolute;
 	inset: -32px;
-	z-index: -2;
+	z-index: -1;
 	clip-path: inset(32px round 18px);
+	background: #262b38b8;
 	-webkit-backdrop-filter: blur(16px) saturate(1.5);
 	backdrop-filter: blur(16px) saturate(1.5);
-	-webkit-mask-image: linear-gradient(#000 70px, transparent calc(100% - 32px));
-	mask-image: linear-gradient(#000 70px, transparent calc(100% - 32px));
+	pointer-events: none;
 }
-.menu::after { inset: 0; z-index: -1; border-radius: 18px; background: linear-gradient(#2a2f3dcc 60%, #2a2f3d8c); box-shadow: 0 12px 32px -8px #0009; }
 .menu nav { display: flex; align-items: center; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
 .menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); transition: color 0.2s; }
 .menu a:hover, .menu a[aria-current] { color: var(--ink); }
@@ -236,8 +233,6 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 	padding: 24px clamp(22px, 4vw, 40px) 24px;
 	border-radius: 20px;
 	background: #0d1017e6;
-	-webkit-backdrop-filter: blur(16px);
-	backdrop-filter: blur(16px);
 	background-clip: padding-box;
 	border: 1px solid var(--line);
 	box-shadow: 0 24px 60px #0007;
@@ -316,8 +311,7 @@ footer a:hover { color: var(--ink); }
 	.track { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-	.menu::before, .boxed { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
-	.menu::after { background: var(--panel); }
+	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
 <script src="main.js" defer></script>
@@ -329,7 +323,7 @@ footer a:hover { color: var(--ink); }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
 
-<div class="grid-lines" aria-hidden="true"><canvas id="snakes"></canvas></div>
+<div class="grid-lines" aria-hidden="true"></div>
 
 <header class="menu">
 	<nav aria-label="Main">
