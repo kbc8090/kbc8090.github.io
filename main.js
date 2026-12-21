@@ -14,6 +14,22 @@ addEventListener('pointermove', (e) => {
 	el.style.setProperty('--y', `${e.clientY - box.top}px`);
 }, { passive: true });
 
+/* ---------- Buttons that flood with color from where the pointer comes in ---------- */
+for (const el of document.querySelectorAll('.flood')) {
+	const mark = (e) => {
+		const box = el.getBoundingClientRect();
+		// A fast pointer is already well outside when it is noticed leaving, so keep to the edge
+		const x = Math.min(Math.max(e.clientX - box.left, 0), box.width);
+		const y = Math.min(Math.max(e.clientY - box.top, 0), box.height);
+		const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+		el.style.setProperty('--x', `${x}px`);
+		el.style.setProperty('--y', `${y}px`);
+		el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
+	};
+	el.addEventListener('pointerenter', mark);
+	el.addEventListener('pointerleave', mark);
+}
+
 /* ---------- Random colors ---------- */
 const hues = { h1: 184, h2: 298 };
 document.querySelector('.colors').addEventListener('click', () => {
