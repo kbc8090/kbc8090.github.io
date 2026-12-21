@@ -32,78 +32,28 @@ document.querySelector('.colors').addEventListener('click', () => {
 	root.style.setProperty('--h2', hues.h2);
 });
 
-/* ---------- The pill that slides between buttons ----------
-   `rest` is the button it goes back to when nothing is pointed at, if any.
-   `faint` keeps it see-through while it rests, `tall` limits its height. */
-function pillFor(group, { rest = null, faint = false, tall = Infinity } = {}) {
-	const pill = document.createElement(group.matches('ul') ? 'li' : 'span');
-	pill.className = 'pill';
-	pill.setAttribute('aria-hidden', 'true');
-	group.prepend(pill);
-	group.classList.add('goo');
-	const links = [...group.querySelectorAll('a, button')];
-	let pointed = null;
-	let at = null; // the button it is on
-
-	function put(link, shift = 0) {
-		const g = group.getBoundingClientRect();
-		const box = link.getBoundingClientRect();
-		const height = Math.min(box.height, tall);
-		const x = box.left - g.left - shift;
-		const y = box.top - g.top + (box.height - height) / 2;
-		const dx = x - put.x;
-		const dy = y - put.y;
-		put.x = x;
-		put.y = y;
-		pill.style.translate = `${x}px ${y}px`;
-		pill.style.width = `${box.width}px`;
-		pill.style.height = `${height}px`;
-		return Math.abs(dx) >= Math.abs(dy) ? '1.5 0.5' : '0.5 1.5'; // stretched along the way it goes
-	}
-	function snap(link, shift) {
-		pill.style.transition = 'none';
-		put(link, shift);
-		pill.getBoundingClientRect(); // makes the browser apply it before transitions come back
-		pill.style.transition = '';
-	}
-	function update() {
-		const link = pointed || rest;
-		// The colors button keeps the faint pill, so its two dots stay easy to see
-		const dim = !pointed ? faint : pointed.matches('.colors');
-		if (link && link !== at) {
-			// Out of sight until now: come in from the left, or just be there if nothing is pointed at
-			if (!at) snap(link, pointed ? 64 : 0);
-			const stretch = put(link);
-			if ((at || pointed) && !calm.matches) {
-				pill.animate({ scale: ['1 1', stretch, '1 1'] }, { duration: 250, easing: 'ease' });
-			}
-		}
-		at = link;
-		pill.classList.toggle('on', Boolean(link));
-		if (link) pill.classList.toggle('faint', dim);
-		for (const a of links) a.classList.toggle('hot', a === link && !dim);
-	}
-	const point = (link) => { pointed = link; update(); };
-	for (const link of links) {
-		link.addEventListener('pointerenter', () => point(link));
-		link.addEventListener('focus', () => { if (link.matches(':focus-visible')) point(link); });
-		link.addEventListener('blur', () => point(null));
-	}
-	group.addEventListener('pointerleave', () => point(null));
-	const settle = () => { if (at) snap(at); };
-	addEventListener('resize', settle);
-	document.fonts.ready.then(settle);
-	update();
-	return (link) => { rest = link; update(); };
-}
-pillFor(document.querySelector('.buttons'), { rest: document.querySelector('.solid') });
-pillFor(document.querySelector('.configs'));
-
-/* ---------- Menu: the pill rests on the section you are reading ---------- */
-const nav = document.querySelector('.menu nav');
-const restOn = pillFor(nav, { faint: true, tall: 40 });
-const links = [...nav.querySelectorAll('a')];
+/* ---------- Menu: the line of light goes to the hovered link,
+   or rests under the section you are reading ---------- */
+const menu = document.querySelector('.menu');
+const lit = document.querySelector('.lit');
+const links = [...menu.querySelectorAll('a, button')];
 let current = null;
+let pointed = null;
+
+function light() {
+	const link = pointed || current;
+	lit.classList.toggle('on', Boolean(link));
+	if (!link) return;
+	const a = link.getBoundingClientRect();
+	lit.style.setProperty('--to', `${a.left - menu.getBoundingClientRect().left + a.width / 2}px`);
+}
+const point = (link) => { pointed = link; light(); };
+for (const link of links) {
+	link.addEventListener('pointerenter', () => point(link));
+	link.addEventListener('focus', () => point(link));
+	link.addEventListener('blur', () => point(null));
+}
+menu.addEventListener('pointerleave', () => point(null));
 
 const sections = links
 	.filter((a) => a.hash && a.hash !== '#top')
@@ -117,15 +67,16 @@ function whereAmI() {
 	current?.removeAttribute('aria-current');
 	link?.setAttribute('aria-current', 'true');
 	current = link;
-	restOn(link);
+	light();
 }
 addEventListener('scroll', whereAmI, { passive: true });
-addEventListener('resize', whereAmI);
+addEventListener('resize', () => { whereAmI(); light(); });
+document.fonts.ready.then(light);
 whereAmI();
 
 /* ---------- Snakes that wander along the background grid ---------- */
 const CELL = parseFloat(getComputedStyle(root).getPropertyValue('--cell'));
-const FAINT = 0.24;     // brightness at the head; lower is fainter
+const FAINT = 0.18;     // brightness at the head; lower is fainter
 const SPEED = [70, 130]; // pixels per second, slowest and fastest
 const TURN = 0.4;       // chance of turning at each crossing
 const canvas = document.getElementById('snakes');
