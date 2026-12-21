@@ -12,10 +12,253 @@
 <meta property="og:url" content="https://www.zerix.net/">
 <meta property="og:image" content="https://www.zerix.net/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="favicon.ico">
+<!-- Built to arrive in one trip: the styles live in this file, so the page can paint
+     from the HTML alone. The font and top picture start loading before anything else needs them. -->
+<link rel="preload" href="fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="dns-prefetch" href="https://github.com">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("fonts/bricolage-v2.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+/* Arial, stretched to take up the same room, for the instant before the font arrives */
+@font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
+
+:root {
+	color-scheme: dark;
+	--bg: #08090c;
+	--panel: #10131a;
+	--ink: #f1f3f7;
+	--soft: #aeb6c4;
+	--line: #ffffff1c;
+	/* The three colors of the media player's visualizer */
+	--teal: #27e0c4;
+	--blue: #4b8dff;
+	--violet: #a365ff;
+	--cell: 56px; /* grid size, also read by main.js */
+
+	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
+	font-optical-sizing: auto;
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	scroll-behavior: smooth;
+	scroll-padding-top: 50px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 6px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ---------- Glow: the light behind the player, carried on down the page.
+   The noise is far too faint to see; it stops dark gradients showing bands.
+   This is slow to draw, so main.js switches it on just after the first paint. ---------- */
+.glow body::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background:
+		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAMF6NTB1gAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
+		radial-gradient(closest-side, #0fb8a532, #0fb8a51f 30%, #0fb8a50c 60%, #0fb8a503 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
+		radial-gradient(closest-side, #8a3dff36, #8a3dff21 30%, #8a3dff0d 60%, #8a3dff03 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
+	pointer-events: none;
+	animation: glow 1s ease-out;
+}
+@keyframes glow { from { opacity: 0; } }
+
+/* ---------- Background grid. main.js draws the snakes on the canvas. ---------- */
+.grid-lines {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background:
+		linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+		linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
+}
+.grid-lines canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Floating menu ---------- */
+.menu {
+	position: sticky;
+	top: 14px;
+	z-index: 10;
+	width: 90%;
+	margin: 14px auto 0;
+	border-radius: 18px;
+	background: #171a2280;
+	-webkit-backdrop-filter: blur(16px) saturate(1.7);
+	backdrop-filter: blur(16px) saturate(1.7);
+	background-clip: padding-box;
+	border: 1px solid var(--line);
+	box-shadow: 0 12px 40px #0008;
+}
+.menu nav { display: flex; align-items: center; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
+.menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); transition: color 0.2s; }
+.menu a:hover, .menu a[aria-current] { color: var(--ink); }
+.menu .brand { margin-right: auto; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+/* A piece of the menu's border lights up and slides to the link you point at */
+.lit {
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 100px;
+	height: 1px;
+	margin-left: -50px;
+	opacity: 0;
+	background: linear-gradient(90deg, transparent, var(--teal), var(--blue), var(--violet), transparent);
+	transform: translateX(var(--to, 0px));
+	transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s;
+	pointer-events: none;
+}
+.lit::after {
+	content: "";
+	position: absolute;
+	inset: -22px 0 0;
+	background: radial-gradient(50% 100% at 50% 100%, #4b8dff4d, transparent);
+}
+.lit.on { opacity: 1; }
+
+/* ---------- Borders ----------
+   Always real CSS borders: browsers draw those smoothly round a corner,
+   which rings cut out with a mask are not. */
+.ring { position: relative; border: 1px solid var(--line); background-clip: padding-box; transition: border-color 0.25s, background-color 0.25s, color 0.25s; }
+
+/* ---------- Intro ---------- */
+main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+.intro { padding-top: clamp(32px, 3.6vw, 48px); text-align: center; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
+.intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.btn { padding: 11px 22px; border: 1px solid transparent; border-radius: 12px; font-weight: 600; text-decoration: none; transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s, transform 0.25s; }
+.btn.ring { border-color: var(--line); background-color: #12151ccc; }
+.btn.ring:hover, .configs a:hover { background-color: #1b202bcc; border-color: #ffffff4d; }
+/* The white one lifts a touch and picks up a little of the page's light underneath */
+.solid { background: var(--ink); color: var(--bg); }
+.solid:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 10px 26px -10px #6ea2ffb3; }
+.btn:active { transform: none; }
+
+.hero { position: relative; max-width: 820px; margin: clamp(26px, 2.8vw, 36px) auto 0; }
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: -26% -36%;
+	z-index: -1;
+	background:
+		radial-gradient(closest-side at 32% 48%, #0fb8a574, #0fb8a548 30%, #0fb8a51c 60%, #0fb8a507 82%, transparent),
+		radial-gradient(closest-side at 50% 50%, #2f6bff66, #2f6bff3f 30%, #2f6bff18 60%, #2f6bff06 82%, transparent),
+		radial-gradient(closest-side at 68% 52%, #8a3dff70, #8a3dff45 30%, #8a3dff1b 60%, #8a3dff07 82%, transparent);
+}
+.hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px #ffffff24, 0 40px 90px #000c; }
+
+/* ---------- The boxed paragraph with a snake running round its border ---------- */
+.boxed {
+	position: relative;
+	z-index: 1;
+	max-width: 720px;
+	margin: 20px auto 0;
+	padding: 24px clamp(22px, 4vw, 40px) 24px;
+	border-radius: 20px;
+	background: #0d1017e6;
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
+	background-clip: padding-box;
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px #0007;
+}
+.boxed h2 { font-size: 1.6rem; }
+.boxed p { margin-top: 10px; color: var(--soft); }
+.boxed .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 12px; color: var(--ink); font-weight: 600; }
+/* main.js draws the snake here. The canvas reaches past the box to leave room for its glow. */
+.track { position: absolute; inset: -13px; width: calc(100% + 26px); height: calc(100% + 26px); pointer-events: none; }
+
+/* Links in text: the underline runs in from the left and leaves to the right */
+.go a, footer a {
+	padding-block: 6px;
+	text-decoration: none;
+	background:
+		linear-gradient(90deg, var(--teal), var(--blue), var(--violet)) no-repeat 100% calc(100% - 4px) / 0% 2px,
+		linear-gradient(#ffffff3d 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
+	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.go a:hover, .go a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+
+/* ---------- Projects ---------- */
+#projects, #linux { padding-top: clamp(52px, 5.5vw, 72px); }
+h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.card { display: flex; flex-direction: column; padding: 22px 24px 24px; border-radius: 18px; background-color: #10131ad0; text-decoration: none; }
+/* A soft pool of light that follows the pointer (main.js sets --x and --y) */
+.card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), #4b8dff1f, transparent);
+	opacity: 0;
+	transition: opacity 0.35s;
+	pointer-events: none;
+}
+.card:hover::after { opacity: 1; }
+.card:hover { border-color: #7fa9ff70; }
+.card h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.card p { margin-top: 6px; color: var(--soft); }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin: 0 0 18px; }
+.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px #ffffff1c, 0 20px 50px #0009; }
+.pic .tall { height: 280px; }
+
+/* ---------- Linux ---------- */
+.configs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.configs a { display: block; padding: 10px 18px; border-radius: 12px; background-color: #10131ad0; text-decoration: none; font-weight: 550; color: #dbe0ea; }
+.configs a:hover { color: #fff; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); }
+footer a:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+	.cards { grid-template-columns: minmax(0, 1fr); }
+	.pic { height: auto; }
+	.pic .tall { height: auto; max-height: 300px; }
+	.boxed { margin-top: 18px; }
+}
+@media (max-width: 480px) {
+	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
+	.menu a { padding-inline: 8px; }
+}
+
+@media (max-width: 350px) {
+	.menu nav { padding-left: 12px; font-size: 0.9rem; }
+	.menu a { padding-inline: 6px; }
+	.menu .brand { font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { scroll-behavior: auto; }
+	*, *::before, *::after { transition: none !important; animation: none !important; }
+	.track { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	.menu, .boxed { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+</style>
 <script src="main.js" defer></script>
+<!-- Loads the old site in the background when someone is about to click it -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body id="top">
 <a class="skip" href="#projects">Skip to projects</a>
@@ -42,11 +285,14 @@
 		</div>
 
 		<div class="hero">
-			<img src="img/player-circle.webp" width="998" height="775" alt="Rust Media Player playing a song, with the circle visualizer around the album cover" fetchpriority="high">
+			<picture>
+				<source type="image/avif" srcset="img/player-640.avif 640w, img/player-994.avif 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px">
+				<img fetchpriority="high" src="img/player-994.webp" srcset="img/player-640.webp 640w, img/player-994.webp 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px" width="994" height="771" alt="Rust Media Player playing a song, with the circle visualizer around the album cover">
+			</picture>
 		</div>
 
 		<div class="boxed">
-			<span class="track" aria-hidden="true"><span class="snake"></span></span>
+			<canvas class="track" aria-hidden="true"></canvas>
 			<h2>Rust Media Player</h2>
 			<p>Videos, music and pictures in one frosted-glass app, built in Rust on mpv. It plays your files and YouTube, draws a live visualizer for music, and opens playlists straight from a zip.</p>
 			<p class="go"><a href="https://github.com/kbc8090/rust-mediaplayer/releases/download/latest/RustMediaPlayer-windows.zip">Download for Windows</a> <a href="https://github.com/kbc8090/rust-mediaplayer">View the source</a></p>
@@ -57,12 +303,18 @@
 		<h2>More projects</h2>
 		<div class="cards">
 			<a class="card ring" href="https://github.com/kbc8090/rust-wallpaper-engine">
-				<span class="pic"><img src="img/wallpaper.webp" width="862" height="624" alt="" loading="lazy" decoding="async"></span>
+				<span class="pic"><picture>
+				<source type="image/avif" srcset="img/wallpaper-560.avif 560w, img/wallpaper-858.avif 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px">
+				<img loading="lazy" decoding="async" src="img/wallpaper-858.webp" srcset="img/wallpaper-560.webp 560w, img/wallpaper-858.webp 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px" width="858" height="620" alt="">
+			</picture></span>
 				<h3>Rusty Wallpaper Engine</h3>
 				<p>Any video as your wallpaper, looping silently behind the icons on every screen.</p>
 			</a>
 			<a class="card ring" href="https://github.com/kbc8090/AHK-Trumpet">
-				<span class="pic"><img class="tall" src="img/trumpet.webp" width="385" height="387" alt="" loading="lazy" decoding="async"></span>
+				<span class="pic"><picture>
+				<source type="image/avif" srcset="img/trumpet-380.avif 380w" sizes="290px">
+				<img class="tall" loading="lazy" decoding="async" src="img/trumpet-380.webp" srcset="img/trumpet-380.webp 380w" sizes="290px" width="380" height="367" alt="">
+			</picture></span>
 				<h3>AHK-Trumpet</h3>
 				<p>A tray volume icon that gives every app its own slider and output device.</p>
 			</a>

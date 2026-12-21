@@ -1,9 +1,12 @@
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ---------- Light that follows the pointer along borders and buttons ---------- */
+/* ---------- Page glow: wait until the page has been drawn once, then fade it in ---------- */
+requestAnimationFrame(() => setTimeout(() => root.classList.add('glow')));
+
+/* ---------- Light that follows the pointer across a card ---------- */
 addEventListener('pointermove', (e) => {
-	const el = e.target.closest?.('.ring, .solid');
+	const el = e.target.closest?.('.card');
 	if (!el) return;
 	const box = el.getBoundingClientRect();
 	el.style.setProperty('--x', `${e.clientX - box.left}px`);
@@ -23,7 +26,7 @@ function light() {
 	lit.classList.toggle('on', Boolean(link));
 	if (!link) return;
 	const a = link.getBoundingClientRect();
-	lit.style.setProperty('--to', `${a.left - menu.getBoundingClientRect().left + a.width / 2}px`);
+	lit.style.setProperty('--to', `${a.left - menu.getBoundingClientRect().left - menu.clientLeft + a.width / 2}px`);
 }
 const point = (link) => { pointed = link; light(); };
 for (const link of links) {
@@ -158,3 +161,78 @@ document.addEventListener('visibilitychange', run);
 calm.addEventListener('change', run);
 size();
 run();
+
+/* ---------- The snake running round the boxed paragraph ---------- */
+const track = document.querySelector('.track');
+if (track) {
+	const PACE = 65;    // pixels per second
+	const LENGTH = 460; // head to tip of tail, in pixels
+	const LAYERS = 40;  // more layers, smoother tail
+	const EDGE = 13;    // how far the canvas reaches past the box (matches .track in index.html)
+	const pen = track.getContext('2d');
+	const box = track.parentElement;
+	// Teal at the head, through blue, to violet at the tail
+	const mix = (t) => {
+		const [a, b, k] = t < 0.5 ? [[39, 224, 196], [75, 141, 255], t * 2] : [[75, 141, 255], [163, 101, 255], t * 2 - 1];
+		return a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',');
+	};
+	let w, h, around, path, raf = 0, last = 0, head = 0, seen = false;
+
+	const measure = () => {
+		const dpr = Math.max(1, devicePixelRatio || 1);
+		w = box.offsetWidth;
+		h = box.offsetHeight;
+		track.width = Math.round((w + EDGE * 2) * dpr);
+		track.height = Math.round((h + EDGE * 2) * dpr);
+		pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+		// Down the middle of the 1px border
+		const r = parseFloat(getComputedStyle(box).borderTopLeftRadius) - 0.5;
+		path = new Path2D();
+		path.roundRect(EDGE + 0.5, EDGE + 0.5, w - 1, h - 1, r);
+		around = 2 * (w - 1 + h - 1) - 8 * r + 2 * Math.PI * r;
+	};
+
+	// Every layer starts at the head and each is longer than the last, so they
+	// pile up bright at the front and thin out to nothing. Because they are
+	// strokes on the real path, the tail bends round the corners too.
+	const paint = () => {
+		pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2);
+		const length = Math.min(LENGTH, around * 0.45);
+		for (const [width, strength] of [[9, 0.006], [5, 0.012], [1.5, 0.075]]) {
+			pen.lineWidth = width;
+			for (let i = LAYERS; i > 0; i--) {
+				const t = i / LAYERS;
+				const long = length * t * t;
+				pen.strokeStyle = `rgba(${mix(t * t)},${strength})`;
+				pen.setLineDash([long, around - long]);
+				pen.lineDashOffset = long - head;
+				pen.stroke(path);
+			}
+		}
+	};
+	const step = (now) => {
+		head = (head + PACE * Math.min((now - last) / 1000, 0.1)) % around;
+		last = now;
+		paint();
+		raf = requestAnimationFrame(step);
+	};
+	const go = () => {
+		cancelAnimationFrame(raf);
+		if (calm.matches) return pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2);
+		if (!seen || document.hidden) return;
+		last = performance.now();
+		raf = requestAnimationFrame(step);
+	};
+	new ResizeObserver(measure).observe(box);
+	new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(box);
+	document.addEventListener('visibilitychange', go);
+	calm.addEventListener('change', go);
+	measure();
+}
+
+/* ---------- Open the connection to GitHub as soon as you point at a link to it ---------- */
+addEventListener('pointerover', function warm(e) {
+	if (!e.target.closest?.('a[href^="https://github.com"]')) return;
+	document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://github.com' }));
+	removeEventListener('pointerover', warm);
+}, { passive: true });
