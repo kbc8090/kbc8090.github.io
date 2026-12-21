@@ -105,21 +105,20 @@ a { color: inherit; }
 
 /* ---------- Floating menu ---------- */
 .menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; }
-/* The glass: a clear tint behind the links, then tint and blur melt away together below them.
-   Blurs weaken close to their own edge, so it reaches 32px further out and is cut back to size. */
+/* Two layers: ::after is the bar itself, with a clear edge all round. ::before is the blur behind it,
+   full strength behind the links and gone by the bottom edge. Blurs weaken close to their own edge, so that
+   layer reaches 32px further out and is cut back to the shape of the bar. */
+.menu::before, .menu::after { content: ""; position: absolute; pointer-events: none; }
 .menu::before {
-	content: "";
-	position: absolute;
-	inset: -32px -32px -66px;
-	z-index: -1;
+	inset: -32px;
+	z-index: -2;
 	clip-path: inset(32px round 18px);
-	background: #2b3140c7;
 	-webkit-backdrop-filter: blur(16px) saturate(1.5);
 	backdrop-filter: blur(16px) saturate(1.5);
-	-webkit-mask-image: linear-gradient(#000 76px, #000c 90px, #0006 106px, #0002 118px, transparent 126px);
-	mask-image: linear-gradient(#000 76px, #000c 90px, #0006 106px, #0002 118px, transparent 126px);
-	pointer-events: none;
+	-webkit-mask-image: linear-gradient(#000 70px, transparent calc(100% - 32px));
+	mask-image: linear-gradient(#000 70px, transparent calc(100% - 32px));
 }
+.menu::after { inset: 0; z-index: -1; border-radius: 18px; background: linear-gradient(#2a2f3dcc 60%, #2a2f3d8c); box-shadow: 0 12px 32px -8px #0009; }
 .menu nav { display: flex; align-items: center; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
 .menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); transition: color 0.2s; }
 .menu a:hover, .menu a[aria-current] { color: var(--ink); }
@@ -318,7 +317,7 @@ footer a:hover { color: var(--ink); }
 }
 @media (prefers-reduced-transparency: reduce) {
 	.menu::before, .boxed { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
-	.menu::before { bottom: -32px; }
+	.menu::after { background: var(--panel); }
 }
 </style>
 <script src="main.js" defer></script>
