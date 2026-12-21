@@ -1,52 +1,147 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="en">
 <head>
-	<title>zerix dot net</title>
-	<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"/>
-	<meta charset="UTF-8"/>
-	<meta property="og:site_name" content="zerix.net"/>
-	<!-- <meta content="text/html; charset=UTF-8" http-equiv="content-type" /> -->
-	<meta name="viewport" content="width=device-width, initial-scale=1"/>
-	<meta name="description" content="zerix.net">
-	<link rel="dns-prefetch" href="https://www.zerix.net/"/>
-	<link rel="preload" href="gradient.js" as="script"/>
-	<link rel="preload" href="/fonts/Invention.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>	
-	<link rel="preload" href="style.css" as="style" crossorigin="anonymous"/>
-	<link rel="preload" as="image" href="favicon.ico">
-	<link rel="stylesheet" type="text/css" fetchpriority="high" href="style.css"/>
-	<link rel="icon" href="favicon.ico"/>
-	<script src="gradient.js" crossorigin="anonymous" async></script>
-	<!--<link href="https://fonts.googleapis.com/css2?family=Ubuntu&display=swap" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet">
-	<link href="./fonts/Invention.woff2" rel="stylesheet"> -->
+<meta charset="utf-8">
+<title>zerix.net</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Small, fast apps for Windows, Firefox themes and Linux desktop configs, by zerix.">
+<meta name="theme-color" content="#0b0d18">
+<meta property="og:title" content="zerix.net">
+<meta property="og:description" content="Small, fast apps for Windows, Firefox themes and Linux desktop configs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zerix.net/">
+<meta property="og:image" content="https://www.zerix.net/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The font is the one thing worth racing for. Everything else is tiny. -->
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.ico">
+<!-- Not deferred on purpose: it picks the colors before the first paint, so they never flash. -->
+<script src="colors.js"></script>
+<script src="main.js" defer></script>
 </head>
-<body onload="generate()">
-	<div id="main">
-		<!-- <div id="menu">Possible Menu</div> -->
-		<h2>zerix<dot>.</dot>net</h2>
-		<h3><code>A -- Testing some CSS things-testing -- B</code></h3>
-		<hr class="linehr">
-		<span>
-			<p>The FLATPAK series debuts with a major change, namely simplified installation of the OSTree P2P (Peer-to-peer) support.</p>
-			<p>The first release in the Kyle 1.5 <code>unstable series</code> also introduces new &#8220;host-etc&#8221; and &#8220;host-os&#8221; file system permissions to give access to system /usr and /etc.</p>
-			<p>Furthermore, it makes libsystemd optional in configure, introduces read-only mounting of journal sockets, and makes the host /lib directory accessible as /run/host/lib if a Flatpak app has file system access.</p>
-			<p>Under the hood, the <a href="https://9to5linux.com/flatpak-1-6-2-released-to-improve-installation-performance" target="_blank">Flatpak</a> code has been simplified and it now uses variant-schema-compiler to generate more efficient code for parsing GVariant files from OSTree, a system for versioning updates of Linux-based operating systems.</p>
-			<p>Flatpak 1.7.1 can be downloaded from the project&#8217;s <a href="https://github.com/flatpak/flatpak/releases" target="_blank">GitHub page</a>, but it isn&#8217;t recommended for production use. Most probably, the Flatpak 1.7 unstable series will be released as stable version 1.8.</p>
-			<p>Meanwhile, the Flatpak 1.6.4 stable release also arrived today with a fix for a regression in the progress calculation for apps using extra-data, bubblewrap 0.4.1, a fix for crash in &#8220;flatpak repair&#8221; that <code>occurred when no remotes were configured, updated OCI authenticator, and updated</code> translationsssss.</p>
-		</span>
-		<hr class="linehr">
-		<span>
-			<p>Some Interesting Links: <a href="https://9to5linux.com" target="_blank">9to5Linux</a> <pipe>|</pipe> <a href="https://www.distrowatch.com" target="_blank">DistroWatch</a> <pipe>|</pipe> <a href="https://www.css-tricks.com" target="_blank">CSS-Tricks</a> <pipe>|</pipe> <a href="https://gisanddata.maps.arcgis.com/apps/opsdashboard/index.html#/bda7594740fd40299423467b48e9ecf6" target="_blank">Covid World Map</a> <pipe>|</pipe> <a href="https://reddit.com/r/unixporn" target="_blank">/r/unixporn</a> <pipe>|</pipe> <a href="https://www.archlinux.org/" target="_blank">ArchLinux</a> <pipe>|</pipe> <a href="https://www.wallhaven.cc/" target="_blank">WallHaven</a> <pipe>|</pipe> <a href="https://draculatheme.com/" target="_blank">Dracula Theme</a></p>
-			<p>Some Nice Fonts: Ubuntu Font Family, Noto Sans Font Family, IBM Plex Mono Medium, Operator Mono Medium, Monaco Mono, Cascadia Mono</p>
-			<p><a href="https://www.reuters.com" target="_blank">Reuters</a> and <a href="https://www.merck.com" target="_blank">Merck</a> websites also use very nice looking fonts.  Merck font is called Invention.  Reuters is called Knowledge.</p>
-			<p><a href="operatormonofont.png">Screenshots</a> of Linux VSS Code themes <b><dracula>Dracula</dracula></b> with Operator Monospace Medium Font</p>
-		</span>
-		<hr class="linehr">
-		<!-- <img src="archlinux.png"></img> -->
-		<span>
-			<p align="center">Email Me: <a href="mailto:zerix@zerix.net">zerix@zerix.net</a></p>
-		</span>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+
+<div class="field" aria-hidden="true"><div class="light"></div></div>
+
+<header class="bar">
+	<nav aria-label="Main">
+		<a class="brand" href="#top">zerix.net</a>
+		<ul>
+			<li><a href="#projects">Projects</a></li>
+			<li><a href="#setup">Setup</a></li>
+			<li><a href="#about">About</a></li>
+		</ul>
+		<a class="github" href="https://github.com/kbc8090" aria-label="GitHub">
+			<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+			<span>GitHub</span>
+		</a>
+	</nav>
+</header>
+
+<section class="hero" id="top">
+	<h1>zerix</h1>
+	<div class="intro">
+		<p>I tinker. Mostly small, fast apps for Windows, plus Firefox themes and Linux desktops.</p>
+		<button type="button" id="remix">Remix the colors</button>
 	</div>
-<button id="button" onclick="generate()">Generate Random Gradient</button>
+</section>
+
+<main class="sheet">
+	<section id="projects">
+		<h2>Projects</h2>
+
+		<article class="feature player">
+			<div class="shot">
+				<img class="wave" src="img/player-wave.webp" width="998" height="775" alt="Rust Media Player drawing a song as glowing waves" loading="lazy" decoding="async">
+				<img class="circle" src="img/player-circle.webp" width="998" height="775" alt="Rust Media Player with the circle visualizer around the album cover" loading="lazy" decoding="async">
+			</div>
+			<div class="text">
+				<h3>Rust Media Player</h3>
+				<p>Videos, music and pictures in one frosted-glass app, built in Rust on mpv. It plays your files and YouTube, draws a live visualizer for music, and opens playlists straight from a zip.</p>
+				<p class="needs">Windows 10 and 11</p>
+				<p class="links"><a class="get" href="https://github.com/kbc8090/rust-mediaplayer/releases/download/latest/RustMediaPlayer-windows.zip">Download</a><a href="https://github.com/kbc8090/rust-mediaplayer">Source</a></p>
+			</div>
+		</article>
+
+		<div class="pair">
+			<article class="feature">
+				<div class="shot">
+					<img src="img/wallpaper.webp" width="862" height="624" alt="Rusty Wallpaper Engine settings: a preview of the video, a loop bar and scaling options" loading="lazy" decoding="async">
+				</div>
+				<div class="text">
+					<h3>Rusty Wallpaper Engine</h3>
+					<p>Any video as your wallpaper, looping silently behind the desktop icons on every screen. It pauses itself when a game or a maximized window covers it.</p>
+					<p class="needs">Windows</p>
+					<p class="links"><a class="get" href="https://github.com/kbc8090/rust-wallpaper-engine/releases/download/latest/RustWallpaper-windows.zip">Download</a><a href="https://github.com/kbc8090/rust-wallpaper-engine">Source</a></p>
+				</div>
+			</article>
+
+			<article class="feature">
+				<div class="shot small">
+					<img src="img/trumpet.webp" width="385" height="387" alt="AHK-Trumpet panel with a volume slider and output device for each app" loading="lazy" decoding="async">
+				</div>
+				<div class="text">
+					<h3>AHK-Trumpet</h3>
+					<p>Replaces the volume icon in the tray. Every app gets its own slider and its own output device, all from one AutoHotkey script.</p>
+					<p class="needs">Windows 10, AutoHotkey v2</p>
+					<p class="links"><a href="https://github.com/kbc8090/AHK-Trumpet">Source</a></p>
+				</div>
+			</article>
+		</div>
+
+		<div class="more">
+			<article>
+				<h3><a href="https://github.com/kbc8090/HeliumFox-Colors">HeliumFox Colors</a></h3>
+				<p>Pick one color and all of Firefox follows. Try a few on this page:</p>
+				<div class="swatches" id="swatches"></div>
+			</article>
+			<article>
+				<h3><a href="https://github.com/kbc8090/firefox-nova">Firefox Nova Tweaks</a></h3>
+				<p>My Firefox setup for the Nova redesign: a tuned user.js, new tab shapes and better accent colors.</p>
+				<p>It took over from <a href="https://github.com/kbc8090/firefox">my material-fox theme</a>.</p>
+			</article>
+			<article>
+				<h3><a href="https://github.com/kbc8090/Wiresock-AutoHotkey">WireSock Tray</a></h3>
+				<p>Switch WireGuard profiles from the tray. The icon only goes green after a real handshake, and a kill switch blocks the apps you choose when the tunnel drops.</p>
+			</article>
+			<article>
+				<h3><a href="https://github.com/kbc8090/Controls-for-Instagram">Controls for Instagram</a></h3>
+				<p>A Chromium extension that gives Instagram videos the timeline, volume slider and fullscreen button they should have had.</p>
+			</article>
+		</div>
+	</section>
+
+	<section id="setup">
+		<h2>Setup</h2>
+		<p class="lead">Configs and builds from my Linux desktops. Take whatever is useful.</p>
+		<dl>
+			<div>
+				<dt>Window managers</dt>
+				<dd><a href="https://github.com/kbc8090/dwm">dwm</a> <a href="https://github.com/kbc8090/xmonad">xmonad</a> <a href="https://github.com/kbc8090/qtile">Qtile</a> <a href="https://github.com/kbc8090/awesomewm">awesome</a> <a href="https://github.com/kbc8090/spectrwm">spectrwm</a></dd>
+			</div>
+			<div>
+				<dt>Bars</dt>
+				<dd><a href="https://github.com/kbc8090/xmobar">xmobar</a> <a href="https://github.com/kbc8090/dwmblocks-async">dwmblocks</a></dd>
+			</div>
+			<div>
+				<dt>Everything else</dt>
+				<dd><a href="https://github.com/kbc8090/nvim">Neovim</a> <a href="https://github.com/kbc8090/stnew">st</a> <a href="https://github.com/kbc8090/dmenu">dmenu</a> <a href="https://github.com/kbc8090/xfce">Xfce</a> <a href="https://github.com/kbc8090/dotfiles">dotfiles</a></dd>
+			</div>
+		</dl>
+	</section>
+
+	<section id="about">
+		<h2>About</h2>
+		<p class="story">I’ve been zerix since 2002, when it was my name on Counter-Strike servers. The name stuck, and so did the tinkering.</p>
+		<p class="contact"><a href="mailto:zerix@zerix.net">zerix@zerix.net</a></p>
+	</section>
+
+	<footer>
+		<p>Set in Bricolage Grotesque.</p>
+		<p><a href="old/index.html">Visit the old site</a></p>
+	</footer>
+</main>
 </body>
 </html>
