@@ -24,6 +24,7 @@ if (!list) {
 	let opened = null; // the card of the post you are reading
 	let reader;        // the element it is in
 	let scrolled = 0;  // where the list was
+	let golfers = [];  // how to stop the 3D golfers in the post, if it has any
 
 	/* ---------- Fetching: one post at a time, from the moment you point at it ---------- */
 	const pages = new Map();
@@ -34,6 +35,9 @@ if (!list) {
 				const post = new DOMParser().parseFromString(await answer.text(), 'text/html');
 				// Cloudflare scrambles email addresses, and only puts them right on a page that loads normally
 				if (post.querySelector('main :is([data-cfemail], [href*="/cdn-cgi/l/email-protection"])')) throw new Error('email');
+				// A post with the 3D golfer needs its script as well
+				const script = post.querySelector('script[src^="/golf/"]');
+				if (script) post.golfer = (await import(script.src)).viewer;
 				return post;
 			});
 			page.catch(() => pages.delete(href)); // so the next try starts over
@@ -154,6 +158,12 @@ if (!list) {
 		flood(reader.querySelector('.close'));
 		main.append(reader);
 		root.classList.add('reading');
+		let arrived;
+		if (page.golfer) {
+			if (!document.querySelector('style[data-golf]')) document.head.append(document.importNode(page.querySelector('style[data-golf]'), true));
+			const after = new Promise((done) => { arrived = done; }); // so its start does not hold up the animation
+			golfers = [...reader.querySelectorAll('.golf')].map((box) => page.golfer(box, after));
+		}
 
 		if (!calm.matches) {
 			// The list stays where it was while it fades
@@ -183,6 +193,7 @@ if (!list) {
 		const title = reader.querySelector('h1');
 		title.tabIndex = -1; // so the keyboard and screen readers go on from here
 		title.focus({ preventScroll: true });
+		arrived?.();
 	}
 
 	async function fold() {
@@ -207,6 +218,7 @@ if (!list) {
 			hide(card, false);
 		}
 		reader.remove();
+		for (const stop of golfers.splice(0)) stop?.();
 		root.classList.remove('reading');
 		history.scrollRestoration = 'auto';
 		if (inside) card.focus({ preventScroll: true });

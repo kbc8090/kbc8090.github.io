@@ -23,7 +23,8 @@ function pageColors() {
 let golfer; // one download, however many swings a page shows
 const HOLD_START = 0.55, HOLD_END = 1.1, FADE = 260;
 
-function viewer(box) {
+// Fills the box. `after` is something to wait for before the heavy work, such as an animation. Gives back a function that stops it all.
+export function viewer(box, after) {
 	const swing = SWINGS[box.dataset.swing]; if (!swing) return;
 	const { fault = 'Fault', fix = 'Fix', faultText = '', fixText = '' } = box.dataset;
 	const icon = (d) => `<svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M3 1.6v10.8L12.4 7z'), PAUSE = icon('M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
@@ -97,20 +98,23 @@ function viewer(box) {
 	box.querySelectorAll('[data-view]').forEach((el) => el.addEventListener('click', () => look(el.dataset.view)));
 	canvas.addEventListener('pointerdown', (e) => { if (e.button) return; canvas.setPointerCapture(e.pointerId); let x = e.clientX, y = e.clientY; const stop = new AbortController(), { signal } = stop; canvas.classList.add('held'); canvas.addEventListener('pointermove', (m) => { turn((m.clientX - x) * 0.45, (m.clientY - y) * 0.3); x = m.clientX; y = m.clientY; }, { signal }); for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { stop.abort(); canvas.classList.remove('held'); }, { signal }); });
 	canvas.addEventListener('keydown', (e) => { const by = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (by) { e.preventDefault(); turn(...by); } });
-	document.querySelector('.colors')?.addEventListener('click', () => { colorsUntil = performance.now() + 900; wake(); });
-	new ResizeObserver(wake).observe(canvas);
+	const gone = new AbortController(), watching = [], watch = (observer, el) => { watching.push(observer); observer.observe(el); };
+	document.querySelector('.colors')?.addEventListener('click', () => { colorsUntil = performance.now() + 900; wake(); }, { signal: gone.signal });
+	watch(new ResizeObserver(wake), canvas);
 
 	// Fetched when it is nearly in view, and at rest whenever it is not in view
-	new IntersectionObserver(async ([e], watch) => {
-		if (!e.isIntersecting) return; watch.disconnect();
+	watch(new IntersectionObserver(async ([e], near) => {
+		if (!e.isIntersecting) return; near.disconnect();
 		try {
 			if (!globalThis.WebGL2RenderingContext) throw new Error('no WebGL 2');
-			const data = await (golfer ??= unpack(GOLFER)); man = body(data.meta); const made = renderer(canvas, data);
+			const [data] = await Promise.all([golfer ??= unpack(GOLFER), after]); if (gone.signal.aborted) return; man = body(data.meta); const made = renderer(canvas, data);
 			draw = made; rest = man(0, (k, at) => curves.fix[k](at)).club; ballAt = [rest.sweet[0] + 0.034, 0.0214, rest.sweet[2]];
 			guides = [0, 1].map((m) => made.path(along(bringTo(m))));
 			setMix(0); box.classList.add('ready'); playing = !quiet.matches; if (quiet.matches) t = 1; timeBar.value = toBar(t); setPlaying(playing);
-			new IntersectionObserver(([v]) => { seen = v.isIntersecting; last = 0; wake(); }).observe(canvas);
-		} catch (problem) { $('.wait').textContent = 'The 3D golfer does not work in this browser.'; console.error(problem); }
-	}, { rootMargin: '600px' }).observe(box);
+			watch(new IntersectionObserver(([v]) => { seen = v.isIntersecting; last = 0; wake(); }), canvas);
+		} catch (problem) { golfer = null; $('.wait').textContent = 'The 3D golfer does not work in this browser.'; console.error(problem); }
+	}, { rootMargin: '600px' }), box);
+	return () => { gone.abort(); for (const observer of watching) observer.disconnect(); seen = false; cancelAnimationFrame(asked); if (draw) canvas.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext(); }; // the last part gives the graphics memory back
 }
-document.querySelectorAll('.golf').forEach(viewer);
+// On the page of a post. When it unfolds from the list, blog.js does this.
+document.querySelectorAll('.golf').forEach((box) => viewer(box));

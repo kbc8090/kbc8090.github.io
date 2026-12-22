@@ -27,7 +27,7 @@ const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js'
 const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
 const golf = `/* Made by build.mjs from golf/src */\nconst GOLFER = '/golf/golfer.bin?v=${version(readFileSync('golf/golfer.bin'))}';\n${readdirSync('golf/src').sort().map((file) => readFileSync(`golf/src/${file}`, 'utf8')).join('\n')}`;
 writeFileSync('golf/golf.js', golf);
-const golfHead = `<style>${readFileSync('golf/golf.css', 'utf8')}</style>\n<script type="module" src="/golf/golf.js?v=${version(golf)}"></script>\n`;
+const golfHead = `<style data-golf>${readFileSync('golf/golf.css', 'utf8')}</style>\n<script type="module" src="/golf/golf.js?v=${version(golf)}"></script>\n`;
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
