@@ -110,7 +110,8 @@ document.querySelector('.colors').addEventListener('click', () => {
 const menu = document.querySelector('.menu');
 const lit = document.querySelector('.lit');
 const links = [...menu.querySelectorAll('a, button')];
-let current = null;
+const here = menu.querySelector('[aria-current]'); // on the blog, its link is marked from the start
+let current = here;
 let pointed = null;
 
 function light() {
@@ -131,11 +132,12 @@ menu.addEventListener('pointerleave', () => point(null));
 
 const sections = links
 	.filter((a) => a.hash && a.hash !== '#top')
-	.map((a) => [a, document.querySelector(a.hash)]);
+	.map((a) => [a, document.querySelector(a.hash)])
+	.filter(([, section]) => section); // the blog has none of them
 function whereAmI() {
 	let now = sections.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
 	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = sections.at(-1);
-	const link = now ? now[0] : null;
+	const link = now ? now[0] : here;
 	if (link === current) return;
 	current?.removeAttribute('aria-current');
 	link?.setAttribute('aria-current', 'true');
@@ -168,7 +170,7 @@ function tick(now) {
 }
 function wake() {
 	touched = performance.now();
-	if (ticking || calm.matches || document.hidden) return;
+	if (ticking || !steps.length || calm.matches || document.hidden) return;
 	ticking = true;
 	before = touched;
 	requestAnimationFrame(tick);
@@ -177,8 +179,8 @@ for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']
 document.addEventListener('visibilitychange', wake);
 calm.addEventListener('change', wake);
 
-/* ---------- Snakes that wander along the background grid ---------- */
-{
+/* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
+if (!document.querySelector('article')) {
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
 	const LENGTH = [280, 620]; // pixels, shortest and longest
@@ -189,7 +191,7 @@ calm.addEventListener('change', wake);
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
 	const tip = document.querySelector('.tip');
-	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')]; // what hides the snakes
+	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, .posts')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
@@ -285,7 +287,7 @@ calm.addEventListener('change', wake);
 }
 
 /* ---------- The snake running round the boxed paragraph ---------- */
-{
+if (document.querySelector('.track')) {
 	const PACE = 65;    // pixels per second
 	const LENGTH = 240; // spark to tip of tail, in pixels
 	const SPARK = 20;   // size of the glow round the spark

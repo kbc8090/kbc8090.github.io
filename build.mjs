@@ -1,0 +1,159 @@
+// Turns every text file in posts/ into a finished page in blog/, plus the list of posts and the RSS feed.
+// Cloudflare runs this on each push. To try it here: npm install, then npm run build.
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { imageSize } from 'image-size';
+import { Marked } from 'marked';
+
+const SITE = 'https://zerix.net';
+const esc = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const stop = (why) => {
+	console.error(`\n${why}\n`);
+	process.exit(1);
+};
+
+/* ---------- What the blog shares with the home page, taken from there so the two always match ---------- */
+const home = readFileSync('index.html', 'utf8');
+const take = (pattern) => home.match(pattern)?.[0] ?? stop(`build.mjs could not find ${pattern} in index.html`);
+const fromBlog = (html) => html
+	.replace(/(<a [^>]*href=")#top"/g, '$1/"')
+	.replace(/(<a [^>]*href=")#/g, '$1/#')
+	.replace(/(<a [^>]*href=")(?![/#]|\w+:)/g, '$1/');
+const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
+const script = take(/main\.js\?v=\d+/);
+const logo = take(/<svg width="0"[^]*?<\/svg>/);
+const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace('<a href="/blog/"', '<a href="/blog/" aria-current="page"');
+const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
+
+const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${title}, zerix.net</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${about}">
+<meta name="theme-color" content="#08090c">
+<link rel="canonical" href="${SITE}${path}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${about}">
+<meta property="og:type" content="${type}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
+<style>${styles}</style>
+<script src="/${script}" defer></script>
+<!-- Loads a page in the background when someone is about to click its link -->
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip the menu</a>
+${logo}
+${menu}
+${main}
+${footer}
+</body>
+</html>
+`;
+
+/* ---------- Posts ---------- */
+const markdown = new Marked({
+	renderer: {
+		// Pictures sit next to the posts. Their size goes in the page, so the text does not jump when they arrive.
+		image({ href, title, text }) {
+			let size = '';
+			if (!/^(\/|\w+:)/.test(href)) {
+				const file = `posts/${decodeURI(href)}`;
+				try {
+					const { width, height, orientation } = imageSize(readFileSync(file));
+					const [w, h] = orientation >= 5 ? [height, width] : [width, height]; // a phone photo, turned on its side
+					size = ` width="${w}" height="${h}"`;
+				} catch (problem) {
+					stop(`A post shows the picture ${file}, but it could not be read: ${problem.message}`);
+				}
+				href = `/posts/${href.replace(/^\.\//, '')}`;
+			}
+			return `<img src="${esc(href)}" alt="${esc(text)}"${title ? ` title="${esc(title)}"` : ''}${size} loading="lazy" decoding="async">`;
+		},
+	},
+});
+
+const read = (file) => {
+	const text = readFileSync(`posts/${file}`, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+	const [top, head] = text.match(/^---\n([^]*?)\n---(?:\n|$)/) ?? stop(`posts/${file} has to start with a title and a date between two lines of ---. See posts/README.md.`);
+	const facts = Object.fromEntries(head.split('\n').filter((l) => l.includes(':')).map((l) => {
+		const [name, ...rest] = l.split(':');
+		return [name.trim().toLowerCase(), rest.join(':').trim().replace(/^(["'])(.*)\1$/, '$2')];
+	}));
+	if (!facts.title) stop(`posts/${file} needs a title, like this: title: My first post`);
+	const day = new Date(`${facts.date}T00:00Z`);
+	if (!/^\d{4}-\d\d-\d\d$/.test(facts.date) || Number.isNaN(+day) || day.toISOString().slice(0, 10) !== facts.date) {
+		stop(`posts/${file} needs a date, like this: date: 2026-12-31`);
+	}
+	const name = file.slice(0, -3).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+	if (!name) stop(`posts/${file} needs some letters or numbers in its file name, for its address`);
+	const html = markdown.parse(text.slice(top.length));
+	const opening = (html.match(/<p>([^]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+	return {
+		file, name, day, html,
+		title: esc(facts.title),
+		about: opening.length > 160 ? `${opening.slice(0, 160).replace(/\s\S*$/, '')}…` : opening,
+		path: `/blog/${name}/`,
+		time: `<time datetime="${facts.date}">${day.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</time>`,
+	};
+};
+const posts = readdirSync('posts')
+	.filter((file) => file.endsWith('.md') && file !== 'README.md')
+	.map(read)
+	.sort((a, b) => b.day - a.day || a.name.localeCompare(b.name));
+for (const post of posts) {
+	const twin = posts.find((other) => other !== post && other.name === post.name);
+	if (twin) stop(`posts/${post.file} and posts/${twin.file} would get the same address. Rename one of them.`);
+}
+
+/* ---------- Write it all ---------- */
+rmSync('blog', { recursive: true, force: true });
+mkdirSync('blog');
+for (const { name, title, about, path, time, html } of posts) {
+	mkdirSync(`blog/${name}`);
+	writeFileSync(`blog/${name}/index.html`, page({
+		title, about, path, type: 'article',
+		main: `<main class="blog post" id="start">
+	<h1>${title}</h1>
+	<p class="when">${time}</p>
+	<article>
+${html}	</article>
+	<p class="go"><a href="/blog/">All posts</a></p>
+</main>`,
+	}));
+}
+writeFileSync('blog/index.html', page({
+	title: 'Blog', about: 'Ramblings by zerix.', path: '/blog/', type: 'website',
+	main: `<main class="blog" id="start">
+	<h1>Blog</h1>
+	${posts.length ? `<ul class="posts">
+${posts.map(({ title, path, time }) => `		<li><a href="${path}"><span>${title}</span> ${time}</a></li>`).join('\n')}
+	</ul>` : '<p class="when">Nothing here yet.</p>'}
+	<p class="go"><a href="/blog/feed.xml">RSS feed</a></p>
+</main>`,
+}));
+writeFileSync('blog/feed.xml', `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>zerix.net blog</title>
+<link>${SITE}/blog/</link>
+<description>Ramblings by zerix.</description>
+<language>en</language>
+<atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
+${posts.map(({ title, path, day, html }) => `<item>
+<title>${title}</title>
+<link>${SITE}${path}</link>
+<guid>${SITE}${path}</guid>
+<pubDate>${day.toUTCString()}</pubDate>
+<description>${esc(html.replace(/(src|href)="\//g, `$1="${SITE}/`))}</description>
+</item>
+`).join('')}</channel>
+</rss>
+`);
+console.log(`Blog built: ${posts.length} post${posts.length === 1 ? '' : 's'}.`);

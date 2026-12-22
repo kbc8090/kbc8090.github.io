@@ -1,0 +1,3 @@
+node_modules/
+# Made by build.mjs from the files in posts/
+/blog/

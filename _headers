@@ -3,6 +3,8 @@
 # Tells the browser about the font before the page itself has finished arriving.
 /
   Link: </fonts/bricolage-v2.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+/blog/*
+  Link: </fonts/bricolage-v2.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
 
 # Kept for a year without asking again. If a font ever changes, give the file a new name.
 /fonts/*
@@ -10,6 +12,8 @@
 
 # Used straight from cache, and refreshed in the background once they are a day old.
 /img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/posts/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /favicon.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

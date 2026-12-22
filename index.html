@@ -15,13 +15,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Built to arrive in one trip: the styles live in this file, so the page can paint
      from the HTML alone. The font starts loading before the text asks for it. -->
-<link rel="preload" href="fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
 <link rel="icon" href="favicon.png" type="image/png">
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
-	src: url("fonts/bricolage-v2.woff2") format("woff2");
+	src: url("/fonts/bricolage-v2.woff2") format("woff2");
 	font-weight: 400 800;
 	font-display: swap;
 }
@@ -304,18 +304,26 @@ footer a:hover { color: var(--ink); }
 	.pic .tall { height: auto; max-height: 300px; }
 	.boxed { margin-top: 18px; }
 }
-@media (max-width: 480px) {
+@media (max-width: 600px) {
 	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
 	.menu a { padding-inline: 8px; }
 	/* No room for the word here, so the logo stands in for it */
 	.menu .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.colors { width: 44px; margin-left: 0; }
+	.colors { flex: none; width: 44px; margin-left: 0; }
 }
-
-@media (max-width: 350px) {
+@media (max-width: 440px) {
+	.menu .logo { display: none; }
+	.menu nav { padding: 0 4px 0 14px; }
+	.menu a { padding-inline: 7px; }
+}
+@media (max-width: 374px) {
 	.menu nav { padding-left: 12px; font-size: 0.9rem; }
-	.menu a { padding-inline: 6px; }
+	.menu a { padding-inline: 5px; }
 	.menu .brand { font-size: 1.05rem; }
+}
+@media (max-width: 330px) {
+	.menu a { padding-inline: 4px; }
+	.colors { width: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -328,9 +336,9 @@ footer a:hover { color: var(--ink); }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=8" defer></script>
-<!-- Loads the old site in the background when someone is about to click it -->
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
+<script src="main.js?v=9" defer></script>
+<!-- Loads the blog or the old site in the background when someone is about to click it -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/blog/*","/old/*"]},"eagerness":"moderate"}]}</script>
 </head>
 <body id="top">
 <a class="skip" href="#projects">Skip to projects</a>
@@ -343,6 +351,7 @@ footer a:hover { color: var(--ink); }
 		<a class="brand" href="#top">zerix.net</a>
 		<a href="#projects">Projects</a>
 		<a href="#linux">Linux</a>
+		<a href="blog/">Blog</a>
 		<a class="logo" href="https://github.com/kbc8090"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
 		<button class="colors" type="button" aria-label="Generate random colors">
 			<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="18" cy="10" r="8"/></svg>
