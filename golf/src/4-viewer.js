@@ -1,9 +1,9 @@
 /* What you see and press: <div class="golf" data-swing="over-the-top"></div> in a post turns into this */
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const VIEWS = { // where the camera is, in degrees around the golfer and up, what it looks at, and from how far
-	Behind: { yaw: -90, up: 4, at: [0, 0.98, 0.3], far: 5.2 },
-	'Face on': { yaw: 0, up: 5, at: [0.03, 0.94, 0.1], far: 5.5 },
-	Above: { yaw: -90, up: 84, at: [0.14, 0.7, 0.42], far: 5.9 },
+	Behind: { yaw: -90, up: 4, at: [0, 1.13, 0.22], far: 5.9 },
+	'Face on': { yaw: 0, up: 5, at: [0.03, 1.11, 0.1], far: 6 },
+	Above: { yaw: -90, up: 84, at: [0.08, 0.8, 0.2], far: 6.6 },
 };
 // How fast time goes by at each moment: slow motion takes its time where it matters, on the way down
 const slowly = (t) => 0.62 - 0.5 * smooth(TOP - 0.12, TOP + 0.02, t) + 0.42 * smooth(HIT + 0.08, HIT + 0.3, t);

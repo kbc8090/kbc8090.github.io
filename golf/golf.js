@@ -1,5 +1,5 @@
 /* Made by build.mjs from golf/src */
-const GOLFER = '/golf/golfer.bin?v=40d06806';
+const GOLFER = '/golf/golfer.bin?v=eb824a27';
 /* The golfer's body. Everything is worked out from a few "dials" that change over the swing, such as how
    far the hips have turned. World: x points at the target, y up, z from the golfer to the ball. Metres. */
 const V = {
@@ -53,11 +53,12 @@ function curve(keys) {
 }
 const smooth = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
-const TOP = 0.85, HIT = 1.1, END = 1.65; // seconds
+const TOP = 0.8, HIT = 1.06, END = 1.65; // seconds, at the tempo of a tour player
 const CLUB = 0.94, HOLD = 0.115;         // its length, and where the middle of the hands is
 function body(meta) {
 	const J = {}; for (const [k, p] of Object.entries(meta.joints)) J[k] = [p[0], p[1] - meta.floor, p[2]];
-	const H = {}; for (const s of 'LR') { const h = meta.hands[s]; H[s] = { ...h, wrist: [h.wrist[0], h.wrist[1] - meta.floor, h.wrist[2]], knuckles: [h.knuckles[0], h.knuckles[1] - meta.floor, h.knuckles[2]] }; }
+	// Where the club lies in each hand, and how far from its end
+	const grip = {}; for (const s of 'LR') { const { at, along, palm, place } = meta.hands[s]; grip[s] = { at: [at[0], at[1] - meta.floor, at[2]], along, palm, from: place - HOLD }; }
 	const D = (a, b) => V.sub(J[b], J[a]);
 	const arm = {}; for (const s of 'LR') arm[s] = { up: V.len(D('ua1' + s, 'la1' + s)), low: V.len(D('la1' + s, 'hand' + s)) };
 	const leg = {}; for (const s of 'LR') leg[s] = { up: V.len(D('ul1' + s, 'll1' + s)), low: V.len(D('ll1' + s, 'foot' + s)) };
@@ -69,13 +70,11 @@ function body(meta) {
 		const n = V.norm(V.sub(c, a)), k = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), side = V.flat(pole, n);
 		return { mid: V.add(V.add(a, V.mul(n, k)), V.mul(side, h)), end: c, side };
 	}
-	// Where the grip sits in each hand, as it was modelled
-	const grip = {}; for (const s of 'LR') { const h = H[s]; const ax = V.norm(V.add(h.across, V.mul(h.out, s === 'L' ? 0.42 : 0.3))); grip[s] = { at: V.add(V.add(h.knuckles, V.mul(h.palm, 0.026)), V.mul(h.out, -0.012)), along: ax, palm: h.palm }; }
 
 	return function pose(t, dial, shift = [0, 0, 0]) {
-		const R = {}, P = {}; const g = (k) => dial(k, t);
+		const R = {}, P = {}, need = {}, twist = {}; const g = (k) => dial(k, t);
 		R.pelvis = lean(g('hipLean'), g('hipSide'), g('hipTurn')); R.sp1 = lean(g('chestLean'), g('chestSide'), g('chestTurn'));
-		P.pelvis = [g('hipX'), J.pelvis[1] + g('hipY'), -0.125 + g('hipZ')];
+		P.pelvis = [g('hipX'), J.pelvis[1] + g('hipY'), -0.17 + g('hipZ')];
 		// Between hips and chest the spine turns bit by bit. The short way round, whatever the angles.
 		const steps = { sp5: 0.12, sp4: 0.32, sp3: 0.55, sp2: 0.8 }; for (const [b, k] of Object.entries(steps)) R[b] = Q.slerp(R.pelvis, R.sp1, k);
 		const put = (b, from) => { P[b] = V.add(P[from], Q.rot(R[from], D(from, b))); };
@@ -97,7 +96,7 @@ function body(meta) {
 		const point = (h, e) => { h *= RAD; e *= RAD; return chest([Math.sin(h) * Math.cos(e), Math.sin(e), Math.cos(h) * Math.cos(e)]); };
 		const from = (s, h, e, long) => { // where the grip is when this arm points this way
 			const dir = V.mul(point(h, e), long * (arm[s].up + arm[s].low)); let w = V.add(base[s], dir); for (let i = 0; i < 4; i++) w = V.add(blade(s, w)[1], dir);
-			return V.sub(V.sub(w, Q.rot(R['hand' + s], V.sub(J['hand' + s], grip[s].at))), V.mul(shaft, s === 'L' ? -0.044 : 0.036));
+			return V.sub(V.sub(w, Q.rot(R['hand' + s], V.sub(J['hand' + s], grip[s].at))), V.mul(shaft, grip[s].from));
 		};
 		for (const s of 'LR') { // The hand holds the grip with the palm facing along the clubface
 			base[s] = V.add(P.sp1, chest(D('sp1', 'clav' + s)));
@@ -110,9 +109,9 @@ function body(meta) {
 
 		for (const s of 'LR') {
 			const sg = s === 'L' ? 1 : -1;
-			const on = V.add(hands, V.mul(shaft, s === 'L' ? -0.044 : 0.036));
+			const on = V.add(hands, V.mul(shaft, grip[s].from));
 			const wrist = V.add(on, Q.rot(R['hand' + s], V.sub(J['hand' + s], grip[s].at)));
-			const [cq, joint] = blade(s, wrist), gap = V.sub(wrist, joint); R['clav' + s] = cq; P['clav' + s] = base[s];
+			const [cq, joint] = blade(s, wrist), gap = V.sub(wrist, joint); need[s] = V.len(gap) / (arm[s].up + arm[s].low); R['clav' + s] = cq; P['clav' + s] = base[s];
 			// Just out of reach: the shoulder gives a little, so the hand never leaves the grip
 			const sh = V.add(joint, V.mul(V.norm(gap), Math.min(0.03, Math.max(0, V.len(gap) - (arm[s].up + arm[s].low) * 0.998))));
 			const pole = s === 'L' ? V.mix(V.add([0.25, -1, 0], chest([0.2, 0, -0.25])), [-0.1, -1, 0.1], smooth(HIT + 0.05, HIT + 0.3, t)) : V.mix(V.add([-0.15, -1, 0], chest([-0.35, 0, -0.35])), [-0.1, -1, -0.2], smooth(HIT, HIT + 0.2, t));
@@ -123,13 +122,13 @@ function body(meta) {
 			R['ua2' + s] = Q.turn(u0, h0, u1, hinge); const low = Q.turn(f0, h0, f1, hinge);
 			const free = Q.mul(Q.inv(R['clav' + s]), R['ua2' + s]), tw = Q.twist(free, u0);
 			R['ua1' + s] = Q.mul(R['ua2' + s], Q.inv(Q.slerp(Q.id, tw, 0.5)));
-			const wr = Q.twist(Q.mul(Q.inv(low), R['hand' + s]), f0); R['la1' + s] = Q.mul(low, Q.slerp(Q.id, wr, 0.3)); R['la2' + s] = Q.mul(low, Q.slerp(Q.id, wr, 0.72));
+			const wr = Q.twist(Q.mul(Q.inv(low), R['hand' + s]), f0); twist[s] = 2 * Math.atan2(V.dot(wr, f0), wr[3]) / RAD; R['la1' + s] = Q.mul(low, Q.slerp(Q.id, wr, 0.3)); R['la2' + s] = Q.mul(low, Q.slerp(Q.id, wr, 0.72));
 			P['ua1' + s] = sh; P['ua2' + s] = V.add(sh, Q.rot(R['ua2' + s], D('ua1' + s, 'ua2' + s))); P['la1' + s] = k.mid; P['la2' + s] = V.add(k.mid, Q.rot(low, D('la1' + s, 'la2' + s))); P['hand' + s] = k.end;
 
 			/* Legs: the feet stay where they are, the knees point the way of the toes */
 			const flare = (s === 'L' ? 22 : -6) * RAD, spin = g('heelTurn') * RAD * (s === 'R'), lift = s === 'R' ? g('heel') * RAD : 0;
 			const yaw = Q.axis([0, 1, 0], flare + spin), foot = Q.mul(yaw, Q.axis([1, 0, 0], lift));
-			const toe0 = V.add([sg * 0.175, J['foot' + s][1], 0], Q.rot(Q.axis([0, 1, 0], flare), D('foot' + s, 'toe' + s)));
+			const toe0 = V.add([sg * 0.19, J['foot' + s][1], 0], Q.rot(Q.axis([0, 1, 0], flare), D('foot' + s, 'toe' + s)));
 			R['foot' + s] = foot; R['toe' + s] = yaw; P['toe' + s] = toe0;
 			const ankle = V.sub(toe0, Q.rot(foot, D('foot' + s, 'toe' + s))); P['foot' + s] = ankle;
 			const hip = V.add(P.pelvis, Q.rot(R.pelvis, D('pelvis', 'ul1' + s)));
@@ -144,55 +143,61 @@ function body(meta) {
 		const eyes = V.add(P.neck, [0, 0.12, 0.05]), look = (p, u) => { const f = V.norm(V.sub(p, eyes)); return Q.turn([0, -0.2588, 0.9659], [0, 1, 0], f, u); };
 		const at = look([0.05, 0, 0.75], V.add(chest([0, 1, 0]), [0, 0.6, 0])), away = look([6, 1.1, 0.4], [0, 1, 0]);
 		R.head = Q.slerp(at, away, smooth(HIT + 0.06, HIT + 0.42, t)); R.neck = Q.slerp(R.sp1, R.head, 0.5); put('head', 'neck');
-		return { R, P, J, club };
+		return { R, P, club, need, twist };
 	};
 }
 
 /* Each fault, and the swing without it, as dials: [time, value] points with a smooth line through them.
-   Angles in degrees, distances in metres, times in seconds. Made by golf/tools/fit.cjs. */
+   Angles in degrees, distances in metres, times in seconds. Made by golf/tools/fit.mjs. */
 const OVER_THE_TOP = {
 	fix: {
-		hipTurn: [[0, 0], [0.3, -9], [0.55, -29], [0.79, -44], [0.87, -40], [0.95, -21], [1.02, 6], [1.1, 38], [1.18, 60], [1.35, 84], [1.65, 96]],
-		hipLean: [[0, 18], [0.85, 19], [1.02, 18], [1.1, 12], [1.25, 4], [1.65, -3]],
-		hipSide: [[0, 2], [0.85, -3], [1.1, 7], [1.3, 5], [1.65, 0]],
-		hipX: [[0, 0], [0.35, -0.015], [0.65, -0.018], [0.8, -0.002], [0.95, 0.04], [1.1, 0.062], [1.3, 0.1], [1.65, 0.145]],
-		hipY: [[0, -0.024], [0.5, -0.03], [0.85, -0.04], [0.98, -0.058], [1.1, -0.1015], [1.3, -0.018], [1.65, -0.01]],
-		hipZ: [[0, 0], [0.85, 0], [1.1, 0], [1.35, 0.05], [1.65, 0.085]],
-		chestTurn: [[0, 4.3], [0.3, -38], [0.55, -72], [0.83, -91], [0.95, -66], [1.02, -31], [1.1, 24], [1.18, 55], [1.35, 100], [1.65, 128]],
-		chestLean: [[0, 32], [0.85, 33], [1.02, 33], [1.1, 29], [1.2, 20], [1.35, 7], [1.65, -6]],
-		chestSide: [[0, 11.1], [0.5, 3], [0.85, -3], [1.02, 7.8], [1.1, 7.3], [1.2, 20], [1.35, 12], [1.65, 5]],
-		armL: [[0, -17.3], [0.3, -27], [0.55, -50], [0.85, -70], [0.95, -58.3], [1.02, -46.2], [1.1, -37.5], [1.2, -25.5], [1.65, 0]],
-		armLUp: [[0, -23.5], [0.3, -36], [0.55, -14], [0.85, 12], [0.95, -4.3], [1.02, -22], [1.1, -25], [1.2, -40.6], [1.65, -20]],
-		armLLong: [[0, 0.988], [0.85, 0.99], [1.1, 0.995], [1.65, 0.99]],
-		armR: [[0, 20], [1.1, -20.1], [1.14, 6.2], [1.2, 37.4], [1.3, 48], [1.45, 72], [1.65, 84]],
-		armRUp: [[0, -45], [1.1, -24], [1.14, -25.4], [1.2, -25.4], [1.3, -4], [1.45, 14], [1.65, 16]],
-		armRLong: [[0, 0.95], [1.1, 0.95], [1.14, 0.97], [1.2, 1], [1.3, 0.99], [1.45, 0.9], [1.65, 0.8]],
-		club: [[0, -2], [0.3, -86], [0.55, -170], [0.85, -262], [0.93, -229.7], [0.99, -188.4], [1.055, -94.2], [1.1, -5.5], [1.145, 86], [1.22, 176], [1.4, 262], [1.65, 300]],
-		plane: [[0, 60.7], [0.3, 56], [0.55, 55], [0.85, 49], [0.95, 50.8], [1.03, 52.9], [1.1, 56.2], [1.2, 54], [1.4, 44], [1.65, 40]],
-		path: [[0, 0], [0.85, 0], [1.03, 0.3], [1.1, -2.8], [1.2, 0], [1.65, 0]],
-		face: [[0, 0], [0.3, 46], [0.55, 84], [0.85, 92], [0.98, 88], [1.055, 48], [1.1, 0], [1.145, -48], [1.22, -84], [1.65, -92]],
-		heel: [[0, 0], [1.02, 0], [1.1, 14], [1.2, 34], [1.4, 60], [1.65, 72]],
-		heelTurn: [[0, 0], [1.1, 4], [1.3, 24], [1.65, 48]],
+		hipTurn: [[0, 0], [0.3, -16], [0.48, -30], [0.73, -43], [0.8, -42], [0.94, -4], [1.015, 24], [1.06, 41], [1.105, 55], [1.2, 74], [1.4, 92], [1.65, 98]],
+		hipLean: [[0, 24], [0.48, 23], [0.8, 23], [0.94, 28.5], [1.015, 25.7], [1.06, 28.6], [1.2, 9.1], [1.4, 3], [1.65, -1]],
+		hipSide: [[0, 1], [0.8, 1], [0.94, 2], [1.06, 5], [1.2, 6], [1.65, 1]],
+		hipX: [[0, 0], [0.3, -0.012], [0.5, -0.012], [0.68, 0], [0.8, 0.02], [0.94, 0.065], [1.015, 0.09], [1.06, 0.1], [1.2, 0.135], [1.65, 0.17]],
+		hipY: [[0, -0.0253], [0.5, -0.044], [0.8, -0.056], [0.93, -0.0884], [1.015, -0.0605], [1.06, -0.0595], [1.12, -0.0259], [1.4, -0.005], [1.65, -0.004]],
+		hipZ: [[0, 0], [0.8, -0.005], [0.95, -0.0153], [1.06, 0.0498], [1.2, 0.03], [1.65, 0.09]],
+		chestTurn: [[0, 2], [0.3, -46], [0.48, -74], [0.8, -98], [0.87, -86], [0.94, -49], [1.015, -6], [1.06, 28], [1.105, 50], [1.17, 76], [1.3, 108], [1.65, 134]],
+		chestLean: [[0, 36], [0.8, 38], [0.94, 41.9], [1.015, 40.9], [1.06, 41.6], [1.105, 31.1], [1.2, 19.6], [1.35, 6], [1.65, -3]],
+		chestSide: [[0, 7], [0.3, 4], [0.8, -1], [0.94, 4.2], [1.015, 9.2], [1.06, 4.8], [1.105, 15.5], [1.2, 19.2], [1.35, 12], [1.65, 3]],
+		armL: [[0, -20], [0.3, -23.7], [0.48, -43.9], [0.8, -59.3], [0.87, -56.2], [0.94, -55.7], [1.015, -55.9], [1.06, -43.6], [1.105, -30.9], [1.17, -22], [1.3, 0], [1.65, 0]],
+		armLUp: [[0, -36.2], [0.3, -52.4], [0.48, -18.2], [0.8, 8.3], [0.87, 4.2], [0.94, -3.3], [1.015, -16.3], [1.06, -34.7], [1.105, -53.8], [1.17, -45.3], [1.3, -30], [1.65, -20]],
+		armLLong: [[0, 0.99], [0.8, 0.988], [1.06, 0.996], [1.65, 0.99]],
+		armR: [[0, 20], [1.06, -4], [1.105, 24.1], [1.17, 34.8], [1.3, 56.7], [1.45, 79.6], [1.65, 84]],
+		armRUp: [[0, -45], [1.06, -44.9], [1.105, -49.3], [1.17, -30.3], [1.3, 6.7], [1.45, 22.7], [1.65, 16]],
+		armRLong: [[0, 0.95], [1.06, 0.95], [1.105, 0.985], [1.17, 0.995], [1.3, 0.97], [1.45, 0.86], [1.65, 0.76]],
+		club: [[0, -2], [0.3, -78.5], [0.48, -171.1], [0.8, -233.7], [0.87, -219.3], [0.94, -173.5], [1.015, -86.9], [1.06, -3.1], [1.105, 72.2], [1.17, 153.4], [1.3, 235.6], [1.45, 272.4], [1.65, 292]],
+		plane: [[0, 51.7], [0.3, 58.3], [0.48, 67.6], [0.8, 60], [0.87, 61.1], [0.94, 58.3], [1.015, 52], [1.06, 48.3], [1.105, 52.1], [1.17, 54.9], [1.3, 45.8], [1.65, 40]],
+		path: [[0, 0], [0.3, 1.6], [0.48, -1.2], [0.8, 1.8], [0.87, -4.7], [0.94, -8.6], [1.015, -5.2], [1.06, 7.3], [1.105, 13.9], [1.17, 7.1], [1.65, 0]],
+		face: [[0, 0], [0.3, 51.4], [0.48, 67.7], [0.8, 91.3], [0.87, 98.7], [0.94, 78.2], [1.015, 64], [1.06, 0], [1.105, -14.6], [1.17, -73.2], [1.3, -93.2], [1.65, -89.4]],
+		heel: [[0, 0], [0.98, 0], [1.06, 13], [1.2, 36], [1.4, 62], [1.65, 74]],
+		heelTurn: [[0, 0], [1.06, 5], [1.3, 28], [1.65, 52]],
 	},
 };
 OVER_THE_TOP.fault = {
 	...OVER_THE_TOP.fix,
-	hipTurn: [[0, 0], [0.3, -9], [0.55, -29], [0.83, -42], [0.95, -31], [1.02, -14], [1.1, 14], [1.18, 34], [1.35, 64], [1.65, 82]],
-	hipX: [[0, 0], [0.35, -0.02], [0.65, -0.03], [0.85, -0.03], [0.95, -0.015], [1.1, 0.005], [1.3, 0.05], [1.65, 0.1]],
-	chestTurn: [[0, 4.3], [0.3, -38], [0.55, -72], [0.82, -90], [0.92, -58], [0.98, -26], [1.03, 2], [1.1, 38], [1.18, 62], [1.35, 100], [1.65, 122]],
-	chestLean: [[0, 32], [0.85, 33], [0.98, 37], [1.1, 33], [1.2, 26], [1.35, 14], [1.65, 0]],
-	chestSide: [[0, 11.1], [0.5, 3], [0.85, -3], [0.98, -6.6], [1.1, -0.1], [1.2, 8], [1.35, 8], [1.65, 5]],
-	armL: [[0, -17.3], [0.3, -27], [0.55, -50], [0.85, -70], [0.92, -59.8], [1, -48.2], [1.1, -48.8], [1.2, -19.6], [1.65, 0]],
-	armLUp: [[0, -23.5], [0.3, -36], [0.55, -14], [0.85, 14], [0.93, 0], [1.01, -17.5], [1.1, -17.5], [1.2, -37.4], [1.65, -20]],
-	club: [[0, -2], [0.3, -86], [0.55, -170], [0.85, -264], [0.93, -217.3], [0.99, -173.3], [1.055, -78.5], [1.1, -11.3], [1.145, 86], [1.22, 176], [1.4, 262], [1.65, 300]],
-	plane: [[0, 60.7], [0.3, 56], [0.55, 55], [0.85, 53], [0.93, 61.3], [1, 67.8], [1.05, 68.5], [1.1, 59], [1.2, 48], [1.4, 38], [1.65, 34]],
-	path: [[0, 0], [0.85, 0], [0.95, -5.7], [1.03, -8.2], [1.1, -21.4], [1.2, -8], [1.65, 0]],
+	hipTurn: [[0, 0], [0.3, -16], [0.48, -30], [0.73, -43], [0.8, -42.5], [0.94, -24], [1.015, -2], [1.06, 18], [1.105, 34], [1.2, 58], [1.4, 84], [1.65, 94]],
+	hipLean: [[0, 24], [0.48, 23], [0.8, 23], [0.94, 28.1], [1.015, 26.1], [1.06, 28.7], [1.2, 9], [1.4, 3], [1.65, -1]],
+	hipX: [[0, 0], [0.3, -0.012], [0.5, -0.015], [0.8, 0], [0.94, 0.02], [1.06, 0.045], [1.2, 0.09], [1.65, 0.15]],
+	hipY: [[0, -0.0253], [0.5, -0.044], [0.8, -0.055], [0.93, -0.0794], [1.06, -0.061], [1.12, -0.0269], [1.4, -0.008], [1.65, -0.006]],
+	hipZ: [[0, 0], [0.8, -0.005], [0.95, 0.0038], [1.06, 0.088], [1.2, 0.0446], [1.65, 0.09]],
+	chestTurn: [[0, 2], [0.3, -46], [0.48, -74], [0.79, -98], [0.86, -78], [0.94, -28], [1.015, 14], [1.06, 39], [1.105, 56], [1.17, 78], [1.3, 106], [1.65, 131]],
+	chestLean: [[0, 36], [0.8, 38], [0.94, 43.7], [1.015, 42.3], [1.06, 42.6], [1.105, 31.1], [1.2, 22.9], [1.35, 8], [1.65, -1]],
+	chestSide: [[0, 7], [0.3, 4], [0.8, -1], [0.94, -2.7], [1.015, 2.8], [1.06, -1.4], [1.105, 10.8], [1.2, 16.1], [1.35, 11], [1.65, 3]],
+	armL: [[0, -20], [0.3, -24.6], [0.48, -44.9], [0.8, -65.8], [0.87, -55.6], [0.94, -62.1], [1.015, -67.8], [1.06, -51.5], [1.105, -34.7], [1.17, -21.5], [1.3, 0], [1.65, 0]],
+	armLUp: [[0, -36.2], [0.3, -51.8], [0.48, -21.8], [0.8, 8.7], [0.87, 4.3], [0.94, -1], [1.015, -11.7], [1.06, -34.5], [1.105, -56.6], [1.17, -47.5], [1.3, -30], [1.65, -20]],
+	armR: [[0, 20], [1.06, -12.3], [1.105, 25.2], [1.17, 37.2], [1.3, 58.2], [1.45, 77.8], [1.65, 84]],
+	armRUp: [[0, -45], [1.06, -48.9], [1.105, -52.8], [1.17, -30.7], [1.3, 7.8], [1.45, 20], [1.65, 16]],
+	club: [[0, -2], [0.3, -79.3], [0.48, -169.2], [0.8, -236.6], [0.87, -216.6], [0.94, -170.2], [1.015, -85.5], [1.06, -5.8], [1.105, 68.1], [1.17, 151.6], [1.3, 234.4], [1.45, 273.1], [1.65, 292]],
+	plane: [[0, 51.7], [0.3, 58.6], [0.48, 67.6], [0.8, 63.5], [0.87, 64.7], [0.94, 62.2], [1.015, 55.6], [1.06, 49.6], [1.105, 53.4], [1.17, 49.4], [1.3, 42.6], [1.65, 37]],
+	path: [[0, 0], [0.3, 1.2], [0.48, -2.6], [0.8, 1.5], [0.87, -8.7], [0.94, -17.7], [1.015, -15.6], [1.06, -2.7], [1.105, 4.5], [1.17, 0.3], [1.65, 0]],
+	face: [[0, 0], [0.3, 52.7], [0.48, 61.4], [0.8, 89.9], [0.87, 103.1], [0.94, 90.1], [1.015, 73.1], [1.06, 0], [1.105, -14.4], [1.17, -71], [1.3, -93.4], [1.65, -90.7]],
 };
 
 // What glows, how much, and when: parts of the body in the first color for the fault, in the second for the fix
 OVER_THE_TOP.glow = [
-	{ parts: { clavR: 1, ua1R: 1, ua2R: 0.7, sp1: 0.35 }, from: 0.84, to: 1.06, fix: false },
-	{ parts: { pelvis: 0.8, ul1L: 1, ul1R: 0.5, sp5: 0.3 }, from: 0.78, to: 1.02, fix: true },
+	{ parts: { clavR: 1, ua1R: 1, ua2R: 0.7, sp1: 0.35 }, from: 0.79, to: 1.02, fix: false },
+	{ parts: { pelvis: 0.8, ul1L: 1, ul1R: 0.5, sp5: 0.3 }, from: 0.75, to: 0.98, fix: true },
 ];
 const SWINGS = { 'over-the-top': OVER_THE_TOP };
 
@@ -214,11 +219,11 @@ void main() {
 	bp = p; vec4 q = vec4(p, 1); wp = vec3(dot(x, q), dot(y, q), dot(z, q)); wn = vec3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n)); gl_Position = cam * vec4(wp, 1);
 }`;
 const SKIN = `${HEAD}
-in vec3 wp, wn, bp; in vec2 hot; uniform vec3 eye, right, c1, c2, wrist, out_; uniform float skin; out vec4 o;
+in vec3 wp, wn, bp; in vec2 hot; uniform vec3 eye, right, c1, c2, wrist, out_; uniform vec4 marks; uniform float skin; out vec4 o;
 void main() {
 	vec3 n = normalize(wn), v = normalize(eye - wp); if (!gl_FrontFacing) n = -n;
 	bool glove = skin > .5 && bp.x > .3 && dot(bp - wrist, out_) > -.018;
-	vec3 base = glove ? vec3(.62, .65, .72) : skin > .5 ? vec3(.36, .375, .43) : bp.y < -.735 ? vec3(.62, .65, .72) : bp.y < .135 ? vec3(.075, .085, .115) : bp.y < .155 ? vec3(.025) : vec3(.2, .225, .29);
+	vec3 base = glove ? vec3(.62, .65, .72) : skin > .5 ? vec3(.36, .375, .43) : bp.y < marks.x - .079 ? vec3(.12, .13, .16) : bp.y < marks.x || bp.y > marks.w ? vec3(.62, .65, .72) : bp.y < marks.y ? vec3(.075, .085, .115) : bp.y < marks.z ? vec3(.025) : vec3(.2, .225, .29);
 	vec3 key = normalize(right * .55 + vec3(0, 1, 0) + v * .5); // the light goes round with the camera
 	float d = dot(n, key) * .5 + .5, up = n.y * .5 + .5, edge = pow(1. - max(dot(n, v), 0.), 3.), side = dot(n, right);
 	float shine = pow(max(dot(n, normalize(key + v)), 0.), 26.) * .11;
@@ -293,7 +298,7 @@ function renderer(canvas, { meta, p, normal, bone, weight, index, bare }) {
 		const at = {}; for (let i = 0; i < gl.getProgramParameter(it, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(it, i); at[name.replace('[0]', '')] = gl.getUniformLocation(it, name); }
 		return { use: (values) => { gl.useProgram(it); set(at, values); }, set: (values) => set(at, values) };
 	};
-	const set = (at, values) => { for (const [k, v] of Object.entries(values)) { if (typeof v === 'number') gl.uniform1f(at[k], v); else if (v.length === 16) gl.uniformMatrix4fv(at[k], false, v); else if (v.length === 384) gl.uniform4fv(at[k], v); else if (v.length === 64) gl.uniform2fv(at[k], v); else if (v.length === 3) gl.uniform3fv(at[k], v); else gl.uniform2fv(at[k], v); } };
+	const set = (at, values) => { for (const [k, v] of Object.entries(values)) { if (typeof v === 'number') gl.uniform1f(at[k], v); else if (v.length === 16) gl.uniformMatrix4fv(at[k], false, v); else if (v.length === 384) gl.uniform4fv(at[k], v); else if (v.length === 64) gl.uniform2fv(at[k], v); else if (v.length === 4) gl.uniform4fv(at[k], v); else if (v.length === 3) gl.uniform3fv(at[k], v); else gl.uniform2fv(at[k], v); } };
 	const body = program(BODY, SKIN), bodyShade = program(BODY, WHITE), thing = program(THING, METAL), thingShade = program(THING, WHITE), floor = program(FLOOR, GROUND), path = program(PATH, LIGHT);
 	const store = (data, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); if (data) gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
 	const shape = (make) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); make(); return a; };
@@ -339,7 +344,7 @@ function renderer(canvas, { meta, p, normal, bone, weight, index, bare }) {
 			thingShade.use({ cam: sun, at: held }); gl.bindVertexArray(solid); for (const name of ['grip', 'steel', 'iron']) show(name); if (ball) { thingShade.set({ at: lying }); show('ball'); }
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 			floor.use({ cam, c1, c2, ball: aim }); gl.bindTexture(gl.TEXTURE_2D, shade); gl.bindVertexArray(square); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-			gl.enable(gl.DEPTH_TEST); body.use({ bones, glow: warm, cam, eye, right, c1, c2, wrist, out_, skin: 1 }); gl.bindVertexArray(man); triangles(0, bare); body.set({ skin: 0 }); triangles(bare, index.length);
+			gl.enable(gl.DEPTH_TEST); body.use({ bones, glow: warm, cam, eye, right, c1, c2, wrist, out_, marks: meta.marks, skin: 1 }); gl.bindVertexArray(man); triangles(0, bare); body.set({ skin: 0 }); triangles(bare, index.length);
 			thing.use({ cam, at: held, eye, right, c1, c2, base: [0.05, 0.05, 0.06] }); gl.bindVertexArray(solid); show('grip'); thing.set({ base: [0.55, 0.58, 0.64] }); show('steel'); thing.set({ base: [0.66, 0.69, 0.75] }); show('iron'); if (ball) { thing.set({ at: lying, base: [0.95, 0.95, 0.95] }); show('ball'); }
 			gl.depthMask(false); path.use({ cam, px: [W / 2, H / 2], now });
 			for (const { line, tint, power = 1, wide = 7, tail = 0.1, faint = 0 } of lines) { path.set({ tint, power, wide: wide * d, tail, faint }); gl.bindVertexArray(line.lineShape); gl.drawArrays(gl.TRIANGLE_STRIP, 0, line.count); }
@@ -351,9 +356,9 @@ function renderer(canvas, { meta, p, normal, bone, weight, index, bare }) {
 /* What you see and press: <div class="golf" data-swing="over-the-top"></div> in a post turns into this */
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const VIEWS = { // where the camera is, in degrees around the golfer and up, what it looks at, and from how far
-	Behind: { yaw: -90, up: 4, at: [0, 0.98, 0.3], far: 5.2 },
-	'Face on': { yaw: 0, up: 5, at: [0.03, 0.94, 0.1], far: 5.5 },
-	Above: { yaw: -90, up: 84, at: [0.14, 0.7, 0.42], far: 5.9 },
+	Behind: { yaw: -90, up: 4, at: [0, 1.13, 0.22], far: 5.9 },
+	'Face on': { yaw: 0, up: 5, at: [0.03, 1.11, 0.1], far: 6 },
+	Above: { yaw: -90, up: 84, at: [0.08, 0.8, 0.2], far: 6.6 },
 };
 // How fast time goes by at each moment: slow motion takes its time where it matters, on the way down
 const slowly = (t) => 0.62 - 0.5 * smooth(TOP - 0.12, TOP + 0.02, t) + 0.42 * smooth(HIT + 0.08, HIT + 0.3, t);

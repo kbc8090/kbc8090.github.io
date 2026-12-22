@@ -16,11 +16,11 @@ void main() {
 	bp = p; vec4 q = vec4(p, 1); wp = vec3(dot(x, q), dot(y, q), dot(z, q)); wn = vec3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n)); gl_Position = cam * vec4(wp, 1);
 }`;
 const SKIN = `${HEAD}
-in vec3 wp, wn, bp; in vec2 hot; uniform vec3 eye, right, c1, c2, wrist, out_; uniform float skin; out vec4 o;
+in vec3 wp, wn, bp; in vec2 hot; uniform vec3 eye, right, c1, c2, wrist, out_; uniform vec4 marks; uniform float skin; out vec4 o;
 void main() {
 	vec3 n = normalize(wn), v = normalize(eye - wp); if (!gl_FrontFacing) n = -n;
 	bool glove = skin > .5 && bp.x > .3 && dot(bp - wrist, out_) > -.018;
-	vec3 base = glove ? vec3(.62, .65, .72) : skin > .5 ? vec3(.36, .375, .43) : bp.y < -.735 ? vec3(.62, .65, .72) : bp.y < .135 ? vec3(.075, .085, .115) : bp.y < .155 ? vec3(.025) : vec3(.2, .225, .29);
+	vec3 base = glove ? vec3(.62, .65, .72) : skin > .5 ? vec3(.36, .375, .43) : bp.y < marks.x - .079 ? vec3(.12, .13, .16) : bp.y < marks.x || bp.y > marks.w ? vec3(.62, .65, .72) : bp.y < marks.y ? vec3(.075, .085, .115) : bp.y < marks.z ? vec3(.025) : vec3(.2, .225, .29);
 	vec3 key = normalize(right * .55 + vec3(0, 1, 0) + v * .5); // the light goes round with the camera
 	float d = dot(n, key) * .5 + .5, up = n.y * .5 + .5, edge = pow(1. - max(dot(n, v), 0.), 3.), side = dot(n, right);
 	float shine = pow(max(dot(n, normalize(key + v)), 0.), 26.) * .11;
@@ -95,7 +95,7 @@ function renderer(canvas, { meta, p, normal, bone, weight, index, bare }) {
 		const at = {}; for (let i = 0; i < gl.getProgramParameter(it, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(it, i); at[name.replace('[0]', '')] = gl.getUniformLocation(it, name); }
 		return { use: (values) => { gl.useProgram(it); set(at, values); }, set: (values) => set(at, values) };
 	};
-	const set = (at, values) => { for (const [k, v] of Object.entries(values)) { if (typeof v === 'number') gl.uniform1f(at[k], v); else if (v.length === 16) gl.uniformMatrix4fv(at[k], false, v); else if (v.length === 384) gl.uniform4fv(at[k], v); else if (v.length === 64) gl.uniform2fv(at[k], v); else if (v.length === 3) gl.uniform3fv(at[k], v); else gl.uniform2fv(at[k], v); } };
+	const set = (at, values) => { for (const [k, v] of Object.entries(values)) { if (typeof v === 'number') gl.uniform1f(at[k], v); else if (v.length === 16) gl.uniformMatrix4fv(at[k], false, v); else if (v.length === 384) gl.uniform4fv(at[k], v); else if (v.length === 64) gl.uniform2fv(at[k], v); else if (v.length === 4) gl.uniform4fv(at[k], v); else if (v.length === 3) gl.uniform3fv(at[k], v); else gl.uniform2fv(at[k], v); } };
 	const body = program(BODY, SKIN), bodyShade = program(BODY, WHITE), thing = program(THING, METAL), thingShade = program(THING, WHITE), floor = program(FLOOR, GROUND), path = program(PATH, LIGHT);
 	const store = (data, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); if (data) gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
 	const shape = (make) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); make(); return a; };
@@ -141,7 +141,7 @@ function renderer(canvas, { meta, p, normal, bone, weight, index, bare }) {
 			thingShade.use({ cam: sun, at: held }); gl.bindVertexArray(solid); for (const name of ['grip', 'steel', 'iron']) show(name); if (ball) { thingShade.set({ at: lying }); show('ball'); }
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 			floor.use({ cam, c1, c2, ball: aim }); gl.bindTexture(gl.TEXTURE_2D, shade); gl.bindVertexArray(square); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-			gl.enable(gl.DEPTH_TEST); body.use({ bones, glow: warm, cam, eye, right, c1, c2, wrist, out_, skin: 1 }); gl.bindVertexArray(man); triangles(0, bare); body.set({ skin: 0 }); triangles(bare, index.length);
+			gl.enable(gl.DEPTH_TEST); body.use({ bones, glow: warm, cam, eye, right, c1, c2, wrist, out_, marks: meta.marks, skin: 1 }); gl.bindVertexArray(man); triangles(0, bare); body.set({ skin: 0 }); triangles(bare, index.length);
 			thing.use({ cam, at: held, eye, right, c1, c2, base: [0.05, 0.05, 0.06] }); gl.bindVertexArray(solid); show('grip'); thing.set({ base: [0.55, 0.58, 0.64] }); show('steel'); thing.set({ base: [0.66, 0.69, 0.75] }); show('iron'); if (ball) { thing.set({ at: lying, base: [0.95, 0.95, 0.95] }); show('ball'); }
 			gl.depthMask(false); path.use({ cam, px: [W / 2, H / 2], now });
 			for (const { line, tint, power = 1, wide = 7, tail = 0.1, faint = 0 } of lines) { path.set({ tint, power, wide: wide * d, tail, faint }); gl.bindVertexArray(line.lineShape); gl.drawArrays(gl.TRIANGLE_STRIP, 0, line.count); }
