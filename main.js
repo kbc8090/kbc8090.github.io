@@ -292,7 +292,7 @@ brand.addEventListener('blur', () => point(false));
    So the old page leaves a note of where the click was. */
 addEventListener('click', (e) => {
 	// Only for a mouse: the keyboard gives no detail, and a finger does not stay on the link
-	if (!e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches || !e.target.closest('.menu a')) return;
+	if (e.defaultPrevented || !e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches || !e.target.closest('.menu a')) return;
 	try { sessionStorage.landing = JSON.stringify([e.clientX, e.clientY, Date.now()]); } catch {}
 });
 function land() {
@@ -433,6 +433,7 @@ if (!document.querySelector('article')) {
 	};
 
 	steps.push((now, dt) => {
+		if (root.classList.contains('reading')) return; // a post was opened from the list
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);

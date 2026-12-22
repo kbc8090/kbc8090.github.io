@@ -22,3 +22,5 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /main.js
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/blog.js
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400

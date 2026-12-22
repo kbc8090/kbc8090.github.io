@@ -1,5 +1,6 @@
 // Turns every text file in posts/ into a finished page in blog/, plus the list of posts and the RSS feed.
 // Cloudflare runs this on each push. To try it here: npm install, then npm run build.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { imageSize } from 'image-size';
 import { Marked } from 'marked';
@@ -21,6 +22,7 @@ const fromBlog = (html) => html
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
+const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
@@ -46,8 +48,9 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 ${pickFont}
 <style>${styles}</style>
 <script src="/${script}" defer></script>
-<!-- Loads a page in the background when someone is about to click its link -->
-<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}}]},"eagerness":"moderate"}]}</script>
+<script src="/${blogScript}" defer></script>
+<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
@@ -135,11 +138,13 @@ ${html}		</article>
 writeFileSync('blog/index.html', page({
 	title: 'Blog', about: 'Ramblings by zerix.', path: '/blog/', type: 'website',
 	main: `<main class="blog" id="start">
+	<div class="list">
 	<h1 class="unseen">Blog</h1>
 	${posts.length ? `<ul class="posts">
 ${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2>${about && `<p>${about}</p>`}<p class="when">${time}</p></a></li>`).join('\n')}
 	</ul>` : '<p class="when">Nothing here yet.</p>'}
 	<p class="go"><a href="/blog/feed.xml">RSS feed</a></p>
+	</div>
 </main>`,
 }));
 writeFileSync('blog/feed.xml', `<?xml version="1.0" encoding="utf-8"?>

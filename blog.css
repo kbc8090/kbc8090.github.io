@@ -18,6 +18,22 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 .posts p { margin-top: 8px; color: var(--text); font-size: 0.9375rem; }
 .posts .when { margin-top: auto; padding-top: 16px; color: var(--date); font-size: 0.875rem; } /* always at the bottom of its box */
 
+/* A post opening from the list, or going back to it (see blog.js) */
+.blog { position: relative; }
+.blog .leaving { position: absolute; pointer-events: none; }
+.sheet.moving { position: absolute; z-index: 1; overflow: hidden; }
+.sheet.moving::before { top: 0; }
+.moving > :not(.cover) { width: var(--width); }
+.moving > h1 { position: relative; z-index: 1; /* above the cover */ width: max-content; max-width: var(--width); transform-origin: 0 0; }
+.moving + .go { display: none; } /* its margin would move the footer */
+.cover { position: absolute; inset: 0; display: block; }
+.cover .card > * { width: var(--width); }
+.cover.lit .card { border-color: color-mix(in srgb, var(--mid) 45%, transparent); }
+.cover.lit .card::after { opacity: 1; }
+.sheet h1:focus { outline: none; } /* it only gets the focus so reading goes on from there */
+.snakes { transition: opacity 0.3s; }
+.reading .snakes { opacity: 0; }
+
 /* A post, on a loose sheet of see-through glass. Dark enough that the text keeps a contrast of at
    least 7 to 1, the strictest level of WCAG, whatever colors come up behind it. */
 .blog { --glass: #171c26a6; --text: #dde1ea; --soft: #cdd3dd; }
