@@ -2,7 +2,7 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
-const CELL = css('--cell');
+const CELL = 28; // size of the background grid's squares, in pixels
 
 /* ---------- What can wait until the page has been drawn once ---------- */
 const later = (job) => requestAnimationFrame(() => setTimeout(job));
@@ -21,9 +21,9 @@ addEventListener('pointermove', (e) => {
 
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
-   lines always lie on the grid's own and most pointer moves cost nothing. */
+   lines stay where they are while it moves over them, and most pointer moves cost nothing. */
 if (matchMedia('(any-hover: hover)').matches) later(() => {
-	const LINES = 0.13;  // brightness in the middle, of the grid lines
+	const LINES = 0.15;  // brightness in the middle, of the grid lines
 	const FILL = 0.045;  // and of the squares
 	const RADIUS = 160;  // pixels
 	const REACH = Math.ceil(RADIUS / CELL); // squares on each side of the pointer's own
@@ -42,7 +42,7 @@ if (matchMedia('(any-hover: hover)').matches) later(() => {
 		pen.fillStyle = `rgb(255 255 255/${FILL})`;
 		pen.fillRect(0, 0, spot.width, spot.width);
 		pen.fillStyle = `rgb(255 255 255/${LINES})`;
-		const thick = Math.max(1, Math.ceil(ratio - 0.5)); // as thick as the grid's come out on this screen
+		const thick = Math.max(1, Math.ceil(ratio - 0.5)); // about a pixel of the page
 		for (let i = 0; i < SIZE / CELL; i++) {
 			pen.fillRect(pixel(left + i) - pixel(left), 0, thick, spot.width);
 			pen.fillRect(0, pixel(top + i) - pixel(top), spot.width, thick);
