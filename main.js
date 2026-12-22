@@ -116,7 +116,8 @@ function setFont(choice) {
 }
 fonts.addEventListener('change', async ({ target }) => {
 	// Fetch it first, so the page goes straight from one font to the other
-	await document.fonts.load(`1em ${getComputedStyle(target.parentElement).getPropertyValue('--font')}`).catch(() => {});
+	const family = getComputedStyle(target.parentElement).getPropertyValue('--font');
+	await Promise.all([400, 500, 650].map((weight) => document.fonts.load(`${weight} 1em ${family}`))).catch(() => {});
 	if (!target.checked) return; // another one was picked in the meantime
 	const top = fonts.getBoundingClientRect().top;
 	setFont(target);
