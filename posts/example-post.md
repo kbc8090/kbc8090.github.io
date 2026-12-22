@@ -33,6 +33,10 @@ What bothered her was the middle line. *Twelve players.* It was 12:40 on a Tuesd
 
 She went home that night, installed the game, typed in the address and joined. Nobody shot her for almost a full minute, which she later learned was their way of being polite.
 
+The server greeted everyone with the same line, and it had clearly never been updated:
+
+> Welcome! Back in 5 min.
+
 Over the next few weeks she got to know them:
 
 - **mailman**, who really was a mailman, and showed up every day at ten past three when his route was done
@@ -50,7 +54,20 @@ Marta said that made sense. She didn't say anything about the closet.
 
 ## The email
 
-The email came in February. The office was moving across town at the end of March, to a building with better parking. Everything on the third floor that didn't have an owner by then would go to recycling.
+The email came in February, and it was cheerful in the way those emails are:
+
+> Hi everyone,
+>
+> As most of you have heard by now, we're moving across town at the end of March. The new building has covered parking, two elevators that work, and a kitchen with an actual window. We'll send out a seating plan as soon as people stop asking us to change it.
+>
+> Before then, we need your help clearing out the third floor. Please put your name on anything you want to keep, and that includes plants, chairs and whatever is in the back of the big fridge. Anything without a name on it by the middle of March goes to recycling.
+>
+> **This also goes for the supply closets.** We know nobody has looked in there for a while. Please look in there.
+>
+> Thanks for your patience,\
+> Facilities
+
+Marta read the part about the closets a few times.
 
 She thought about copying the whole thing onto a newer machine, and got as far as listening to the hard drive. It sounded like someone stirring gravel. A drive like that can spin for years as long as it never stops, but let it cool down once and there's a good chance it won't start again. She didn't want to be the person who found out.
 
@@ -66,7 +83,11 @@ Whoever built it had given it two power supplies. It was the only fancy thing ab
 4. Drive to her apartment.
 5. Do the first two steps again, backwards.
 
-The battery was good for about forty minutes. The drive took twenty-five. She told the regulars the server would be gone for an hour or so on Saturday, and that they shouldn't worry. Nobody asked why. Grandpa_Joe wrote "good luck", which was closer to asking than anyone had ever come.
+The battery was good for about forty minutes. The drive took twenty-five. On Thursday night she typed out a message for the regulars, deleted it, and typed a shorter one:
+
+> The server will be gone for an hour or so on Saturday afternoon. It's coming back. Please don't worry about it, and please don't ask me anything, because I'm a bad liar.
+
+Nobody asked. Grandpa_Joe wrote "good luck", which was closer to asking than anyone had ever come.
 
 ## Saturday
 

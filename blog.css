@@ -22,7 +22,7 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
    least 7 to 1, the strictest level of WCAG, whatever colors come up behind it. */
 .blog { --glass: #171c26a6; --text: #dde1ea; --soft: #cdd3dd; }
 .sheet { position: relative; padding: clamp(20px, 3.4vw, 28px) clamp(18px, 4.4vw, 34px) clamp(22px, 3.6vw, 30px); border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(70% 260px at 50% 0, color-mix(in srgb, var(--mid) 9%, transparent), transparent) padding-box, var(--glass) padding-box; box-shadow: 0 30px 80px #0006; }
-/* The menu's line of light, resting on the top edge */
+/* A line of light on the top edge */
 .sheet::before { content: ""; position: absolute; top: -1px; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--c1), var(--mid), var(--c2), transparent); }
 .sheet h1 { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
 .sheet .when { margin-top: 4px; }
@@ -41,7 +41,9 @@ article ul, article ol { padding-left: 1.3em; }
 article ul { list-style: disc; }
 article li + li, article li > :is(ul, ol) { margin-top: 0.25em; }
 article li::marker { color: var(--soft); }
-article blockquote { margin-inline: 0; padding-left: 16px; border-left: 2px solid var(--c2); color: var(--soft); }
+article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11px 20px; border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--c2) 7%, transparent); }
+/* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
+article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 5px 5px 0; background: var(--c2); }
 article blockquote > * + * { margin-top: 0.8em; }
 article code { padding: 0.15em 0.4em; border-radius: 6px; background: #ffffff14; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
 article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #06070a99; line-height: 1.5; }

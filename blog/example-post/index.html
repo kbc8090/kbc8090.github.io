@@ -469,7 +469,7 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
    least 7 to 1, the strictest level of WCAG, whatever colors come up behind it. */
 .blog { --glass: #171c26a6; --text: #dde1ea; --soft: #cdd3dd; }
 .sheet { position: relative; padding: clamp(20px, 3.4vw, 28px) clamp(18px, 4.4vw, 34px) clamp(22px, 3.6vw, 30px); border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(70% 260px at 50% 0, color-mix(in srgb, var(--mid) 9%, transparent), transparent) padding-box, var(--glass) padding-box; box-shadow: 0 30px 80px #0006; }
-/* The menu's line of light, resting on the top edge */
+/* A line of light on the top edge */
 .sheet::before { content: ""; position: absolute; top: -1px; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--c1), var(--mid), var(--c2), transparent); }
 .sheet h1 { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
 .sheet .when { margin-top: 4px; }
@@ -488,7 +488,9 @@ article ul, article ol { padding-left: 1.3em; }
 article ul { list-style: disc; }
 article li + li, article li > :is(ul, ol) { margin-top: 0.25em; }
 article li::marker { color: var(--soft); }
-article blockquote { margin-inline: 0; padding-left: 16px; border-left: 2px solid var(--c2); color: var(--soft); }
+article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11px 20px; border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--c2) 7%, transparent); }
+/* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
+article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 5px 5px 0; background: var(--c2); }
 article blockquote > * + * { margin-top: 0.8em; }
 article code { padding: 0.15em 0.4em; border-radius: 6px; background: #ffffff14; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
 article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #06070a99; line-height: 1.5; }
@@ -539,6 +541,10 @@ uptime    8031 days
 <p>What bothered her was the middle line. <em>Twelve players.</em> It was 12:40 on a Tuesday afternoon, and twelve people were in there right now.</p>
 <h2>The regulars</h2>
 <p>She went home that night, installed the game, typed in the address and joined. Nobody shot her for almost a full minute, which she later learned was their way of being polite.</p>
+<p>The server greeted everyone with the same line, and it had clearly never been updated:</p>
+<blockquote>
+<p>Welcome! Back in 5 min.</p>
+</blockquote>
 <p>Over the next few weeks she got to know them:</p>
 <ul>
 <li><strong>mailman</strong>, who really was a mailman, and showed up every day at ten past three when his route was done</li>
@@ -553,7 +559,15 @@ uptime    8031 days
 </blockquote>
 <p>Marta said that made sense. She didn&#39;t say anything about the closet.</p>
 <h2>The email</h2>
-<p>The email came in February. The office was moving across town at the end of March, to a building with better parking. Everything on the third floor that didn&#39;t have an owner by then would go to recycling.</p>
+<p>The email came in February, and it was cheerful in the way those emails are:</p>
+<blockquote>
+<p>Hi everyone,</p>
+<p>As most of you have heard by now, we&#39;re moving across town at the end of March. The new building has covered parking, two elevators that work, and a kitchen with an actual window. We&#39;ll send out a seating plan as soon as people stop asking us to change it.</p>
+<p>Before then, we need your help clearing out the third floor. Please put your name on anything you want to keep, and that includes plants, chairs and whatever is in the back of the big fridge. Anything without a name on it by the middle of March goes to recycling.</p>
+<p><strong>This also goes for the supply closets.</strong> We know nobody has looked in there for a while. Please look in there.</p>
+<p>Thanks for your patience,<br>Facilities</p>
+</blockquote>
+<p>Marta read the part about the closets a few times.</p>
 <p>She thought about copying the whole thing onto a newer machine, and got as far as listening to the hard drive. It sounded like someone stirring gravel. A drive like that can spin for years as long as it never stops, but let it cool down once and there&#39;s a good chance it won&#39;t start again. She didn&#39;t want to be the person who found out.</p>
 <p>So the server had to move across town without being turned off.</p>
 <h3>The plan</h3>
@@ -565,7 +579,11 @@ uptime    8031 days
 <li>Drive to her apartment.</li>
 <li>Do the first two steps again, backwards.</li>
 </ol>
-<p>The battery was good for about forty minutes. The drive took twenty-five. She told the regulars the server would be gone for an hour or so on Saturday, and that they shouldn&#39;t worry. Nobody asked why. Grandpa_Joe wrote &quot;good luck&quot;, which was closer to asking than anyone had ever come.</p>
+<p>The battery was good for about forty minutes. The drive took twenty-five. On Thursday night she typed out a message for the regulars, deleted it, and typed a shorter one:</p>
+<blockquote>
+<p>The server will be gone for an hour or so on Saturday afternoon. It&#39;s coming back. Please don&#39;t worry about it, and please don&#39;t ask me anything, because I&#39;m a bad liar.</p>
+</blockquote>
+<p>Nobody asked. Grandpa_Joe wrote &quot;good luck&quot;, which was closer to asking than anyone had ever come.</p>
 <h2>Saturday</h2>
 <p>Dale drove, because Dale had a van. Marta sat in the back with the server on her lap and the battery between her feet, watching the number on its little screen go down.</p>
 <p>They made good time until the railroad crossing. The barrier came down right in front of them, and then a freight train went by, and kept going by. Dale counted the cars out loud until Marta asked him to stop. At a hundred and four cars, the battery started to beep.</p>
