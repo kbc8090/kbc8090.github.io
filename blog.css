@@ -3,7 +3,7 @@
 /* A short page still fills the window, with the footer at the bottom */
 body { display: flex; flex-direction: column; min-height: 100svh; }
 footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
-.blog { flex: 1; width: 100%; max-width: 808px; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
+.blog { flex: 1; width: 100%; max-width: 1036px; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
 .when { color: var(--soft); font-size: 0.875rem; }
 .blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
 
