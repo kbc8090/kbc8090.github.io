@@ -160,7 +160,7 @@ function tick(now) {
 		ticking = false;
 		return;
 	}
-	const dt = Math.min((now - before) / 1000, 0.1); // no leaps after a pause
+	const dt = Math.min(Math.max(now - before, 0) / 1000, 0.1); // never backwards, and no leaps after a pause
 	before = now;
 	for (const step of steps) step(now, dt);
 	// Not on every frame: fast screens would redraw far more often than anyone can see
