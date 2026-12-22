@@ -19,6 +19,7 @@
    path: degrees from the inside (+) or the outside (-). down: how steeply the club comes down on the ball.
    lights: what glows on the body, from when to when, for the fault and for the fix.
    line from: where the line of the clubhead starts for the fix, if not at the top.
+   also show: one more number next to the club path. So far there is one: 'shoulder turn', how far the shoulders turn going back.
    The camera steps back by itself when the club reaches higher than usual.
 
    After a change: node golf/tools/fit.mjs over-the-top, then npm run build. */
@@ -59,5 +60,20 @@ export const FAULTS = {
 			'hands toward the target': { 'start down': -4, 'halfway down': -2 },
 		},
 		lights: { fault: ['wrists', 'start down', 'club level coming down'], fix: ['wrists', 'top', 'halfway down'] },
+	},
+	'shoulder-tilt': {
+		path: -4, down: 7, 'also show': 'shoulder turn',
+		'shoulders open': { 'club level going back': 16, 'halfway back': 34, top: 44, 'start down': 40, 'halfway down': 22, 'club level coming down': 10, ball: 6, 'just after': 3 },
+		'leaning away from the target': { 'club level going back': -7, 'halfway back': -15, top: -20, 'start down': -18, 'halfway down': -12, 'club level coming down': -8, ball: -6, 'just after': -4 },
+		'bent over': { 'club level going back': 3, 'halfway back': 6, top: 8, 'start down': 5, 'halfway down': -2, 'club level coming down': -7, ball: -9, 'just after': -7, 'halfway through': -3 },
+		'hips open': { 'club level going back': 5, 'halfway back': 11, top: 16, 'start down': 9, 'halfway down': -4, 'club level coming down': -8, ball: -8, 'just after': -6 },
+		'hips toward the ball': { 'halfway down': 3, 'club level coming down': 6, ball: 8, 'just after': 7, 'halfway through': 3 },
+		'hips up': { 'halfway down': 1, 'club level coming down': 2, ball: 3, 'just after': 3, 'halfway through': 1.5 },
+		'right elbow away from the side': { top: 25, 'start down': 45, 'halfway down': 75, 'club level coming down': 80, 'just before the ball': 70, ball: 50, 'just after': 20 },
+		'hands up': { 'halfway back': 4, top: 8, 'start down': 10, 'halfway down': 8, 'club level coming down': 5, 'just before the ball': 5, ball: 5, 'just after': 3 },
+		'hands toward the ball': { 'club level going back': 4, 'halfway back': 14, top: 22, 'start down': 22, 'halfway down': 17, 'club level coming down': 8, 'just before the ball': 5, ball: 3 },
+		'clubhead toward the ball': { 'start down': 12, 'halfway down': 26, 'club level coming down': 14, 'just before the ball': 6 },
+		'club let go early': { 'halfway down': 10, 'club level coming down': 9 },
+		lights: { fault: ['left shoulder', 'club level going back', 'top'], fix: ['right shoulder', 'club level going back', 'top'] },
 	},
 };

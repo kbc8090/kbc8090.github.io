@@ -111,7 +111,7 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 
 	/* A fault, or a fix of its own: the good swing, with changes */
 	function changed(name, base, spec) {
-		const { path, down, lights, fix, 'line from': line, 'club points': points = {}, ...changes } = spec, S = copy(base), g = at(base), aim = {};
+		const { path, down, lights, fix, 'line from': line, 'also show': show, 'club points': points = {}, ...changes } = spec, S = copy(base), g = at(base), aim = {};
 		home = g(0).club.head;
 		for (const [what, list] of Object.entries(changes)) {
 			for (const m in list) when(m);
@@ -159,11 +159,11 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 	const faults = await Promise.all(Object.keys(FAULTS).map((name) => Promise.all([work(name, ''), FAULTS[name].fix && work(name, 'yes')])));
 	const write = (o, tabs) => Object.entries(o).map(([k, v]) => `${tabs}${k}: ${JSON.stringify(v).replace(/,/g, ', ')},`).join('\n');
 	const swings = Object.keys(FAULTS).map((name, n) => {
-		const { lights: { fault, fix }, 'line from': line } = FAULTS[name], [bad, own] = faults[n];
+		const { lights: { fault, fix }, 'line from': line, 'also show': show } = FAULTS[name], [bad, own] = faults[n];
 		const glow = [fault, fix].map(([part, from, to], i) => `{ parts: ${JSON.stringify(LIGHTS[part])}, from: ${when(from)}, to: ${when(to)}, fix: ${!!i} }`);
 		const swing = (S) => (S ? `{\n\t\t\t...BASE,\n${write(Object.fromEntries(Object.entries(S).filter(([k, v]) => !same(v, base[k]))), '\t\t\t')}\n\t\t}` : 'BASE');
 		const high = Math.max(0, ...[own ?? base, bad].flatMap((S) => { const p = at(S); return Array.from({ length: 30 }, (_, i) => p(0.4 + i * 0.02).club.head[1] - 2.25); })); // how much higher than usual the club gets
-		return `\t'${name}': {\n\t\tfix: ${swing(own)},\n\t\tfault: ${swing(bad)},\n\t\tglow: [${glow.join(', ')}],\n${line ? `\t\tline: ${when(line)},\n` : ''}${high > 0.05 ? `\t\ttall: ${high.toFixed(2)}, // the camera steps back this much\n` : ''}\t},`;
+		return `\t'${name}': {\n\t\tfix: ${swing(own)},\n\t\tfault: ${swing(bad)},\n\t\tglow: [${glow.join(', ')}],\n${line ? `\t\tline: ${when(line)},\n` : ''}${show ? `\t\tshow: '${show}',\n` : ''}${high > 0.05 ? `\t\ttall: ${high.toFixed(2)}, // the camera steps back this much\n` : ''}\t},`;
 	});
 	writeFileSync('golf/src/2-swings.js', `/* Made by golf/tools/fit.mjs: change golf/tools/good-swing.js or golf/tools/faults.mjs instead.\n   Swings as dials: [time, value] points with a smooth line through them. Degrees, metres and seconds. */\nconst BASE = {\n${write(base, '\t')}\n};\n// Each fault, what it glows with and when, and where the line of the clubhead starts for the fix. The fix is the good swing, or a feel of its own.\nconst SWINGS = {\n${swings.join('\n')}\n};\n`);
 }

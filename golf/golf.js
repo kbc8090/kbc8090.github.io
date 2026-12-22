@@ -245,6 +245,29 @@ const SWINGS = {
 		line: 0.3,
 		tall: 0.36, // the camera steps back this much
 	},
+	'shoulder-tilt': {
+		fix: BASE,
+		fault: {
+			...BASE,
+			hipTurn: [[0, 0], [0.3, -13], [0.48, -23], [0.73, -28.3], [0.8, -26], [0.87, -19.1], [0.94, -9], [1.018, 15], [1.06, 32], [1.105, 48], [1.2, 74], [1.4, 92], [1.65, 98]],
+			hipY: [[0, -0.0353], [0.5, -0.046], [0.8, -0.055], [0.93, -0.0506], [1.018, -0.0392], [1.06, -0.0259], [1.105, -0.033], [1.2, -0.0339], [1.4, -0.0252], [1.65, -0.022]],
+			hipZ: [[0, 0], [0.8, -0.01], [0.94, 0.0112], [1.018, 0.0485], [1.06, 0.0819], [1.105, 0.0735], [1.2, 0.0481], [1.4, 0.0591], [1.65, 0.08]],
+			chestTurn: [[0, 2], [0.3, -28], [0.48, -40], [0.8, -52], [0.87, -44], [0.94, -28], [1.018, 0], [1.06, 30], [1.105, 51], [1.17, 76.4], [1.3, 108], [1.65, 132]],
+			chestLean: [[0, 27.6], [0.3, 32.1], [0.48, 36.8], [0.8, 41], [0.87, 38.2], [0.94, 31.3], [1.018, 23.7], [1.06, 21.5], [1.105, 21.6], [1.2, 17.1], [1.35, 5.9], [1.65, -3]],
+			chestSide: [[0, 7], [0.3, -2], [0.48, -11.4], [0.8, -18], [0.87, -14.1], [0.94, -3.8], [1.018, 9.1], [1.06, 17.4], [1.105, 20.2], [1.2, 21.1], [1.35, 11.6], [1.65, 3]],
+			armL: [[0, -21.8], [0.3, -23.2], [0.48, -52.7], [0.8, -77.7], [0.87, -69.8], [0.94, -54.8], [1.018, -48], [1.04, -56.2], [1.06, -57.5], [1.105, -61], [1.17, -30.2], [1.3, 0], [1.65, 0]],
+			armLUp: [[0, -49.7], [0.3, -40.4], [0.48, -14.1], [0.8, 11], [0.87, 7], [0.94, -4.7], [1.018, -26.8], [1.04, -32], [1.06, -38.9], [1.105, -59.2], [1.17, -67.9], [1.3, -30], [1.65, -20]],
+			armR: [[0, 20], [1.06, -16.2], [1.105, 20.2], [1.17, 44], [1.3, 48], [1.45, 72.3], [1.65, 90.2]],
+			armRUp: [[0, -45], [1.06, -56.7], [1.105, -65.6], [1.17, -45.2], [1.3, 4.1], [1.45, 21], [1.65, 9.2]],
+			club: [[0, -2], [0.3, -86.5], [0.48, -166.3], [0.8, -233.3], [0.87, -213.6], [0.94, -162.2], [1.018, -77.6], [1.04, -45.8], [1.06, -5.5], [1.105, 68.5], [1.17, 148.1], [1.3, 220.5], [1.45, 272.6], [1.65, 312.5]],
+			plane: [[0, 51.1], [0.3, 53], [0.48, 65], [0.8, 66.5], [0.87, 70.1], [0.94, 67.8], [1.018, 60.9], [1.04, 56.5], [1.06, 60], [1.105, 58.1], [1.17, 56.4], [1.3, 42.5], [1.45, 27.5], [1.65, 15.5]],
+			path: [[0, 0], [0.3, -3.2], [0.48, -5.5], [0.8, -4.7], [0.87, -12.3], [0.94, -15.5], [1.018, -11.9], [1.04, -6.6], [1.06, -1.6], [1.105, 6.9], [1.17, 5.5], [1.3, -2.6], [1.45, -8.9], [1.65, -22.4]],
+			face: [[0, 0], [0.3, 64.8], [0.48, 86.9], [0.8, 111.8], [0.87, 100.3], [0.94, 90.8], [1.018, 64.4], [1.04, 49.7], [1.06, 0], [1.105, -39.3], [1.17, -68.3], [1.3, -82.3], [1.45, -93.5], [1.65, -117.5]],
+			tuck: [[0, 0.6], [0.48, 0.5], [0.8, 0.25], [0.87, 0.22], [0.94, 0.15], [1.018, 0.2], [1.04, 0.3], [1.06, 0.5], [1.105, 0.8], [1.65, 1]],
+		},
+		glow: [{ parts: {"clavL":1,"ua1L":1,"ua2L":0.7,"sp1":0.35}, from: 0.3, to: 0.8, fix: false }, { parts: {"clavR":1,"ua1R":1,"ua2R":0.7,"sp1":0.35}, from: 0.3, to: 0.8, fix: true }],
+		show: 'shoulder turn',
+	},
 };
 
 /* Draws one golfer with club, ball, ground and the paths of light. A few small programs for the graphics
@@ -430,12 +453,12 @@ export function viewer(box, after) {
 	const { fault = 'Fault', fix = 'Fix', faultText = '', fixText = '' } = box.dataset;
 	const icon = (d) => `<svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M3 1.6v10.8L12.4 7z'), PAUSE = icon('M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
 	const button = (i, text, more = '') => `<button type="button" class="flood" style="--i:${i}" ${more}>${text}</button>`;
-	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div></dl><p class="wait">Getting the golfer…</p></div>
+	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${swing.show ? '<div><dt>Shoulder turn</dt><dd></dd></div>' : ''}</dl><p class="wait">Getting the golfer…</p></div>
 <div class="panel"><div class="mix">${button(0, '', 'data-to="0"')}<input type="range" min="0" max="1" step="0.01" value="0" aria-label="From the fault to the fix">${button(9, '', 'data-to="1"')}</div>
 <div class="says"><p></p><p></p></div>
 <div class="time">${button(3, PLAY, 'data-play aria-label="Play"')}<input type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the swing">${button(5, 'Slow motion', 'data-slow aria-pressed="true"')}</div>
 <div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${!i}"`)).join('')}</div></div>`;
-	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
+	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, turnText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
 	ends[0].textContent = fault; ends[1].textContent = fix; says[0].textContent = faultText; says[1].textContent = fixText;
 	box.querySelectorAll('.flood').forEach((el) => globalThis.flood?.(el));
 
@@ -458,6 +481,7 @@ export function viewer(box, after) {
 		const start = path * 0.45, fly = [Math.cos(start * RAD) * 0.956, 0.292, Math.sin(start * RAD) * 0.956].map((x) => x * 44); // where the ball starts off
 		now = { pose, fly, club: draw.path(along(pose, m)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
 		pathText.textContent = Math.abs(path) < 0.5 ? 'straight' : `${deg(path)} from the ${path > 0 ? 'inside' : 'outside'}`; downText.textContent = `${deg(down)} down`;
+		if (turnText) { const turned = (side) => curves[side].chestTurn(0) - curves[side].chestTurn(TOP); turnText.textContent = deg(turned('fault') * (1 - m) + turned('fix') * m); }
 		mixBar.value = m; box.style.setProperty('--mix', m); ends.forEach((el, i) => el.setAttribute('aria-pressed', Math.abs(m - i) < 0.005)); says.forEach((el, i) => { el.classList.toggle('on', (m >= 0.5) === !!i); });
 	}
 	function frame(time) {

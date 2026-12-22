@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>zerix.net - Turn, don't tilt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="This one is very personal to me. Not many people have this problem that I&#39;ve noticed, but some may.">
+<meta name="theme-color" content="#08090c">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://zerix.net/blog/turn-dont-tilt/">
+<meta property="og:title" content="Turn, don't tilt">
+<meta property="og:description" content="This one is very personal to me. Not many people have this problem that I&#39;ve noticed, but some may.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zerix.net/blog/turn-dont-tilt/">
+<meta property="og:image" content="https://zerix.net/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
+<script>try { document.documentElement.dataset.font = localStorage.font || "bricolage"; } catch {}</script>
+<style>
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("/fonts/bricolage-v2.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+/* The other fonts in the picker. Each is only fetched once someone picks it or opens the list, and is
+   scaled to run as wide as the first, so nothing moves about much and the menu always fits. */
+@font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
+@font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "Rubik"; src: url("/fonts/rubik.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Saira"; src: url("/fonts/saira.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 101%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Onest"; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "Varela Round"; src: url("/fonts/varela-round.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+/* Arial, stretched to take up the same room, for the instant before the font arrives */
+@font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
+
+/* Registered so the browser can glide from one hue to the next */
+@property --h1 { syntax: "<number>"; inherits: true; initial-value: 184; }
+@property --h2 { syntax: "<number>"; inherits: true; initial-value: 298; }
+@property --l1 { syntax: "<number>"; inherits: true; initial-value: 0.82; }
+@property --l2 { syntax: "<number>"; inherits: true; initial-value: 0.65; }
+@property --k1 { syntax: "<number>"; inherits: true; initial-value: 0.15; }
+@property --k2 { syntax: "<number>"; inherits: true; initial-value: 0.21; }
+
+:root {
+	color-scheme: dark;
+	--bg: #08090c;
+	--panel: #10131a;
+	--ink: #f1f3f7;
+	--soft: #aeb6c4;
+	--line: #ffffff1c;
+	--pane: #10131ad0; /* the panel color, slightly see-through */
+	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
+	   The button in the menu rolls new ones. */
+	--h1: 184; --l1: 0.82; --k1: 0.15;
+	--h2: 298; --l2: 0.65; --k2: 0.21;
+	--c1: oklch(var(--l1) var(--k1) var(--h1));
+	--c2: oklch(var(--l2) var(--k2) var(--h2));
+	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
+	--g1: oklch(calc(var(--l1) * 0.8) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84) calc(var(--k2) * 1.2) var(--h2));
+	--mid: color-mix(in oklch, var(--c1), var(--c2));
+	--bar: color-mix(in oklab, var(--c1) 78%, #000);
+	--groove: oklch(0.165 calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	transition: 0.7s ease;
+	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
+
+	--font: "Bricolage Grotesque";
+	--shade: 2px 2px 4px #000; /* for headings, the same as on the old site */
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
+	scroll-behavior: smooth;
+	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
+	scroll-padding-top: 50px;
+}
+
+[data-font="bricolage"] { --font: "Bricolage Grotesque"; }
+[data-font="invention"] { --font: "Invention"; }
+[data-font="golos"] { --font: "Golos Text"; }
+[data-font="google-sans"] { --font: "Google Sans"; }
+[data-font="figtree"] { --font: "Figtree"; }
+[data-font="inter"] { --font: "Inter"; }
+[data-font="ubuntu"] { --font: "Ubuntu Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="recursive"] { --font: "Recursive"; }
+[data-font="rubik"] { --font: "Rubik"; }
+[data-font="saira"] { --font: "Saira"; }
+[data-font="fira-sans"] { --font: "Fira Sans"; }
+[data-font="onest"] { --font: "Onest"; }
+[data-font="varela-round"] { --font: "Varela Round"; font-synthesis: weight; /* it has no bold of its own */ }
+[data-font="poppins"] { --font: "Poppins"; }
+[data-font="ibm-plex-sans"] { --font: "IBM Plex Sans"; }
+:root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
+
+/* Older Safari does not know scrollbar-color */
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar { width: 14px; background: var(--groove); }
+	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+h1, h2, h3, .brand { text-shadow: var(--shade); }
+p { text-wrap: pretty; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; border-radius: 6px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ---------- Glow: the light behind the player, carried on down the page.
+   The noise is far too faint to see; it stops dark gradients showing bands.
+   This is slow to draw, so main.js switches it on just after the first paint. ---------- */
+.glow body::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background:
+		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
+		radial-gradient(closest-side, color-mix(in srgb, var(--g1) 22.0%, transparent), color-mix(in srgb, var(--g1) 13.6%, transparent) 30%, color-mix(in srgb, var(--g1) 5.3%, transparent) 60%, color-mix(in srgb, var(--g1) 1.3%, transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
+		radial-gradient(closest-side, color-mix(in srgb, var(--g2) 20.1%, transparent), color-mix(in srgb, var(--g2) 12.5%, transparent) 30%, color-mix(in srgb, var(--g2) 4.8%, transparent) 60%, color-mix(in srgb, var(--g2) 1.2%, transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
+	pointer-events: none;
+	animation: glow 1s ease-out;
+}
+@keyframes glow { from { opacity: 0; } }
+
+/* ---------- Background grid ----------
+   Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
+
+/* The light that moves along it under the pointer. It lies behind the page, so cards and pictures cover it. */
+.spot { position: fixed; left: 0; top: 0; z-index: -1; image-rendering: pixelated; /* or its lines turn soft at zoom levels like 110% */ opacity: 0; transition: opacity 0.3s; will-change: transform; pointer-events: none; }
+.spot.on { opacity: 1; }
+
+/* The snakes that wander along it. They sit in front of the page and are cut away wherever
+   something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
+.snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
+.snakes i { position: absolute; }
+
+/* ---------- Floating menu ---------- */
+.menu { position: sticky; top: 14px; z-index: 10; width: min(90%, 45% + 556px); /* halfway between 90% and the cards' 1112px */ margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px #0009; }
+/* The glass. Blurs weaken close to their own edge, so it reaches 32px past the bar and is cut back to size. */
+.menu::before {
+	content: "";
+	position: absolute;
+	inset: -32px;
+	z-index: -1;
+	clip-path: inset(32px round 18px);
+	background: #262b38b8;
+	-webkit-backdrop-filter: blur(16px) saturate(1.5);
+	backdrop-filter: blur(16px) saturate(1.5);
+	pointer-events: none;
+}
+.menu nav { display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
+.menu a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--soft); }
+/* The links fill with color like the other boxes, but only the section you are in has a box at rest */
+.menu .flood:not([aria-current]) { background: none; }
+.menu .flood::after { content: none; }
+.menu .flood { transition: color 0.14s 0.03s, box-shadow 0.22s; }
+.menu .flood::before { transition-duration: 0.28s; }
+.menu [aria-current] { color: var(--ink); }
+.menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+/* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
+.brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
+.brand.on span {
+	color: var(--lit);
+	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
+	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
+}
+.brand :nth-child(1) { --lit: var(--c1); }
+.brand :nth-child(2) { --lit: color-mix(in oklch, var(--c1), var(--c2) 25%); }
+.brand :nth-child(3) { --lit: color-mix(in oklch, var(--c1), var(--c2) 50%); }
+.brand :nth-child(4) { --lit: color-mix(in oklch, var(--c1), var(--c2) 75%); }
+.brand :nth-child(5) { --lit: var(--c2); }
+.brand .dot { --lit: var(--ink); }
+.logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.logo svg { flex: none; }
+.colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.colors circle { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.colors circle:first-of-type { fill: var(--c1); }
+/* Without this the blend below isolates the whole menu, and its glass stops blurring the page */
+.colors svg { isolation: isolate; }
+.colors circle:last-of-type { fill: var(--c2); mix-blend-mode: screen; }
+.colors:hover circle:first-of-type { transform: translateX(-1.5px); }
+.colors:hover circle:last-of-type { transform: translateX(1.5px); }
+.colors:active circle:first-of-type { transform: translateX(4px); }
+.colors:active circle:last-of-type { transform: translateX(-4px); }
+.tip {
+	position: absolute;
+	top: calc(100% + 16px);
+	right: 0;
+	padding: 7px 13px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: #1a1e27;
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.18s, transform 0.18s;
+	pointer-events: none;
+}
+.colors:focus-visible .tip { opacity: 1; transform: none; }
+@media (hover: hover) { .colors:hover .tip { opacity: 1; transform: none; } }
+
+/* ---------- Intro ---------- */
+main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+.intro { padding-top: clamp(32px, 3.6vw, 48px); text-align: center; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
+.intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
+.buttons { position: relative; z-index: 1; /* above the shadow of the picture below */ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.btn { padding: 12px 23px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+/* The white one: its fill is an inset shadow, so on hover it empties from the middle and leaves a
+   glowing outline (after Derek Morash, codepen.io/derekmorash/pen/XddZJY) */
+.solid { position: relative; isolation: isolate; overflow: hidden; color: var(--bg); box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 #fff0; transition: box-shadow 0.18s ease-in-out, color 0.18s ease-in-out; }
+.solid:hover, .solid:focus-visible { color: var(--ink); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
+/* The dark ones: color floods in from where the pointer enters and drains out where it leaves
+   (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
+.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, box-shadow 0.35s; }
+.flood::before {
+	content: "";
+	position: absolute;
+	left: var(--x, 50%);
+	top: var(--y, 50%);
+	z-index: -1;
+	width: var(--size, 290%);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, var(--fill) 88%, transparent);
+	transform: translate(-50%, -50%) scale(0);
+	transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+/* The outline lies on top of the color, so no gap can show between them */
+.flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+/* Not on touch screens, where a tapped link would stay filled */
+@media (hover: hover) {
+	.flood:hover, .flood.landed { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before, .flood.landed::before { transform: translate(-50%, -50%) scale(1); }
+}
+/* The page opened with the pointer already on it, so it is full from the start (see main.js) */
+.landed, .flood.landed, .flood.landed::before, .brand.landed span { transition: none; }
+.flood:focus-visible { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+.flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+/* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
+.flood:active { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); transition-duration: 0.06s; transition-delay: 0s; }
+.wave {
+	position: absolute;
+	z-index: -1;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #fff3, #fff8 72%, #fff0);
+	translate: -50% -50%;
+	pointer-events: none;
+}
+
+.hero { position: relative; max-width: 820px; margin: clamp(26px, 2.8vw, 36px) auto 0; }
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: -26% -36%;
+	z-index: -1;
+	background:
+		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) 51.0%, transparent), color-mix(in srgb, var(--g1) 31.6%, transparent) 30%, color-mix(in srgb, var(--g1) 12.2%, transparent) 60%, color-mix(in srgb, var(--g1) 3.1%, transparent) 82%, transparent),
+		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) 34.0%, transparent), color-mix(in srgb, var(--mid) 21.1%, transparent) 30%, color-mix(in srgb, var(--mid) 8.2%, transparent) 60%, color-mix(in srgb, var(--mid) 2.0%, transparent) 82%, transparent),
+		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) 41.7%, transparent), color-mix(in srgb, var(--g2) 25.9%, transparent) 30%, color-mix(in srgb, var(--g2) 10.0%, transparent) 60%, color-mix(in srgb, var(--g2) 2.5%, transparent) 82%, transparent);
+}
+.hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px #ffffff24, 0 40px 90px #000c; }
+
+/* ---------- The boxed paragraph with a snake running round its border ---------- */
+.boxed {
+	position: relative;
+	z-index: 1;
+	max-width: 720px;
+	margin: 20px auto 0;
+	padding: 24px clamp(22px, 4vw, 40px);
+	border-radius: 20px;
+	background: #0d1017e6;
+	background-clip: padding-box;
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px #0007;
+}
+.boxed h2 { font-size: 1.6rem; }
+.boxed p { margin-top: 10px; color: var(--soft); }
+.boxed .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 12px; color: var(--ink); font-weight: 600; }
+/* main.js draws the snake here. The canvas reaches past the box to leave room for its glow. */
+.track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
+
+/* Links in text: the underline runs in from the left and leaves to the right */
+.go a, footer a {
+	padding-block: 6px;
+	text-decoration: none;
+	background:
+		linear-gradient(90deg, var(--c1), var(--mid), var(--c2)) no-repeat 100% calc(100% - 4px) / 0% 2px,
+		linear-gradient(#ffffff3d 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
+	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.go a:hover, .go a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+
+/* ---------- Projects ---------- */
+#projects, #linux { padding-top: clamp(52px, 5.5vw, 72px); }
+h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+/* Always real CSS borders: browsers draw those smoothly round a corner, which rings cut out with a mask are not */
+.card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--pane) padding-box; text-decoration: none; transition: border-color 0.25s; }
+/* A soft pool of light that follows the pointer (main.js sets --x and --y) */
+.card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--mid) 12%, transparent), transparent);
+	opacity: 0;
+	transition: opacity 0.35s;
+	pointer-events: none;
+}
+.card:hover::after { opacity: 1; }
+.card:hover { border-color: color-mix(in srgb, var(--mid) 45%, transparent); }
+.card h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.card p { margin-top: 6px; color: var(--soft); }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin-bottom: 18px; }
+.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px #0009; }
+.pic .tall { height: 280px; }
+
+/* ---------- Linux ---------- */
+.configs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.configs a { display: block; padding: 11px 19px; font-weight: 550; color: #dbe0ea; }
+
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
+footer a:hover { color: var(--ink); }
+footer a:last-child { justify-self: end; }
+
+/* The font picker */
+.fonts { position: relative; z-index: 2; }
+summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, [open]:not(.closing) > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+[open]:not(.closing) > summary::after { transform: translateY(-2px) rotate(225deg); }
+.fonts fieldset {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: 50%;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	width: min(600px, 100vw - 48px);
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: #1a1e27;
+	box-shadow: 0 24px 60px #000b;
+	translate: -50%;
+	transform-origin: 50% 100%;
+	transition: transform 0.2s cubic-bezier(0.3, 0.8, 0.6, 1), opacity 0.15s; /* a bounce or a slow end would make its text wobble */
+}
+/* It comes up out of the button in one piece, and goes back the same way */
+@starting-style {
+	.fonts[open] fieldset { opacity: 0; transform: translateY(12px) scale(0.92); }
+}
+.fonts.closing fieldset {
+	opacity: 0;
+	transform: translateY(12px) scale(0.92);
+	pointer-events: none;
+	transition: 0.2s cubic-bezier(0.4, 0, 0.9, 0.6);
+	transition-property: transform, opacity;
+}
+.fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
+.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; line-height: round(1.4em, 1px); /* whole pixels, or some rows would jump by one at the end */ text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts label:hover { background: #ffffff12; color: var(--ink); }
+.fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); }
+.fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
+.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+@media (max-width: 760px) {
+	.cards { grid-template-columns: minmax(0, 1fr); }
+	.pic { height: auto; }
+	.pic .tall { height: auto; max-height: 300px; }
+	.boxed { margin-top: 18px; }
+}
+@media (max-width: 600px) {
+	/* Above the two links, as there is no room between them */
+	footer { grid-template-columns: auto auto; justify-content: space-between; }
+	.fonts { order: -1; grid-column: 1 / -1; justify-self: center; }
+	.fonts fieldset { grid-template-columns: 1fr 1fr; width: min(330px, 100vw - 48px); }
+	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
+	.menu a { padding-inline: 8px; }
+	/* No room for the word here, so the logo stands in for it */
+	.menu .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.colors { flex: none; width: 44px; margin-left: 0; }
+}
+@media (max-width: 440px) {
+	.menu .logo { display: none; }
+	.menu nav { gap: 2px; padding: 0 4px 0 14px; }
+	.menu a { padding-inline: 7px; }
+}
+@media (max-width: 374px) {
+	.menu nav { padding-left: 12px; font-size: 0.9rem; }
+	.menu a { padding-inline: 5px; }
+	.menu .brand { font-size: 1.05rem; }
+}
+@media (max-width: 330px) {
+	.menu a { padding-inline: 4px; }
+	.colors { width: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { scroll-behavior: auto; }
+	*, *::before, *::after { transition: none !important; animation: none !important; }
+	.track, .snakes { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- The blog. build.mjs adds this to the home page's styles above. ---------- */
+/* A short page still fills the window, with the footer at the bottom */
+body { display: flex; flex-direction: column; min-height: 100svh; }
+footer { width: 100%; margin-top: 40px; }
+.blog { flex: 1; width: 100%; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
+/* Titles in a very faded second color, dates in a faded first color with a slight glow */
+.blog { --title: oklch(0.89 calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
+.posts h2, .sheet h1 { color: var(--title); }
+.when { color: var(--date); font-size: 0.875rem; text-shadow: 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
+.blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
+
+/* The list: boxes like the home page's cards, three to a row where there is room */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the page's title, for screen readers */
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; /* makes three boxes in a row exactly 360px each */ }
+.posts .card { height: 100%; padding: 20px 22px 18px; background-color: var(--glass); }
+/* Whole pixels per line, or some lines would jump by one when a post turns back into its box */
+.posts h2 { font-size: 1.125rem; line-height: 1.25; line-height: round(1.25em, 1px); letter-spacing: -0.01em; }
+.posts p { margin-top: 8px; color: var(--text); font-size: 0.9375rem; line-height: round(1.5em, 1px); }
+.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); font-size: 0.875rem; } /* always at the bottom of its box */
+
+/* A post opening from the list, or going back to it (see blog.js) */
+.blog { position: relative; margin-left: round(down, max(0px, 50% - 580px), 1px); /* in the middle, but never on half a pixel */ }
+.blog .leaving { position: absolute; pointer-events: none; }
+.sheet.moving { position: absolute; z-index: 1; overflow: hidden; }
+.moving > :not(.cover, .close) { width: var(--width); }
+.moving > h1 { position: relative; z-index: 1; /* above the cover */ width: max-content; max-width: var(--width); }
+.moving > h1, .cover h2 { transform-origin: 0 0; }
+.moving + .go { display: none; } /* its margin would move the footer */
+.cover { position: absolute; inset: -1px; /* on the border of the sheet, so nothing shifts by its width */ display: block; }
+.cover .card > * { width: var(--width); }
+.cover .card { border-color: transparent; background: none; } /* the sheet has them */
+.cover.lit .card::after { opacity: 1; }
+.sheet h1:focus { outline: none; } /* it only gets the focus so reading goes on from there */
+.snakes { transition: opacity 0.3s; }
+.reading .snakes { opacity: 0; }
+
+/* A post, on a loose sheet of see-through glass. Dark enough that the text keeps a contrast of at
+   least 7 to 1, the strictest level of WCAG, whatever colors come up behind it. */
+.blog { --glass: #171c26a6; --text: #dde1ea; --soft: #cdd3dd; }
+.sheet {
+	--part: calc(var(--glow) * 100%);
+	position: relative;
+	padding: clamp(20px, 3.4vw, 28px) clamp(18px, 4.4vw, 34px) clamp(22px, 3.6vw, 30px);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background:
+		/* a line of light on the top edge */
+		linear-gradient(90deg, transparent, color-mix(in srgb, var(--c1) var(--part), transparent), color-mix(in srgb, var(--mid) var(--part), transparent), color-mix(in srgb, var(--c2) var(--part), transparent), transparent) 50% 0 / 76% 1px no-repeat border-box,
+		radial-gradient(70% 260px at 50% 0, color-mix(in srgb, var(--mid) calc(var(--glow) * 9%), transparent), transparent) padding-box,
+		var(--glass) padding-box;
+	box-shadow: 0 30px 80px #0006;
+}
+/* How much of its light is on. It goes out while a post turns back into a box of the list. */
+@property --glow { syntax: "<number>"; inherits: false; initial-value: 1; }
+.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--soft); transition: color 0.14s 0.03s, box-shadow 0.22s; /* as quick as the menu */ }
+.close::before { transition-duration: 0.28s; }
+.sheet > h1 { padding-right: 32px; /* room for the close button */ font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
+.sheet > .when { margin-top: 4px; }
+
+article { margin-top: 18px; color: var(--text); overflow-wrap: break-word; }
+article > * + * { margin-top: 1em; }
+article h1, article h2, article h3 { margin-top: 1.4em; color: var(--ink); }
+article h1, article h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+article h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.3; }
+article :is(h1, h2, h3) + * { margin-top: 0.4em; }
+article strong { color: var(--ink); font-weight: 650; }
+article em { font-synthesis: style; } /* the font has no italics, so let the browser slant it */
+article a { color: var(--ink); text-decoration-color: var(--c1); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color 0.2s; }
+article a:hover { color: var(--c1); }
+article ul, article ol { padding-left: 1.3em; }
+article ul { list-style: disc; }
+article li + li, article li > :is(ul, ol) { margin-top: 0.25em; }
+article li::marker { color: var(--soft); }
+article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11px 20px; border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--c2) 7%, transparent); }
+/* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
+article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--c2); }
+article blockquote > * + * { margin-top: 0.8em; }
+article code { padding: 0.15em 0.4em; border-radius: 6px; background: #ffffff14; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
+article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #06070a99; line-height: 1.5; }
+article pre code { padding: 0; background: none; font-size: 0.85rem; }
+article img { border-radius: 12px; }
+article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line); }
+article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
+article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
+</style>
+<script src="/main.js?v=19" defer></script>
+<script src="/blog.js?v=86edcd01" defer></script>
+<style data-golf>/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
+.golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
+.golf .stage { position: relative; }
+.golf canvas { display: block; width: 100%; height: var(--stage); opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.5s; }
+.golf canvas.held { cursor: grabbing; }
+.golf canvas:focus-visible { outline-offset: -4px; border-radius: 16px; }
+.golf.ready canvas { opacity: 1; }
+.golf .wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); pointer-events: none; transition: opacity 0.3s; }
+.golf.ready .wait { opacity: 0; }
+.golf dl { position: absolute; top: 14px; right: 18px; z-index: 1; text-align: right; margin: 0; font-size: 0.875rem; line-height: 1.35; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.golf.ready dl { opacity: 1; }
+.golf dt { color: var(--soft); }
+.golf dd { margin: 0 0 8px; color: color-mix(in oklab, color-mix(in oklab, var(--c1), var(--c2) calc(var(--mix, 0) * 100%)) 70%, var(--ink)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.golf .panel { display: grid; grid-template-columns: 1fr auto; gap: 12px 18px; padding: 4px 18px 18px; }
+.golf .mix, .golf .says { grid-column: 1 / -1; }
+.golf .mix, .golf .time { display: flex; align-items: center; gap: 14px; }
+.golf .views { display: flex; gap: 8px; }
+.golf button { flex: none; min-height: 34px; padding: 5px 13px; border: 0; border-radius: 10px; color: var(--soft); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: color 0.14s 0.03s, box-shadow 0.22s; }
+.golf button::before { transition-duration: 0.28s; }
+.golf button[aria-pressed="true"] { background: color-mix(in srgb, var(--fill) 26%, var(--pane)); color: var(--ink); }
+.golf [data-play] { display: grid; place-items: center; width: 40px; padding: 0; }
+/* Both texts share one place, so nothing moves when they swap */
+.golf .says { display: grid; font-size: 0.9375rem; }
+.golf .says p { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 0.25s; }
+.golf .says .on { opacity: 1; }
+.golf input { --track: #ffffff2e; appearance: none; flex: 1; min-width: 60px; height: 24px; margin: 0; background: none; cursor: pointer; }
+.golf .mix input { --track: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); }
+.golf input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+.golf input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.golf input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px #08090c, 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
+.golf input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px #08090c, 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
+.golf .time input::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; }
+.golf .time input::-moz-range-thumb { width: 12px; height: 12px; }
+@media (max-width: 700px) {
+	.golf .panel { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
+	.golf .mix { flex-wrap: wrap; gap: 10px; } /* the bar goes under its two buttons, so their words can be longer */
+	.golf .mix button { flex: 1 1 0; min-width: 0; }
+	.golf .mix input { order: 1; flex: 1 0 100%; }
+	.golf .views button { flex: 1; padding-inline: 6px; }
+	.golf input { min-width: 30px; }
+}
+</style>
+<script type="module" src="/golf/golf.js?v=eaaad64f"></script>
+<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip the menu</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
+<header class="menu">
+	<nav aria-label="Main">
+		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
+		<a class="flood" style="--i:1" href="/#projects">Projects</a>
+		<a class="flood" style="--i:4" href="/#linux">Linux</a>
+		<a class="flood" style="--i:7" href="/blog/" aria-current="page">Blog</a>
+		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
+		<button class="colors" type="button" aria-label="Generate random colors">
+			<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="18" cy="10" r="8"/></svg>
+			<span class="tip" aria-hidden="true">Generate random colors</span>
+		</button>
+	</nav>
+</header>
+<main class="blog post" id="start">
+	<div class="sheet">
+		<h1>Turn, don't tilt</h1>
+		<a class="close flood" style="--i:9" href="/blog/" aria-label="Close"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></a>
+		<p class="when"><time datetime="2026-12-22">December 22, 2026</time></p>
+		<article>
+<p>This one is very personal to me. Not many people have this problem that I&#39;ve noticed, but some may.</p>
+<p>It&#39;s tilting the shoulders off the ball rather than turning. I just kind of bend over and tilt with my shoulders, instead of turning around the ball and getting deep.</p>
+<div class="golf" data-swing="shoulder-tilt" data-fault="Tilting" data-fix="Turning" data-fault-text="The shoulders tilt instead of turning. The hands go high, and the club comes down steep." data-fix-text="The shoulders turn behind the ball. The hands get deep, and the club has room to come down."></div><h2>What it leads to</h2>
+<ul>
+<li>Coming down steep</li>
+<li>Jumping at the ball</li>
+<li>High hands</li>
+<li>Dumping the right arm, because the tilt doesn&#39;t allow for internal rotation</li>
+</ul>
+<p>There are all kinds of other little issues too. It&#39;s just all around very bad.</p>
+<h2>What you have to do</h2>
+<p>You have to turn behind the ball. Without that, you don&#39;t have any kind of control over hitting the low point consistently.</p>
+		</article>
+	</div>
+	<p class="go"><a href="/blog/">All posts</a></p>
+</main>
+<footer>
+	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
+	<details class="fonts">
+		<summary>Font: <span>Bricolage</span></summary>
+		<fieldset aria-label="Font">
+			<label data-font="bricolage"><input type="radio" name="font" value="bricolage">Bricolage</label>
+			<label data-font="invention"><input type="radio" name="font" value="invention">Invention</label>
+			<label data-font="golos"><input type="radio" name="font" value="golos">Golos Text</label>
+			<label data-font="google-sans"><input type="radio" name="font" value="google-sans">Google Sans</label>
+			<label data-font="figtree"><input type="radio" name="font" value="figtree">Figtree</label>
+			<label data-font="inter"><input type="radio" name="font" value="inter">Inter</label>
+			<label data-font="ubuntu"><input type="radio" name="font" value="ubuntu">Ubuntu</label>
+			<label data-font="atkinson"><input type="radio" name="font" value="atkinson">Atkinson</label>
+			<label data-font="recursive"><input type="radio" name="font" value="recursive">Recursive</label>
+			<label data-font="rubik"><input type="radio" name="font" value="rubik">Rubik</label>
+			<label data-font="saira"><input type="radio" name="font" value="saira">Saira</label>
+			<label data-font="fira-sans"><input type="radio" name="font" value="fira-sans">Fira Sans</label>
+			<label data-font="onest"><input type="radio" name="font" value="onest">Onest</label>
+			<label data-font="varela-round"><input type="radio" name="font" value="varela-round">Varela Round</label>
+			<label data-font="poppins"><input type="radio" name="font" value="poppins">Poppins</label>
+			<label data-font="ibm-plex-sans"><input type="radio" name="font" value="ibm-plex-sans">IBM Plex Sans</label>
+		</fieldset>
+	</details>
+	<a href="/old/">The old site</a>
+</footer>
+</body>
+</html>

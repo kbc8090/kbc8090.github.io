@@ -29,12 +29,12 @@ export function viewer(box, after) {
 	const { fault = 'Fault', fix = 'Fix', faultText = '', fixText = '' } = box.dataset;
 	const icon = (d) => `<svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M3 1.6v10.8L12.4 7z'), PAUSE = icon('M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
 	const button = (i, text, more = '') => `<button type="button" class="flood" style="--i:${i}" ${more}>${text}</button>`;
-	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div></dl><p class="wait">Getting the golfer…</p></div>
+	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${swing.show ? '<div><dt>Shoulder turn</dt><dd></dd></div>' : ''}</dl><p class="wait">Getting the golfer…</p></div>
 <div class="panel"><div class="mix">${button(0, '', 'data-to="0"')}<input type="range" min="0" max="1" step="0.01" value="0" aria-label="From the fault to the fix">${button(9, '', 'data-to="1"')}</div>
 <div class="says"><p></p><p></p></div>
 <div class="time">${button(3, PLAY, 'data-play aria-label="Play"')}<input type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the swing">${button(5, 'Slow motion', 'data-slow aria-pressed="true"')}</div>
 <div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${!i}"`)).join('')}</div></div>`;
-	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
+	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, turnText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
 	ends[0].textContent = fault; ends[1].textContent = fix; says[0].textContent = faultText; says[1].textContent = fixText;
 	box.querySelectorAll('.flood').forEach((el) => globalThis.flood?.(el));
 
@@ -57,6 +57,7 @@ export function viewer(box, after) {
 		const start = path * 0.45, fly = [Math.cos(start * RAD) * 0.956, 0.292, Math.sin(start * RAD) * 0.956].map((x) => x * 44); // where the ball starts off
 		now = { pose, fly, club: draw.path(along(pose, m)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
 		pathText.textContent = Math.abs(path) < 0.5 ? 'straight' : `${deg(path)} from the ${path > 0 ? 'inside' : 'outside'}`; downText.textContent = `${deg(down)} down`;
+		if (turnText) { const turned = (side) => curves[side].chestTurn(0) - curves[side].chestTurn(TOP); turnText.textContent = deg(turned('fault') * (1 - m) + turned('fix') * m); }
 		mixBar.value = m; box.style.setProperty('--mix', m); ends.forEach((el, i) => el.setAttribute('aria-pressed', Math.abs(m - i) < 0.005)); says.forEach((el, i) => { el.classList.toggle('on', (m >= 0.5) === !!i); });
 	}
 	function frame(time) {
