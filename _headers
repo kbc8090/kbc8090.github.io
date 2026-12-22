@@ -24,3 +24,9 @@
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
 /blog.js
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/golf/golf.js
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+# Its address changes whenever the file does.
+/golf/golfer.bin
+  Cache-Control: public, max-age=31536000, immutable

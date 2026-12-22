@@ -23,11 +23,16 @@ const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css',
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
+// The 3D golfer, only for posts that have one: its parts in golf/src put together as one script
+const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
+const golf = `/* Made by build.mjs from golf/src */\nconst GOLFER = '/golf/golfer.bin?v=${version(readFileSync('golf/golfer.bin'))}';\n${readdirSync('golf/src').sort().map((file) => readFileSync(`golf/src/${file}`, 'utf8')).join('\n')}`;
+writeFileSync('golf/golf.js', golf);
+const golfHead = `<style>${readFileSync('golf/golf.css', 'utf8')}</style>\n<script type="module" src="/golf/golf.js?v=${version(golf)}"></script>\n`;
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
 
-const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
+const page = ({ title, about, path, type, main, draft }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -35,7 +40,7 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${about}">
 <meta name="theme-color" content="#08090c">
-<link rel="canonical" href="${SITE}${path}">
+${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${SITE}${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${about}">
 <meta property="og:type" content="${type}">
@@ -49,7 +54,7 @@ ${pickFont}
 <style>${styles}</style>
 <script src="/${script}" defer></script>
 <script src="/${blogScript}" defer></script>
-<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
+${main.includes('class="golf"') ? golfHead : ''}<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -102,6 +107,7 @@ const read = (file) => {
 	const opening = (html.match(/<p>([^]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 	return {
 		file, name, day, html,
+		draft: facts.draft === 'true',
 		title: esc(facts.title),
 		about: opening.length > 160 ? `${opening.slice(0, 160).replace(/\s\S*$/, '')}…` : opening,
 		path: `/blog/${name}/`,
@@ -120,10 +126,10 @@ for (const post of posts) {
 /* ---------- Write it all ---------- */
 rmSync('blog', { recursive: true, force: true });
 mkdirSync('blog');
-for (const { name, title, about, path, time, html } of posts) {
+for (const { name, title, about, path, time, html, draft } of posts) {
 	mkdirSync(`blog/${name}`);
 	writeFileSync(`blog/${name}/index.html`, page({
-		title, about, path, type: 'article',
+		title, about, path, draft, type: 'article',
 		main: `<main class="blog post" id="start">
 	<div class="sheet">
 		<h1>${title}</h1>
@@ -136,13 +142,15 @@ ${html}		</article>
 </main>`,
 	}));
 }
+// A draft has its page, to look at with its address, but nothing points to it
+const listed = posts.filter((post) => !post.draft);
 writeFileSync('blog/index.html', page({
 	title: 'Blog', about: 'Ramblings by zerix.', path: '/blog/', type: 'website',
 	main: `<main class="blog" id="start">
 	<div class="list">
 	<h1 class="unseen">Blog</h1>
-	${posts.length ? `<ul class="posts">
-${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2>${about && `<p>${about}</p>`}<p class="when">${time}</p></a></li>`).join('\n')}
+	${listed.length ? `<ul class="posts">
+${listed.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2>${about && `<p>${about}</p>`}<p class="when">${time}</p></a></li>`).join('\n')}
 	</ul>` : '<p class="when">Nothing here yet.</p>'}
 	<p class="go"><a href="/blog/feed.xml">RSS feed</a></p>
 	</div>
@@ -156,7 +164,7 @@ writeFileSync('blog/feed.xml', `<?xml version="1.0" encoding="utf-8"?>
 <description>Ramblings by zerix.</description>
 <language>en</language>
 <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
-${posts.map(({ title, path, day, html }) => `<item>
+${listed.map(({ title, path, day, html }) => `<item>
 <title>${title}</title>
 <link>${SITE}${path}</link>
 <guid>${SITE}${path}</guid>
@@ -166,4 +174,4 @@ ${posts.map(({ title, path, day, html }) => `<item>
 `).join('')}</channel>
 </rss>
 `);
-console.log(`Blog built: ${posts.length} post${posts.length === 1 ? '' : 's'}.`);
+console.log(`Blog built: ${listed.length} post${listed.length === 1 ? '' : 's'}${posts.length > listed.length ? ` and ${posts.length - listed.length} draft${posts.length - listed.length === 1 ? '' : 's'}` : ''}.`);

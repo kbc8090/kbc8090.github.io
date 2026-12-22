@@ -1,0 +1,38 @@
+/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
+.golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
+.golf .stage { position: relative; }
+.golf canvas { display: block; width: 100%; height: var(--stage); opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.5s; }
+.golf canvas.held { cursor: grabbing; }
+.golf canvas:focus-visible { outline-offset: -4px; border-radius: 16px; }
+.golf.ready canvas { opacity: 1; }
+.golf .wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); pointer-events: none; transition: opacity 0.3s; }
+.golf.ready .wait { opacity: 0; }
+.golf dl { position: absolute; top: 14px; right: 18px; z-index: 1; text-align: right; margin: 0; font-size: 0.875rem; line-height: 1.35; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.golf.ready dl { opacity: 1; }
+.golf dt { color: var(--soft); }
+.golf dd { margin: 0 0 8px; color: color-mix(in oklab, color-mix(in oklab, var(--c1), var(--c2) calc(var(--mix, 0) * 100%)) 70%, var(--ink)); font-weight: 650; font-variant-numeric: tabular-nums; }
+.golf .panel { display: grid; grid-template-columns: 1fr auto; gap: 12px 18px; padding: 4px 18px 18px; }
+.golf .mix, .golf .says { grid-column: 1 / -1; }
+.golf .mix, .golf .time { display: flex; align-items: center; gap: 14px; }
+.golf .views { display: flex; gap: 8px; }
+.golf button { flex: none; min-height: 34px; padding: 5px 13px; border: 0; border-radius: 10px; color: var(--soft); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: color 0.14s 0.03s, box-shadow 0.22s; }
+.golf button::before { transition-duration: 0.28s; }
+.golf button[aria-pressed="true"] { background: color-mix(in srgb, var(--fill) 26%, var(--pane)); color: var(--ink); }
+.golf [data-play] { display: grid; place-items: center; width: 40px; padding: 0; }
+/* Both texts share one place, so nothing moves when they swap */
+.golf .says { display: grid; font-size: 0.9375rem; }
+.golf .says p { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 0.25s; }
+.golf .says .on { opacity: 1; }
+.golf input { --track: #ffffff2e; appearance: none; flex: 1; min-width: 60px; height: 24px; margin: 0; background: none; cursor: pointer; }
+.golf .mix input { --track: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); }
+.golf input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+.golf input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+.golf input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px #08090c, 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
+.golf input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px #08090c, 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
+.golf .time input::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; }
+.golf .time input::-moz-range-thumb { width: 12px; height: 12px; }
+@media (max-width: 640px) {
+	.golf .panel { grid-template-columns: 1fr; padding-inline: 14px; }
+	.golf .mix { gap: 10px; }
+	.golf .views button { flex: 1; }
+}

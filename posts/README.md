@@ -16,6 +16,8 @@ Write whatever you like here.
 
 To change a post, edit its file. To remove one, delete its file.
 
+Not finished yet? Add a line `draft: true` under the date. The post gets its page, so you can look at it, but the list and the feed leave it out until you remove that line.
+
 ## Formatting
 
 | Type this | To get |
