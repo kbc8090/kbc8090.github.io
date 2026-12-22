@@ -62,7 +62,7 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 		r.push(...V.sub(p(HIT).club.head, home).map((x) => x / 0.0007), (deg(Math.atan2(v[2], v[0])) - path) / 0.4, (deg(Math.atan2(v[1], Math.hypot(v[0], v[2]))) + down) / 0.4, (V.len(v) - speed) / 1.5);
 		for (const t of [1.06, 1.08, 1.105, 1.13]) { const q = p(t).club; r.push(...V.sub(q.lead, q.trail).map((x) => x / 0.02)); } // both arms agree while the hands change from one to the other
 		for (let t = 0.05; t < 1.6; t += t > 0.78 && t < 1.2 ? 0.02 : 0.06) {
-			const q = p(t); for (const s of 'LR') { const w = wrist(T, q, s); r.push(over(q.need[s], 0.996, 0.005), over(w.back, 60, 4), over(-w.back, 22, 4), over(w.up, 30, 4), over(-w.up, 42, 4), over(Math.abs(q.twist[s]), 80, 6)); }
+			const q = p(t); for (const s of 'LR') { const w = wrist(T, q, s); r.push(over(q.need[s], 0.996, 0.005), over(w.back, 58, 2), over(-w.back, 22, 2), over(w.up, 32, 2), over(-w.up, 40, 2), over(Math.abs(q.twist[s]), 80, 6)); }
 		}
 		let a, b; for (let t = 0.8; t < 1.17; t += 0.016) { const c = p(t).club; if (a) { const m = V.sub(c.head, a.head), h = V.sub(c.hands, a.hands); if (b) { if (t < 1.05) { r.push(over(V.len(b.m) * 0.95, V.len(m), 0.04)); const turn = (b.m[0] * m[1] - b.m[1] * m[0]) / (V.len(b.m) * V.len(m) + 1e-3); r.push(over(0.05, turn, 0.03)); } r.push(...V.sub(h, b.h).map((x) => x / 0.02)); } b = { m, h }; } a = c; }
 		// The forearms roll evenly too, instead of snapping over at the ball
@@ -80,21 +80,21 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 	function good() {
 		const S = copy(T.GUESS);
 		// Setup: the sole on the ground, the hands under the chin, the shaft at a 7 iron's angle
-		const ready = (p) => { const w = [wrist(T, p, 'L'), wrist(T, p, 'R')]; return [(p.club.head[1] - 0.036) / 0.001, (p.club.hands[0] - 0.045) / 0.01, (p.club.hands[2] - (p.P.ua1L[2] + p.P.ua1R[2]) / 2 - 0.08) / 0.015, over(p.need.R, 0.99, 0.004), (w[0].back - 18) / 8, (w[0].up + 24) / 8, (w[1].back - 18) / 10, (w[1].up + 24) / 10]; };
+		const ready = (p) => { const w = [wrist(T, p, 'L'), wrist(T, p, 'R')]; return [(p.club.head[1] - 0.036) / 0.001, (p.club.hands[0] - 0.045) / 0.01, (p.club.hands[2] - (p.P.ua1L[2] + p.P.ua1R[2]) / 2 - 0.11) / 0.015, over(p.need.R, 0.99, 0.004), (w[0].back - 18) / 8, (w[0].up + 24) / 8, (w[1].back - 18) / 10, (w[1].up + 24) / 10]; };
 		search(S, [['armL', 0, 20], ['armLUp', 0, 20], ['plane', 0, 0.8], ['hipY', 0, 0.002], ['chestLean', 0, 1.5]], (p) => ready(p(0)));
 		home = at(S)(0).club.head;
 		// The body: the head stays behind the ball, the hips stay back, and the left leg straightens. Metres from the middle
 		// of the feet: toward the target, up, toward the ball. From here on the arms have to work with this body.
-		const joints = [[0.94, 'head', [-0.035, 1.505, 0.19]], [1.018, 'head', [-0.045, 1.505, 0.2]], [1.04, 'head', [-0.05, 1.51, 0.2]], [1.06, 'head', [-0.05, 1.515, 0.2]], [1.08, 'head', [-0.055, 1.525, 0.19]], [1.105, 'head', [-0.055, 1.54, 0.17]], [1.15, 'head', [-0.04, 1.57, 0.12]], [1.2, 'head', [-0.005, 1.605, 0.07]], [1.3, 'head', [0.07, 1.65, -0.03]],
-			[1.04, 'ua1L', [0.2, 1.36, 0.08]], [1.06, 'ua1L', [0.2, 1.38, 0.04]], [1.04, 'ua1R', [-0.15, 1.25, 0.08]], [1.06, 'ua1R', [-0.11, 1.245, 0.11]]];
+		const joints = [[0.94, 'head', [-0.035, 1.47, 0.237]], [1.018, 'head', [-0.045, 1.47, 0.247]], [1.04, 'head', [-0.05, 1.475, 0.247]], [1.06, 'head', [-0.05, 1.48, 0.247]], [1.08, 'head', [-0.055, 1.492, 0.235]], [1.105, 'head', [-0.055, 1.51, 0.21]], [1.15, 'head', [-0.04, 1.549, 0.148]], [1.2, 'head', [-0.005, 1.593, 0.087]], [1.3, 'head', [0.07, 1.646, -0.026]],
+			[1.04, 'ua1L', [0.2, 1.325, 0.127]], [1.06, 'ua1L', [0.2, 1.345, 0.087]], [1.04, 'ua1R', [-0.15, 1.215, 0.127]], [1.06, 'ua1R', [-0.11, 1.21, 0.157]]];
 		const knees = [[0.8, 'L', 30], [0.94, 'L', 32], [1.018, 'L', 20], [1.04, 'L', 13], [1.06, 'L', 8], [1.105, 'L', 5], [1.2, 'L', 5]], reach = (P, s) => V.len(V.sub(P[`foot${s}`], P[`ul1${s}`])), leg = V.len(V.sub(T.meta.joints.ll1L, T.meta.joints.ul1L)) + V.len(V.sub(T.meta.joints.footL, T.meta.joints.ll1L));
 		console.log('the body', search(S, ['chestLean', 'chestSide', 'hipLean', 'hipSide', 'hipY', 'hipZ'].flatMap((k) => all(S, k, { hipY: 0.03, hipZ: 0.005, hipLean: 2, hipSide: 2 }[k] || 4, 0.9, 1.36)), (p) => {
 			const r = []; for (const [t, joint, where] of joints) r.push(...V.sub(p(t).P[joint], where).map((x) => x / 0.006)); for (const [t, s, bend] of knees) r.push((knee(T, p(t), s) - bend) / 3);
 			for (let t = 0.8; t < 1.7; t += 0.03) r.push(over(reach(p(t).P, 'L') / leg, 0.996, 0.002)); return r;
 		}).toFixed(0));
 		// The arms and the club. From 1.018 to 1.06 the numbers come from the photos.
-		const hands = [[0.3, [-0.28, 0.76, 0.16], 0.03], [0.48, [-0.55, 1.24, -0.06], 0.04], [0.8, [-0.28, 1.66, -0.2], 0.04], [0.87, [-0.42, 1.52, -0.14], 0.05], [0.94, [-0.47, 1.16, 0.04], 0.03], [1.018, [-0.14, 0.79, 0.23], 0.015], [1.04, [0, 0.735, 0.235], 0.015], [1.06, [0.1, 0.715, 0.22], 0.015], [1.45, [0.16, 1.72, -0.42], 0.04], [1.65, [0.06, 1.58, -0.33], 0.02]];
-		const elbow = [[0.94, [-0.24, 1.05, 0.06]], [1.018, [-0.14, 1.02, 0.06]], [1.04, [-0.07, 1.01, 0.08]]], shafts = [[1.45, [-0.85, 0, 0.5], 0.15], [1.65, [-0.33, -0.25, 0.9], 0.05]]; // the finish: the club goes around the neck
+		const hands = [[0.3, [-0.28, 0.75, 0.2], 0.03], [0.48, [-0.55, 1.24, -0.06], 0.04], [0.8, [-0.28, 1.66, -0.2], 0.04], [0.87, [-0.42, 1.52, -0.14], 0.05], [0.94, [-0.47, 1.14, 0.08], 0.03], [1.018, [-0.14, 0.775, 0.285], 0.015], [1.04, [0, 0.725, 0.29], 0.015], [1.06, [0.1, 0.71, 0.28], 0.015], [1.45, [0.16, 1.72, -0.42], 0.04], [1.65, [0.06, 1.58, -0.33], 0.02]];
+		const elbow = [[0.94, [-0.24, 1.02, 0.1]], [1.018, [-0.14, 0.99, 0.12]], [1.04, [-0.07, 0.98, 0.14]]], shafts = [[1.45, [-0.85, 0, 0.5], 0.15], [1.65, [-0.33, -0.25, 0.9], 0.05]]; // the finish: the club goes around the neck
 		const lead = [[0.3, 8, 0], [0.48, 4, 16], [0.8, 0, 20], [0.94, -6, 24], [1.018, -8, 14], [1.04, -6, -12], [1.06, -4, -32], [1.105, 4, -24]], trail = [[0.3, 26, 0], [0.48, 44, 6], [0.8, 54, 8], [0.94, 56, 8], [1.018, 54, 4], [1.04, 46, -12], [1.06, 36, -30], [1.105, 16, -24]]; // how far each wrist is back, and up
 		const goal = (p) => {
 			const r = always(p, { path: 2, down: 4, speed: 38 });

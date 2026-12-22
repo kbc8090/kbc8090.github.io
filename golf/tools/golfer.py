@@ -70,7 +70,7 @@ for s in 'LR':
         for j in(1,2,3):
             q=v[near(f'finger{f}-{j}.{s}')]; A,B=J1[f][j-1],J1[f][j]; u=unit(B-A); d=q-A; thick[f,j]=np.median(np.linalg.norm(d-np.outer(d@u,u),axis=1))
     # Left: across the palm, from the heel of the hand to the base of the index finger. Right: more in the fingers.
-    slant,fore=(.72,-.14) if s=='L' else (.62,.05); along=unit(across+out*slant)
+    slant,fore=(.72,-.14) if s=='L' else (.96,.05); along=unit(across+out*slant)
     flesh=np.vstack([v[near(b,.3)] for b in S['bones'] if b.endswith('.'+s) and(b.startswith('metacarpal') or b.startswith('wrist'))])
     lo,hi=0,.8
     for _ in range(30):  # as deep in the hand as the skin allows, pressed in a little

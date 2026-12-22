@@ -98,7 +98,7 @@ function body(meta) {
 		};
 		for (const s of 'LR') { // The hand holds the grip with the palm facing along the clubface
 			base[s] = V.add(P.sp1, chest(D('sp1', 'clav' + s)));
-			R['hand' + s] = Q.turn(grip[s].along, grip[s].palm, shaft, Q.rot(Q.axis(shaft, (s === 'L' ? -14 : -8) * RAD), V.mul(face, s === 'L' ? -1 : 1)));
+			R['hand' + s] = Q.turn(grip[s].along, grip[s].palm, shaft, Q.rot(Q.axis(shaft, (s === 'L' ? -14 : 22) * RAD), V.mul(face, s === 'L' ? -1 : 1)));
 		}
 		const lead = from('L', g('armL'), g('armLUp'), g('armLLong')), trail = from('R', g('armR'), g('armRUp'), g('armRLong'));
 		const hands = V.add(V.mix(lead, trail, smooth(HIT + 0.01, HIT + 0.1, t)), shift);
