@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>zerix.net blog</title>
+<link>https://zerix.net/blog/</link>
+<description>Ramblings by zerix.</description>
+<language>en</language>
+<atom:link href="https://zerix.net/blog/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Example post</title>
+<link>https://zerix.net/blog/example-post/</link>
+<guid>https://zerix.net/blog/example-post/</guid>
+<pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;This post isn&amp;#39;t real. It&amp;#39;s here to show how your ramblings will look, and it goes away before the blog goes live.&lt;/p&gt;
+&lt;p&gt;A paragraph is just text with an empty line after it. You can make things &lt;strong&gt;bold&lt;/strong&gt; or &lt;em&gt;italic&lt;/em&gt;, add &lt;a href=&quot;https://github.com/kbc8090&quot;&gt;a link&lt;/a&gt;, or mention a command like &lt;code&gt;sudo make install&lt;/code&gt; in the middle of a sentence.&lt;/p&gt;
+&lt;h2&gt;A heading&lt;/h2&gt;
+&lt;p&gt;Lists are lines that start with a dash:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The first thing&lt;/li&gt;
+&lt;li&gt;The second thing, which is a bit longer, so you can see what happens when a line has to wrap around to the next one on a narrow screen&lt;/li&gt;
+&lt;li&gt;The third thing&lt;/li&gt;
+&lt;/ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;A quote starts with a bracket, and gets a line down the side.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3&gt;A smaller heading&lt;/h3&gt;
+&lt;p&gt;Longer bits of code get their own box:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-sh&quot;&gt;git clone https://github.com/kbc8090/dwm
+cd dwm
+sudo make clean install
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;That&amp;#39;s all there is to it.&lt;/p&gt;
+</description>
+</item>
+<item>
+<title>Another example, with a longer title to see how the list handles it</title>
+<link>https://zerix.net/blog/second-example/</link>
+<guid>https://zerix.net/blog/second-example/</guid>
+<pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;This one is also made up. It&amp;#39;s here so the list has more than one post in it.&lt;/p&gt;
+</description>
+</item>
+</channel>
+</rss>
