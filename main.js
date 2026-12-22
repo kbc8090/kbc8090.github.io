@@ -176,6 +176,75 @@ addEventListener('scroll', () => (going ? settle(250) : whereAmI()), { passive: 
 addEventListener('resize', whereAmI);
 whereAmI();
 
+/* ---------- The name: its dot hops over the letters, lights each one up, and goes back ---------- */
+const brand = menu.querySelector('.brand');
+const dot = brand.querySelector('.dot');
+let pointed = false;
+let hopping = false;
+// The letters stay lit while you point at the name, and at least until the dot is back
+const light = () => brand.classList.toggle('on', pointed || hopping);
+
+function hop() {
+	// Where the dot has to land depends on the font, so it is measured
+	const { fontWeight, fontSize, fontFamily } = getComputedStyle(brand);
+	const pen = document.createElement('canvas').getContext('2d');
+	pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+	const size = parseFloat(fontSize);
+	const own = pen.measureText('.');
+	const radius = own.actualBoundingBoxAscent / 2;
+	const box = dot.getBoundingClientRect();
+	const center = (own.actualBoundingBoxRight - own.actualBoundingBoxLeft) / 2;
+	const line = (box.height + own.fontBoundingBoxAscent - own.fontBoundingBoxDescent) / 2; // the baseline
+	dot.style.transformOrigin = `${center}px ${line - radius}px`;
+
+	// Each stop: how far away, how high, how long the hop there takes, and how high it jumps
+	const letters = [...brand.children].filter((el) => el !== dot).reverse();
+	const stops = letters.map((el, i) => {
+		const { left, width } = el.getBoundingClientRect();
+		const top = pen.measureText(el.textContent).actualBoundingBoxAscent;
+		return { el, x: left + width / 2 - box.left - center, y: top, time: i ? 115 : 150, jump: size * 0.4 };
+	});
+	stops.push({ x: 0, y: 0, time: 330, jump: size * 0.75 }, { x: 0, y: 0, time: 120, jump: size * 0.18 });
+
+	const total = stops.reduce((sum, stop) => sum + stop.time, 0);
+	const path = [{ offset: 0, transform: 'none' }];
+	let [x, y, time] = [0, 0, 0];
+	stops.forEach((to, n) => {
+		const steps = Math.ceil(to.time / 14);
+		for (let i = 1; i <= steps; i++) {
+			const u = i / steps;
+			// Bigger in the air, so you can follow it: it grows on the first hop and shrinks on the way home
+			const grown = n === 0 ? u : n < letters.length ? 1 : n === letters.length ? 1 - u : 0;
+			const high = y + (to.y - y) * u + 4 * to.jump * u * (1 - u) + radius * 0.7 * grown;
+			path.push({
+				offset: Math.min((time + to.time * u) / total, 1),
+				transform: `translate(${x + (to.x - x) * u}px, ${-high}px) scale(${1 + 0.7 * grown})`,
+			});
+		}
+		({ x, y } = to);
+		time += to.time;
+		if (!to.el) return;
+		to.el.style.setProperty('--hit', `${time}ms`);
+		to.el.animate([
+			{ transform: 'none', easing: 'ease-out' },
+			{ transform: 'translateY(1.5px) scaleY(0.84)', offset: 0.25 },
+			{ transform: 'translateY(-1px) scaleY(1.04)', offset: 0.6 },
+			{ transform: 'none' },
+		], { duration: 320, delay: time - 15 });
+	});
+	hopping = true;
+	dot.animate(path, total).onfinish = () => { hopping = false; light(); };
+}
+function point(on) {
+	pointed = on;
+	if (on && !hopping && !calm.matches) hop();
+	light();
+}
+brand.addEventListener('pointerenter', () => point(true));
+brand.addEventListener('pointerleave', () => point(false));
+brand.addEventListener('focus', () => brand.matches(':focus-visible') && point(true));
+brand.addEventListener('blur', () => point(false));
+
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
    It stops when the tab is hidden, and when nobody has touched the page for a while. */

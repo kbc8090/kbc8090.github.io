@@ -179,8 +179,23 @@ a { color: inherit; }
 /* The links fill with color like the other boxes, but only the section you are in has a box at rest */
 .menu .flood:not([aria-current]) { background: none; }
 .menu .flood:not([aria-current])::after { border-color: transparent; }
+.menu .flood { transition: color 0.14s 0.03s, box-shadow 0.22s, transform 0.2s; }
+.menu .flood::before { transition-duration: 0.28s; }
 .menu [aria-current] { color: var(--ink); }
-.menu .brand { margin-right: auto; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+/* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
+.brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
+.brand.on span {
+	color: var(--lit);
+	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
+	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
+}
+.brand :nth-child(1) { --lit: var(--c1); }
+.brand :nth-child(2) { --lit: color-mix(in oklch, var(--c1), var(--c2) 25%); }
+.brand :nth-child(3) { --lit: color-mix(in oklch, var(--c1), var(--c2) 50%); }
+.brand :nth-child(4) { --lit: color-mix(in oklch, var(--c1), var(--c2) 75%); }
+.brand :nth-child(5) { --lit: var(--c2); }
+.brand .dot { --lit: var(--ink); }
 .logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .logo svg { flex: none; }
 .colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
@@ -332,7 +347,8 @@ footer a:last-child { justify-self: end; }
 summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
 summary::-webkit-details-marker { display: none; }
 summary:hover, [open] > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
-summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); }
+summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+[open] > summary::after { transform: translateY(-2px) rotate(225deg); }
 .fonts fieldset {
 	position: absolute;
 	bottom: calc(100% + 10px);
@@ -342,17 +358,48 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	gap: 4px;
 	width: min(600px, 100vw - 48px);
 	margin: 0;
-	padding: 8px;
-	border: 1px solid var(--line);
+	padding: 9px;
+	border: 0;
 	border-radius: 16px;
-	background: #1a1e27;
 	box-shadow: 0 24px 60px #000b;
 	transform: translateX(-50%);
-	animation: rise 0.16s ease-out;
+	transition: box-shadow 0.3s;
 }
-.fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
-@keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } }
-.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts fieldset::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 1px solid var(--line);
+	border-radius: inherit;
+	background: #1a1e27;
+	clip-path: inset(0 round 16px);
+	transition: clip-path 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+/* As in Material Design: the box grows out of the button and the names follow, row by row from the
+   bottom. Closing is quicker. Firefox cannot animate `display` yet, so there it closes at once. */
+.fonts label:nth-last-child(n + 5) { --row: 1; }
+.fonts label:nth-last-child(n + 9) { --row: 2; }
+.fonts label:nth-last-child(n + 13) { --row: 3; }
+@starting-style {
+	.fonts[open] fieldset { box-shadow: 0 24px 60px #0000; }
+	.fonts[open] fieldset::before { clip-path: inset(calc(100% - 36px) 36% 0 round 16px); }
+	.fonts[open] label { opacity: 0; }
+}
+.fonts::details-content { content-visibility: visible; } /* or there is no closing to see; the list hides itself */
+.fonts:not([open]) fieldset {
+	display: none; /* or its fonts would be fetched before it is opened */
+	box-shadow: 0 24px 60px #0000;
+	pointer-events: none;
+	transition: display 0.2s allow-discrete, box-shadow 0.15s;
+}
+.fonts:not([open]) fieldset::before {
+	clip-path: inset(calc(100% - 36px) 36% 0 round 16px);
+	opacity: 0;
+	transition: clip-path 0.2s cubic-bezier(0.3, 0, 0.8, 0.15), opacity 0.06s 0.14s;
+}
+.fonts:not([open]) label { opacity: 0; transition: opacity 0.08s; }
+.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s, opacity 0.16s calc(60ms + var(--row, 0) * 35ms); }
 .fonts label:hover { background: #ffffff12; color: var(--ink); }
 .fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); }
 .fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
@@ -451,7 +498,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=13" defer></script>
+<script src="/main.js?v=14" defer></script>
 <!-- Loads a page in the background when someone is about to click its link -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -460,7 +507,7 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
 <header class="menu">
 	<nav aria-label="Main">
-		<a class="brand" href="/">zerix.net</a>
+		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
 		<a class="flood" style="--i:1" href="/#projects">Projects</a>
 		<a class="flood" style="--i:4" href="/#linux">Linux</a>
 		<a class="flood" style="--i:7" href="/blog/" aria-current="page">Blog</a>
