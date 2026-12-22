@@ -109,9 +109,9 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 		console.log('the good swing', search(S, vars, goal).toFixed(0)); return S;
 	}
 
-	/* A fault: the good swing, with changes */
-	function faulty(name, base) {
-		const { path, down, lights, ...changes } = FAULTS[name], S = copy(base), g = at(base), aim = {};
+	/* A fault, or a fix of its own: the good swing, with changes */
+	function changed(name, base, spec) {
+		const { path, down, lights, fix, 'line from': line, 'club points': points = {}, ...changes } = spec, S = copy(base), g = at(base), aim = {};
 		home = g(0).club.head;
 		for (const [what, list] of Object.entries(changes)) {
 			for (const m in list) when(m);
@@ -122,37 +122,48 @@ if (process.argv[1]?.endsWith('fit.mjs')) {
 			for (const t of Object.values(MOMENTS)) if (more(t) && !times.some((u) => Math.abs(u - t) < 0.015)) times.push(t);
 			S[k] = times.sort((a, b) => a - b).map((t) => { const x = was(t) + more(t) * unit; return [t, k === 'tuck' ? Math.max(0, x) : x]; });
 		}
+		// Which way the club points: as told at those moments, on the way from one to the next, and otherwise as the good swing does
+		const names = Object.keys(MOMENTS), way = [0, 1, 2].map((i) => curve(names.map((m) => [MOMENTS[m], V.norm(points[m] ?? g(MOMENTS[m]).club.shaft)[i]]))); for (const m in points) when(m);
+		const told = (t) => names.some((m, i) => (points[m] || points[names[i + 1]]) && t >= MOMENTS[m] && t <= MOMENTS[names[i + 1]]);
+		for (const m in points) { const t = when(m), [x, y, z] = V.norm(points[m]); if (t > 0.4 && t < 1) { S.club.find((q) => q[0] === t)[1] = -180 - deg(Math.asin(x)); S.plane.find((q) => q[0] === t)[1] = deg(Math.atan2(y, -z)); } } // a start for the search
 		const by = (what, t) => (aim[what] ? aim[what](t) : 0), C = {}; for (const k in base) C[k] = curve(base[k]);
 		// Where the hands and the club should be at each moment: where the good swing has them, plus the changes
 		const plan = [0.15, 0.3, 0.48, 0.65, 0.8, 0.87, 0.91, 0.94, 0.98, 1.018, 1.04, 1.06, 1.08, 1.105, 1.17, 1.3].map((t) => {
 			const q = g(t), club = man(t, (k, u) => C[k](u) + (k === 'club' ? by('club let go early', t) : 0)).club;
 			const hands = V.add(q.club.hands, [by('hands toward the target', t) / 100, by('hands up', t) / 100, by('hands toward the ball', t) / 100]);
-			return { t, hands, shaft: V.norm(V.add(V.mul(club.shaft, V.len(V.sub(club.head, club.hands))), [0, 0, by('clubhead toward the ball', t) / 100])), L: wrist(T, q, 'L'), R: wrist(T, q, 'R'), cup: by('left wrist cupped', t), cock: by('wrists cocked', t) };
+			return { t, hands, told: told(t), shaft: told(t) ? V.norm(way.map((c) => c(t))) : V.norm(V.add(V.mul(club.shaft, V.len(V.sub(club.head, club.hands))), [0, 0, by('clubhead toward the ball', t) / 100])), L: wrist(T, q, 'L'), R: wrist(T, q, 'R'), cup: by('left wrist cupped', t), cock: by('wrists cocked', t) };
 		});
+		const first = Math.min(...[...Object.values(changes), points].flatMap((list) => Object.keys(list).map(when))); // up to there it is the good swing
 		const goal = (p) => {
 			const r = always(p, { path, down, speed: 35 });
-			for (const { t, hands, shaft, L, R, cup, cock } of plan) {
-				const q = p(t), l = wrist(T, q, 'L'), m = wrist(T, q, 'R'), s = t < 0.8 || t > 1.07 ? 2 : 1;
-				r.push(...V.sub(q.club.hands, hands).map((x) => x / 0.02 / s), ...V.sub(q.club.shaft, shaft).map((x) => x / 0.06 / s), (l.back - L.back - cup) / 10, (l.up - L.up - cock) / 10, (m.back - R.back + cup) / 14, (m.up - R.up) / 14);
+			// Where the club is told to go, it gets there in one flowing line
+			const m = []; for (let t = 0.3; t < 0.92; t += 0.04) if (told(t)) m.push(p(t).club.head); for (let i = 3; i < m.length; i++) r.push(...m[i].map((x, c) => (x - 3 * m[i - 1][c] + 3 * m[i - 2][c] - m[i - 3][c]) / 0.02));
+			for (const { t, hands, told, shaft, L, R, cup, cock } of plan) {
+				const q = p(t), l = wrist(T, q, 'L'), m = wrist(T, q, 'R'), s = !told && (t < 0.8 || t > 1.07) ? 2 : 1;
+				r.push(...V.sub(q.club.hands, hands).map((x) => x / 0.02 / s), ...V.sub(q.club.shaft, shaft).map((x) => x / 0.06 / s)); if (told) continue; // the wrists follow from where the club has to point
+				r.push((l.back - L.back - cup) / 10, (l.up - L.up - cock) / 10, (m.back - R.back + cup) / 14, (m.up - R.up) / 14);
 			}
 			return r;
 		};
-		console.error(name, search(S, arms(S, 1.25), goal).toFixed(0)); return S;
+		console.error(name, search(S, arms(S, 1.25).filter(([k, i]) => S[k][i][0] > first - 0.01), goal).toFixed(0)); return S;
 	}
 
 	const round = (S) => Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v.map(([t, x]) => [t, +x.toFixed(/^hip[XYZ]$|Long$/.test(k) ? 4 : k === 'tuck' ? 2 : 1)])]));
-	if (process.env.BASE) { console.log(JSON.stringify(round(faulty(only, JSON.parse(process.env.BASE))))); process.exit(); } // one fault, for the line below that works them out side by side
+	if (process.env.BASE) { const spec = FAULTS[only]; console.log(JSON.stringify(round(changed(`${only}${process.env.FIX ? ', the fix' : ''}`, JSON.parse(process.env.BASE), process.env.FIX ? spec.fix : spec)))); process.exit(); } // one swing, for the lines below that work them out side by side
 	if (only && only !== 'good' && !FAULTS[only]) throw Error(`There is no fault called "${only}" in faults.mjs`);
 	const old = only && load(['golf/src/1-body.js', 'golf/src/2-swings.js']), base = old && only !== 'good' ? old.BASE : round(good()), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-	const faults = await Promise.all(Object.keys(FAULTS).map(async (name) => {
-		if (only && only !== name && old.SWINGS[name]) return old.SWINGS[name].fault;
-		const { stdout, stderr } = await promisify(execFile)(process.execPath, [process.argv[1], name], { env: { ...process.env, BASE: JSON.stringify(base) } }); console.log(stderr.trim()); return JSON.parse(stdout);
-	}));
+	const work = async (name, FIX) => {
+		if (only && only !== name && old.SWINGS[name]) return old.SWINGS[name][FIX ? 'fix' : 'fault'];
+		const { stdout, stderr } = await promisify(execFile)(process.execPath, [process.argv[1], name], { env: { ...process.env, BASE: JSON.stringify(base), FIX } }); console.log(stderr.trim()); return JSON.parse(stdout);
+	};
+	const faults = await Promise.all(Object.keys(FAULTS).map((name) => Promise.all([work(name, ''), FAULTS[name].fix && work(name, 'yes')])));
 	const write = (o, tabs) => Object.entries(o).map(([k, v]) => `${tabs}${k}: ${JSON.stringify(v).replace(/,/g, ', ')},`).join('\n');
 	const swings = Object.keys(FAULTS).map((name, n) => {
-		const S = faults[n], { fault, fix } = FAULTS[name].lights;
+		const { lights: { fault, fix }, 'line from': line } = FAULTS[name], [bad, own] = faults[n];
 		const glow = [fault, fix].map(([part, from, to], i) => `{ parts: ${JSON.stringify(LIGHTS[part])}, from: ${when(from)}, to: ${when(to)}, fix: ${!!i} }`);
-		return `\t'${name}': {\n\t\tfix: BASE,\n\t\tfault: {\n\t\t\t...BASE,\n${write(Object.fromEntries(Object.entries(S).filter(([k, v]) => !same(v, base[k]))), '\t\t\t')}\n\t\t},\n\t\tglow: [${glow.join(', ')}],\n\t},`;
+		const swing = (S) => (S ? `{\n\t\t\t...BASE,\n${write(Object.fromEntries(Object.entries(S).filter(([k, v]) => !same(v, base[k]))), '\t\t\t')}\n\t\t}` : 'BASE');
+		const high = Math.max(0, ...[own ?? base, bad].flatMap((S) => { const p = at(S); return Array.from({ length: 30 }, (_, i) => p(0.4 + i * 0.02).club.head[1] - 2.25); })); // how much higher than usual the club gets
+		return `\t'${name}': {\n\t\tfix: ${swing(own)},\n\t\tfault: ${swing(bad)},\n\t\tglow: [${glow.join(', ')}],\n${line ? `\t\tline: ${when(line)},\n` : ''}${high > 0.05 ? `\t\ttall: ${high.toFixed(2)}, // the camera steps back this much\n` : ''}\t},`;
 	});
-	writeFileSync('golf/src/2-swings.js', `/* Made by golf/tools/fit.mjs: change golf/tools/good-swing.js or golf/tools/faults.mjs instead.\n   Swings as dials: [time, value] points with a smooth line through them. Degrees, metres and seconds. */\nconst BASE = {\n${write(base, '\t')}\n};\n// Each fault, what it glows with and when. The fix is always the good swing.\nconst SWINGS = {\n${swings.join('\n')}\n};\n`);
+	writeFileSync('golf/src/2-swings.js', `/* Made by golf/tools/fit.mjs: change golf/tools/good-swing.js or golf/tools/faults.mjs instead.\n   Swings as dials: [time, value] points with a smooth line through them. Degrees, metres and seconds. */\nconst BASE = {\n${write(base, '\t')}\n};\n// Each fault, what it glows with and when, and where the line of the clubhead starts for the fix. The fix is the good swing, or a feel of its own.\nconst SWINGS = {\n${swings.join('\n')}\n};\n`);
 }

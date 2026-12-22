@@ -39,7 +39,7 @@ export function viewer(box, after) {
 	box.querySelectorAll('.flood').forEach((el) => globalThis.flood?.(el));
 
 	let man, draw, t = 0, mix = 0, slow = true, playing = false, seen = false, asked = 0, last = 0, wait = HOLD_START, moves = [], colorsUntil = 0, [c1, c2] = pageColors(), fading = false;
-	const view = { ...VIEWS.Behind }, wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
+	const tall = swing.tall ?? 0, stand = ({ at: [x, y, z], far, ...way }) => ({ ...way, at: [x, y + tall * 0.42, z], far: far + tall * 2.6 }), view = stand(VIEWS.Behind), wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
 	const curves = {}; for (const side of ['fault', 'fix']) curves[side] = Object.fromEntries(Object.entries(swing[side]).map(([k, points]) => [k, curve(points)]));
 	let now, rest, guides, ballAt; // now has what only changes with the slider: where the club goes, and what that means for the ball
 	const bringTo = (m) => {
@@ -48,14 +48,14 @@ export function viewer(box, after) {
 		const pose = (at) => man(at, dial, V.add(V.mul(a, 1 - smooth(0, 0.4, at)), V.mul(b, Math.exp(-(((at - HIT) / 0.09) ** 2)))));
 		return pose;
 	};
-	// The clubhead's way from the top to just after the ball, leaving out points where it hardly moves
-	const along = (pose) => { const line = []; for (let at = TOP + 0.004; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
+	// The clubhead's way from the top (or earlier for the fix, if the swing says so) to just after the ball, leaving out points where it hardly moves
+	const along = (pose, m) => { const line = [], top = TOP + 0.004; for (let at = top + ((swing.line ?? top) - top) * m; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
 	function setMix(m) {
 		mix = m; const pose = bringTo(m), d = 0.002, v = V.sub(pose(HIT + d).club.sweet, pose(HIT - d).club.sweet);
 		const path = Math.atan2(v[2], v[0]) / RAD, down = -Math.atan2(v[1], Math.hypot(v[0], v[2])) / RAD, deg = (x) => `${Math.round(Math.abs(x))}°`;
 		now?.club.drop(); now?.flight.drop();
 		const start = path * 0.45, fly = [Math.cos(start * RAD) * 0.956, 0.292, Math.sin(start * RAD) * 0.956].map((x) => x * 44); // where the ball starts off
-		now = { pose, fly, club: draw.path(along(pose)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
+		now = { pose, fly, club: draw.path(along(pose, m)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
 		pathText.textContent = Math.abs(path) < 0.5 ? 'straight' : `${deg(path)} from the ${path > 0 ? 'inside' : 'outside'}`; downText.textContent = `${deg(down)} down`;
 		mixBar.value = m; box.style.setProperty('--mix', m); ends.forEach((el, i) => el.setAttribute('aria-pressed', Math.abs(m - i) < 0.005)); says.forEach((el, i) => { el.classList.toggle('on', (m >= 0.5) === !!i); });
 	}
@@ -86,7 +86,7 @@ export function viewer(box, after) {
 	}
 	const ease = (ms, step) => { if (quiet.matches) { step(1); wake(); } else { moves.push({ ms, step }); wake(); } };
 	const setPlaying = (on) => { playing = on; last = 0; if (on && t >= END && wait <= 0) wait = 0.01; playButton.querySelector('svg').outerHTML = on ? PAUSE : PLAY; playButton.setAttribute('aria-label', on ? 'Pause' : 'Play'); wake(); };
-	const look = (name) => { const from = { ...view }, to = VIEWS[name]; from.yaw = to.yaw + ((from.yaw - to.yaw + 540) % 360 + 360) % 360 - 180; ease(700, (k) => { view.yaw = from.yaw + (to.yaw - from.yaw) * k; view.up = from.up + (to.up - from.up) * k; view.far = from.far + (to.far - from.far) * k; view.at = V.mix(from.at, to.at, k); }); mark(name); };
+	const look = (name) => { const from = { ...view }, to = stand(VIEWS[name]); from.yaw = to.yaw + ((from.yaw - to.yaw + 540) % 360 + 360) % 360 - 180; ease(700, (k) => { view.yaw = from.yaw + (to.yaw - from.yaw) * k; view.up = from.up + (to.up - from.up) * k; view.far = from.far + (to.far - from.far) * k; view.at = V.mix(from.at, to.at, k); }); mark(name); };
 	const mark = (name) => box.querySelectorAll('[data-view]').forEach((el) => el.setAttribute('aria-pressed', el.dataset.view === name));
 	const turn = (x, y) => { moves = moves.filter((m) => !m.look); view.yaw -= x; view.up = Math.min(86, Math.max(-4, view.up + y)); mark(''); wake(); };
 
@@ -109,7 +109,7 @@ export function viewer(box, after) {
 			if (!globalThis.WebGL2RenderingContext) throw new Error('no WebGL 2');
 			const [data] = await Promise.all([golfer ??= unpack(GOLFER), after]); if (gone.signal.aborted) return; man = body(data.meta); const made = renderer(canvas, data);
 			draw = made; rest = man(0, (k, at) => curves.fix[k](at)).club; ballAt = [rest.sweet[0] + 0.034, 0.0214, rest.sweet[2]];
-			guides = [0, 1].map((m) => made.path(along(bringTo(m))));
+			guides = [0, 1].map((m) => made.path(along(bringTo(m), m)));
 			setMix(0); box.classList.add('ready'); playing = !quiet.matches; if (quiet.matches) t = 1; timeBar.value = toBar(t); setPlaying(playing);
 			watch(new IntersectionObserver(([v]) => { seen = v.isIntersecting; last = 0; wake(); }), canvas);
 		} catch (problem) { golfer = null; $('.wait').textContent = 'The 3D golfer does not work in this browser.'; console.error(problem); }

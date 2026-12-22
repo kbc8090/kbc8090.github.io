@@ -559,13 +559,16 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 .golf input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px #08090c, 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
 .golf .time input::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; }
 .golf .time input::-moz-range-thumb { width: 12px; height: 12px; }
-@media (max-width: 640px) {
-	.golf .panel { grid-template-columns: 1fr; padding-inline: 14px; }
-	.golf .mix { gap: 10px; }
-	.golf .views button { flex: 1; }
+@media (max-width: 700px) {
+	.golf .panel { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
+	.golf .mix { flex-wrap: wrap; gap: 10px; } /* the bar goes under its two buttons, so their words can be longer */
+	.golf .mix button { flex: 1 1 0; min-width: 0; }
+	.golf .mix input { order: 1; flex: 1 0 100%; }
+	.golf .views button { flex: 1; padding-inline: 6px; }
+	.golf input { min-width: 30px; }
 }
 </style>
-<script type="module" src="/golf/golf.js?v=7ccf2d95"></script>
+<script type="module" src="/golf/golf.js?v=0e70c976"></script>
 <!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
 </head>
