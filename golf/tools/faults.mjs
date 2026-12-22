@@ -9,7 +9,8 @@
    The body does exactly what it is told (degrees, centimetres, or percent):
      hips open · hips toward the target · hips toward the ball · hips up · shoulders open · bent over ·
      leaning away from the target · right elbow away from the side (100 = all the way out) · right heel up ·
-     right knee toward the ball (100 = instead of toward the left knee) · clubface open
+     right knee toward the ball (100 = instead of toward the left knee) · clubface open ·
+     left arm bent (percent shorter from the shoulder to the hand)
    The arms and the club go there as well as a real body can (centimetres and degrees):
      hands toward the target · hands toward the ball · hands up · clubhead toward the ball · club let go early ·
      left wrist cupped · wrists cocked
@@ -18,8 +19,9 @@
 
    path: degrees from the inside (+) or the outside (-). down: how steeply the club comes down on the ball.
    lights: what glows on the body, from when to when, for the fault and for the fix.
-   line from: where the line of the clubhead starts for the fix, if not at the top.
-   also show: one more number next to the club path. So far there is one: 'shoulder turn', how far the shoulders turn going back.
+   line from: where the line of the clubhead starts, for the fault and for the fix, if not at the top.
+   also show: one more number next to the club path. 'shoulder turn' is how far the shoulders turn going back,
+   'width' how far the hands are from the right shoulder at the top.
    The camera steps back by itself when the club reaches higher than usual.
 
    After a change: node golf/tools/fit.mjs over-the-top, then npm run build. */
@@ -47,7 +49,7 @@ export const FAULTS = {
 		lights: { fault: ['right elbow', 'start down', 'ball'], fix: ['right elbow', 'start down', 'ball'] },
 	},
 	'club-to-the-sky': {
-		path: -4, down: 7, 'line from': 'club level going back',
+		path: -4, down: 7, 'line from': { fix: 'club level going back' },
 		'clubhead toward the ball': { 'start down': 22, 'halfway down': 40, 'club level coming down': 22, 'just before the ball': 9 },
 		'hands toward the ball': { 'start down': 4, 'halfway down': 8, 'club level coming down': 5, 'just before the ball': 3 },
 		'shoulders open': { 'start down': 5, 'halfway down': 11, 'club level coming down': 11, 'just before the ball': 8, ball: 6, 'just after': 3 },
@@ -75,5 +77,21 @@ export const FAULTS = {
 		'clubhead toward the ball': { 'start down': 12, 'halfway down': 26, 'club level coming down': 14, 'just before the ball': 6 },
 		'club let go early': { 'halfway down': 10, 'club level coming down': 9 },
 		lights: { fault: ['left shoulder', 'club level going back', 'top'], fix: ['right shoulder', 'club level going back', 'top'] },
+	},
+	narrow: {
+		path: 1, down: 7, 'also show': 'width', 'line from': { fault: 'club level going back', fix: 'club level going back' },
+		'left arm bent': { 'club level going back': 5, 'halfway back': 18, top: 26, 'start down': 24, 'halfway down': 17, 'club level coming down': 5 },
+		'hands toward the target': { 'club level going back': 7, 'halfway back': 22, top: 16, 'start down': 18, 'halfway down': 18, 'club level coming down': 9, 'just before the ball': 5, ball: 3 },
+		'hands up': { 'club level going back': 3, 'halfway back': 7, top: -16, 'start down': -10, 'halfway down': -2 },
+		'hands toward the ball': { 'halfway back': 4, top: 6, 'start down': 5, 'halfway down': 4 },
+		'hips toward the target': { top: 1, 'start down': 5, 'halfway down': 9, 'club level coming down': 12, ball: 12, 'just after': 10, 'halfway through': 5 },
+		'hips open': { 'halfway down': -8, 'club level coming down': -12, ball: -12, 'just after': -10, 'halfway through': -5 },
+		'leaning away from the target': { 'halfway down': 3, 'club level coming down': 5, ball: 6, 'just after': 5, 'halfway through': 3 },
+		fix: {
+			path: 3, down: 4,
+			'hands toward the target': { 'club level going back': -3, 'halfway back': -4, top: -12, 'start down': -8, 'halfway down': -3 },
+			'hands up': { 'club level going back': -2, 'halfway back': -3, top: -9, 'start down': -4 },
+		},
+		lights: { fault: ['left elbow', 'halfway back', 'halfway down'], fix: ['left elbow', 'halfway back', 'halfway down'] },
 	},
 };

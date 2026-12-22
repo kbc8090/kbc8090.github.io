@@ -141,6 +141,6 @@ function body(meta) {
 		const eyes = V.add(P.neck, [0, 0.12, 0.05]), look = (p, u) => { const f = V.norm(V.sub(p, eyes)); return Q.turn([0, -0.2588, 0.9659], [0, 1, 0], f, u); };
 		const at = look([0.05, 0, 0.75], V.add(chest([0, 1, 0]), [0, 0.6, 0])), away = look([6, 1.1, 0.4], [0, 1, 0]);
 		R.head = Q.slerp(at, away, smooth(HIT + 0.06, HIT + 0.42, t)); R.neck = Q.slerp(R.sp1, R.head, 0.5); put('head', 'neck');
-		return { R, P, club, need, twist };
+		return { R, P, club, need, twist, turn: g('chestTurn') };
 	};
 }

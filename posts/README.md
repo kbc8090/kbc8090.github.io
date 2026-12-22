@@ -42,4 +42,6 @@ Put this in a post, with an empty line before and after it:
 <div class="golf" data-swing="over-the-top" data-fault="Over the top" data-fix="The fix" data-fault-text="What goes wrong." data-fix-text="What to do instead."></div>
 ```
 
+To open it from another side than behind, add `data-view="Face on"` or `data-view="Above"`.
+
 `data-swing` is the name of a fault from `golf/tools/faults.mjs`. That file lists the faults in plain words, such as "right elbow away from the side, halfway down", and says how to add one. The fix is the same good swing every time, unless the fault has a fix of its own there, for a feel that is not quite that swing (see `club-to-the-sky`).

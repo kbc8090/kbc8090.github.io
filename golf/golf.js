@@ -143,7 +143,7 @@ function body(meta) {
 		const eyes = V.add(P.neck, [0, 0.12, 0.05]), look = (p, u) => { const f = V.norm(V.sub(p, eyes)); return Q.turn([0, -0.2588, 0.9659], [0, 1, 0], f, u); };
 		const at = look([0.05, 0, 0.75], V.add(chest([0, 1, 0]), [0, 0.6, 0])), away = look([6, 1.1, 0.4], [0, 1, 0]);
 		R.head = Q.slerp(at, away, smooth(HIT + 0.06, HIT + 0.42, t)); R.neck = Q.slerp(R.sp1, R.head, 0.5); put('head', 'neck');
-		return { R, P, club, need, twist };
+		return { R, P, club, need, twist, turn: g('chestTurn') };
 	};
 }
 
@@ -174,7 +174,7 @@ const BASE = {
 	tuck: [[0, 0.6], [0.48, 0.5], [0.8, 0.5], [0.94, 0.9], [1.018, 1], [1.65, 1]],
 	kneeIn: [[0, 0], [0.8, 0], [0.94, 0.3], [1.018, 0.7], [1.06, 1], [1.65, 1]],
 };
-// Each fault, what it glows with and when, and where the line of the clubhead starts for the fix. The fix is the good swing, or a feel of its own.
+// Each fault, what it glows with and when, and where the lines of the clubhead start. The fix is the good swing, or a feel of its own.
 const SWINGS = {
 	'over-the-top': {
 		fix: BASE,
@@ -242,7 +242,7 @@ const SWINGS = {
 			face: [[0, 0], [0.3, 58.4], [0.48, 74.3], [0.8, 96.2], [0.87, 78.8], [0.94, 86.8], [1.018, 76.3], [1.04, 62.8], [1.06, 0], [1.105, -30.8], [1.17, -67], [1.3, -82.3], [1.45, -93.5], [1.65, -117.5]],
 		},
 		glow: [{ parts: {"handL":0.7,"handR":0.7,"la2L":0.8,"la2R":0.8}, from: 0.87, to: 1.018, fix: false }, { parts: {"handL":0.7,"handR":0.7,"la2L":0.8,"la2R":0.8}, from: 0.8, to: 0.94, fix: true }],
-		line: 0.3,
+		line: [null,0.3],
 		tall: 0.36, // the camera steps back this much
 	},
 	'shoulder-tilt': {
@@ -267,6 +267,37 @@ const SWINGS = {
 		},
 		glow: [{ parts: {"clavL":1,"ua1L":1,"ua2L":0.7,"sp1":0.35}, from: 0.3, to: 0.8, fix: false }, { parts: {"clavR":1,"ua1R":1,"ua2R":0.7,"sp1":0.35}, from: 0.3, to: 0.8, fix: true }],
 		show: 'shoulder turn',
+	},
+	'narrow': {
+		fix: {
+			...BASE,
+			armL: [[0, -21.8], [0.3, -16.4], [0.48, -31.3], [0.8, -47.6], [0.87, -43.5], [0.94, -42.6], [1.018, -39.9], [1.04, -47.6], [1.06, -49.7], [1.105, -48.1], [1.17, -25.2], [1.3, 0], [1.65, 0]],
+			armLUp: [[0, -49.7], [0.3, -43.5], [0.48, -16.5], [0.8, 9.9], [0.87, 6.7], [0.94, -4.9], [1.018, -25.2], [1.04, -30.4], [1.06, -36.6], [1.105, -53.5], [1.17, -61.1], [1.3, -30], [1.65, -20]],
+			armR: [[0, 20], [1.06, -8.7], [1.105, 16.5], [1.17, 38.6], [1.3, 48], [1.45, 72.3], [1.65, 90.2]],
+			armRUp: [[0, -45], [1.06, -48.3], [1.105, -56.4], [1.17, -42.1], [1.3, 4.1], [1.45, 21], [1.65, 9.2]],
+			club: [[0, -2], [0.3, -85.6], [0.48, -164.8], [0.8, -232.7], [0.87, -216], [0.94, -169], [1.018, -82.5], [1.04, -46.9], [1.06, -4.9], [1.105, 71.9], [1.17, 149.4], [1.3, 220.5], [1.45, 272.6], [1.65, 312.5]],
+			plane: [[0, 51.1], [0.3, 54.2], [0.48, 66.6], [0.8, 56.3], [0.87, 58.5], [0.94, 58.6], [1.018, 55.4], [1.04, 51.8], [1.06, 54.2], [1.105, 53.9], [1.17, 53.1], [1.3, 42.5], [1.45, 27.5], [1.65, 15.5]],
+			path: [[0, 0], [0.3, -2.4], [0.48, -2.1], [0.8, 1.1], [0.87, -4.9], [0.94, -2.9], [1.018, -2.6], [1.04, 0.8], [1.06, 3.9], [1.105, 11], [1.17, 8.4], [1.3, -2.6], [1.45, -8.9], [1.65, -22.4]],
+			face: [[0, 0], [0.3, 59.9], [0.48, 74.6], [0.8, 92.3], [0.87, 88.8], [0.94, 80.3], [1.018, 60.1], [1.04, 43.1], [1.06, 0], [1.105, -39], [1.17, -69.2], [1.3, -82.3], [1.45, -93.5], [1.65, -117.5]],
+		},
+		fault: {
+			...BASE,
+			hipTurn: [[0, 0], [0.3, -18], [0.48, -34], [0.73, -44], [0.8, -42], [0.94, -13], [1.018, 11], [1.06, 28], [1.105, 44], [1.2, 69], [1.4, 90.4], [1.65, 98]],
+			hipX: [[0, 0], [0.3, -0.01], [0.5, -0.008], [0.68, 0.0064], [0.8, 0.032], [0.87, 0.094], [0.94, 0.16], [1.018, 0.215], [1.06, 0.225], [1.105, 0.2182], [1.2, 0.195], [1.65, 0.2]],
+			chestSide: [[0, 7], [0.3, 5], [0.8, 2], [0.94, 11.2], [1.018, 22.1], [1.06, 29.4], [1.105, 29.2], [1.2, 24.1], [1.35, 13.1], [1.65, 3]],
+			armL: [[0, -21.8], [0.3, -10.9], [0.48, -37.6], [0.8, -67.3], [0.87, -49.6], [0.94, -37.9], [1.018, -47.7], [1.04, -61.5], [1.06, -58.3], [1.105, -61.6], [1.17, -32.4], [1.3, 0], [1.65, 0]],
+			armLUp: [[0, -49.7], [0.3, -48], [0.48, -18], [0.8, 6.4], [0.87, 3.2], [0.94, -5.9], [1.018, -18.4], [1.04, -19.4], [1.06, -26.1], [1.105, -55], [1.17, -67], [1.3, -30], [1.65, -20]],
+			armLLong: [[0, 0.98], [0.3, 0.934], [0.48, 0.8047], [0.8, 0.726], [0.87, 0.7471], [0.94, 0.8192], [1.018, 0.942], [1.06, 0.994], [1.65, 0.99]],
+			armR: [[0, 20], [1.06, -24.5], [1.105, 11.7], [1.17, 44.5], [1.3, 48], [1.45, 72.3], [1.65, 90.2]],
+			armRUp: [[0, -45], [1.06, -42.5], [1.105, -65.1], [1.17, -46.6], [1.3, 4.1], [1.45, 21], [1.65, 9.2]],
+			club: [[0, -2], [0.3, -86.3], [0.48, -174.4], [0.8, -239.9], [0.87, -220.5], [0.94, -169.7], [1.018, -81.9], [1.04, -48.1], [1.06, -6.9], [1.105, 71.6], [1.17, 149.7], [1.3, 220.5], [1.45, 272.6], [1.65, 312.5]],
+			plane: [[0, 51.1], [0.3, 54], [0.48, 71.3], [0.8, 59.2], [0.87, 62.8], [0.94, 59.9], [1.018, 54.7], [1.04, 51.3], [1.06, 58.1], [1.105, 54.3], [1.17, 55.2], [1.3, 42.5], [1.45, 27.5], [1.65, 15.5]],
+			path: [[0, 0], [0.3, -3], [0.48, -0.8], [0.8, 2.1], [0.87, -5.2], [0.94, -2], [1.018, -4.1], [1.04, -0.3], [1.06, 2.9], [1.105, 12.4], [1.17, 8], [1.3, -2.6], [1.45, -8.9], [1.65, -22.4]],
+			face: [[0, 0], [0.3, 59.2], [0.48, 79.7], [0.8, 108.6], [0.87, 97], [0.94, 87.3], [1.018, 72.9], [1.04, 70.8], [1.06, 0], [1.105, -13.6], [1.17, -66.5], [1.3, -82.3], [1.45, -93.5], [1.65, -117.5]],
+		},
+		glow: [{ parts: {"ua2L":0.8,"la1L":1,"la2L":0.35}, from: 0.48, to: 0.94, fix: false }, { parts: {"ua2L":0.8,"la1L":1,"la2L":0.35}, from: 0.48, to: 0.94, fix: true }],
+		line: [0.3,0.3],
+		show: 'width',
 	},
 };
 
@@ -445,25 +476,31 @@ function pageColors() {
 	});
 }
 let golfer; // one download, however many swings a page shows
+// The numbers a swing can show next to the club path, from where the golfer is at the top and at the start
+const MORE = {
+	'shoulder turn': ['Shoulder turn', (top, start) => `${Math.round(start.turn - top.turn)}°`],
+	width: ['Width at the top', (top) => `${Math.round(V.len(V.sub(top.club.hands, top.P.ua1R)) / 0.0254)} in`],
+};
 const HOLD_START = 0.55, HOLD_END = 1.1, FADE = 260;
 
 // Fills the box. `after` is something to wait for before the heavy work, such as an animation. Gives back a function that stops it all.
 export function viewer(box, after) {
 	const swing = SWINGS[box.dataset.swing]; if (!swing) return;
+	const more = MORE[swing.show], start = VIEWS[box.dataset.view] ? box.dataset.view : 'Behind';
 	const { fault = 'Fault', fix = 'Fix', faultText = '', fixText = '' } = box.dataset;
 	const icon = (d) => `<svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M3 1.6v10.8L12.4 7z'), PAUSE = icon('M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
 	const button = (i, text, more = '') => `<button type="button" class="flood" style="--i:${i}" ${more}>${text}</button>`;
-	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${swing.show ? '<div><dt>Shoulder turn</dt><dd></dd></div>' : ''}</dl><p class="wait">Getting the golfer…</p></div>
+	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${more ? `<div><dt>${more[0]}</dt><dd></dd></div>` : ''}</dl><p class="wait">Getting the golfer…</p></div>
 <div class="panel"><div class="mix">${button(0, '', 'data-to="0"')}<input type="range" min="0" max="1" step="0.01" value="0" aria-label="From the fault to the fix">${button(9, '', 'data-to="1"')}</div>
 <div class="says"><p></p><p></p></div>
 <div class="time">${button(3, PLAY, 'data-play aria-label="Play"')}<input type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the swing">${button(5, 'Slow motion', 'data-slow aria-pressed="true"')}</div>
-<div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${!i}"`)).join('')}</div></div>`;
-	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, turnText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
+<div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${name === start}"`)).join('')}</div></div>`;
+	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, moreText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
 	ends[0].textContent = fault; ends[1].textContent = fix; says[0].textContent = faultText; says[1].textContent = fixText;
 	box.querySelectorAll('.flood').forEach((el) => globalThis.flood?.(el));
 
 	let man, draw, t = 0, mix = 0, slow = true, playing = false, seen = false, asked = 0, last = 0, wait = HOLD_START, moves = [], colorsUntil = 0, [c1, c2] = pageColors(), fading = false;
-	const tall = swing.tall ?? 0, stand = ({ at: [x, y, z], far, ...way }) => ({ ...way, at: [x, y + tall * 0.42, z], far: far + tall * 2.6 }), view = stand(VIEWS.Behind), wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
+	const tall = swing.tall ?? 0, stand = ({ at: [x, y, z], far, ...way }) => ({ ...way, at: [x, y + tall * 0.42, z], far: far + tall * 2.6 }), view = stand(VIEWS[start]), wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
 	const curves = {}; for (const side of ['fault', 'fix']) curves[side] = Object.fromEntries(Object.entries(swing[side]).map(([k, points]) => [k, curve(points)]));
 	let now, rest, guides, ballAt; // now has what only changes with the slider: where the club goes, and what that means for the ball
 	const bringTo = (m) => {
@@ -472,8 +509,8 @@ export function viewer(box, after) {
 		const pose = (at) => man(at, dial, V.add(V.mul(a, 1 - smooth(0, 0.4, at)), V.mul(b, Math.exp(-(((at - HIT) / 0.09) ** 2)))));
 		return pose;
 	};
-	// The clubhead's way from the top (or earlier for the fix, if the swing says so) to just after the ball, leaving out points where it hardly moves
-	const along = (pose, m) => { const line = [], top = TOP + 0.004; for (let at = top + ((swing.line ?? top) - top) * m; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
+	// The clubhead's way from the top (or earlier, if the swing says so) to just after the ball, leaving out points where it hardly moves
+	const along = (pose, m) => { const line = [], [a, b] = [0, 1].map((i) => swing.line?.[i] ?? TOP + 0.004); for (let at = a + (b - a) * m; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
 	function setMix(m) {
 		mix = m; const pose = bringTo(m), d = 0.002, v = V.sub(pose(HIT + d).club.sweet, pose(HIT - d).club.sweet);
 		const path = Math.atan2(v[2], v[0]) / RAD, down = -Math.atan2(v[1], Math.hypot(v[0], v[2])) / RAD, deg = (x) => `${Math.round(Math.abs(x))}°`;
@@ -481,7 +518,7 @@ export function viewer(box, after) {
 		const start = path * 0.45, fly = [Math.cos(start * RAD) * 0.956, 0.292, Math.sin(start * RAD) * 0.956].map((x) => x * 44); // where the ball starts off
 		now = { pose, fly, club: draw.path(along(pose, m)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
 		pathText.textContent = Math.abs(path) < 0.5 ? 'straight' : `${deg(path)} from the ${path > 0 ? 'inside' : 'outside'}`; downText.textContent = `${deg(down)} down`;
-		if (turnText) { const turned = (side) => curves[side].chestTurn(0) - curves[side].chestTurn(TOP); turnText.textContent = deg(turned('fault') * (1 - m) + turned('fix') * m); }
+		if (more) moreText.textContent = more[1](pose(TOP), pose(0));
 		mixBar.value = m; box.style.setProperty('--mix', m); ends.forEach((el, i) => el.setAttribute('aria-pressed', Math.abs(m - i) < 0.005)); says.forEach((el, i) => { el.classList.toggle('on', (m >= 0.5) === !!i); });
 	}
 	function frame(time) {
@@ -501,10 +538,10 @@ export function viewer(box, after) {
 		canvas.animate({ opacity: [1, 0] }, { duration: FADE, easing: 'ease-in' }).onfinish = () => { fading = false; t = 0; wait = HOLD_START; canvas.animate({ opacity: [0, 1] }, { duration: FADE * 1.3, easing: 'ease-out' }); wake(); };
 	}
 	function show() {
-		const yaw = view.yaw * RAD, up = view.up * RAD, back = [Math.sin(yaw) * Math.cos(up), Math.sin(up), Math.cos(yaw) * Math.cos(up)], shape = canvas.clientWidth / canvas.clientHeight;
+		const yaw = view.yaw * RAD, up = view.up * RAD, back = [Math.sin(yaw) * Math.cos(up), Math.sin(up), Math.cos(yaw) * Math.cos(up)], away = Math.max(1, 1.3 * canvas.clientHeight / canvas.clientWidth); // on a narrow screen: from further away, and lower in the picture, clear of the numbers
 		const glow = {}; for (const { parts, from, to, fix: good } of swing.glow) { const k = smooth(from, from + 0.06, t) * (1 - smooth(to, to + 0.09, t)) * (good ? mix : 1 - mix); for (const [b, x] of Object.entries(parts)) { glow[b] ??= [0, 0]; glow[b][+good] += x * k; } }
 		const s = t - HIT, ball = s <= 0 ? ballAt : s < 0.4 ? V.add(ballAt, V.mul(now.fly, s)) : null, tint = c1.map((x, i) => x * (1 - mix) + c2[i] * mix);
-		draw.draw({ pose: now.pose(t), camera: { back, eye: V.add(view.at, V.mul(back, view.far * Math.max(1, 1.3 / shape))) }, ball, aim: ballAt[2], glow, now: t, c1, c2, lines: [
+		draw.draw({ pose: now.pose(t), camera: { back, eye: V.add(V.add(view.at, [0, 0.8 * (away - 1), 0]), V.mul(back, view.far * away)) }, ball, aim: ballAt[2], glow, now: t, c1, c2, lines: [
 			{ line: guides[0], tint: c1, faint: 0.3 * mix, power: 1, wide: 5, tail: 1e-6 }, { line: guides[1], tint: c2, faint: 0.42 * (1 - mix), wide: 5, tail: 1e-6 },
 			{ line: now.club, tint, faint: 0.38, wide: 9, tail: 0.075 }, { line: now.flight, tint: [0.9, 0.9, 0.95], wide: 5, tail: 0.03 },
 		] });

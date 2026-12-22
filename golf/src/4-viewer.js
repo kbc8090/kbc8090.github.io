@@ -21,25 +21,31 @@ function pageColors() {
 	});
 }
 let golfer; // one download, however many swings a page shows
+// The numbers a swing can show next to the club path, from where the golfer is at the top and at the start
+const MORE = {
+	'shoulder turn': ['Shoulder turn', (top, start) => `${Math.round(start.turn - top.turn)}°`],
+	width: ['Width at the top', (top) => `${Math.round(V.len(V.sub(top.club.hands, top.P.ua1R)) / 0.0254)} in`],
+};
 const HOLD_START = 0.55, HOLD_END = 1.1, FADE = 260;
 
 // Fills the box. `after` is something to wait for before the heavy work, such as an animation. Gives back a function that stops it all.
 export function viewer(box, after) {
 	const swing = SWINGS[box.dataset.swing]; if (!swing) return;
+	const more = MORE[swing.show], start = VIEWS[box.dataset.view] ? box.dataset.view : 'Behind';
 	const { fault = 'Fault', fix = 'Fix', faultText = '', fixText = '' } = box.dataset;
 	const icon = (d) => `<svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`, PLAY = icon('M3 1.6v10.8L12.4 7z'), PAUSE = icon('M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
 	const button = (i, text, more = '') => `<button type="button" class="flood" style="--i:${i}" ${more}>${text}</button>`;
-	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${swing.show ? '<div><dt>Shoulder turn</dt><dd></dd></div>' : ''}</dl><p class="wait">Getting the golfer…</p></div>
+	box.innerHTML = `<div class="stage"><canvas tabindex="0" role="img" aria-label="A golfer in 3D, swinging. Drag, or use the arrow keys, to turn around them."></canvas><dl><div><dt>Club path</dt><dd></dd></div><div><dt>Angle of attack</dt><dd></dd></div>${more ? `<div><dt>${more[0]}</dt><dd></dd></div>` : ''}</dl><p class="wait">Getting the golfer…</p></div>
 <div class="panel"><div class="mix">${button(0, '', 'data-to="0"')}<input type="range" min="0" max="1" step="0.01" value="0" aria-label="From the fault to the fix">${button(9, '', 'data-to="1"')}</div>
 <div class="says"><p></p><p></p></div>
 <div class="time">${button(3, PLAY, 'data-play aria-label="Play"')}<input type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the swing">${button(5, 'Slow motion', 'data-slow aria-pressed="true"')}</div>
-<div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${!i}"`)).join('')}</div></div>`;
-	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, turnText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
+<div class="views">${Object.keys(VIEWS).map((name, i) => button(2 + i * 3, name, `data-view="${name}" aria-pressed="${name === start}"`)).join('')}</div></div>`;
+	const $ = (s) => box.querySelector(s), canvas = $('canvas'), mixBar = $('.mix input'), timeBar = $('.time input'), playButton = $('[data-play]'), slowButton = $('[data-slow]'), [pathText, downText, moreText] = box.querySelectorAll('dd'), ends = [...box.querySelectorAll('[data-to]')], says = [...box.querySelectorAll('.says p')];
 	ends[0].textContent = fault; ends[1].textContent = fix; says[0].textContent = faultText; says[1].textContent = fixText;
 	box.querySelectorAll('.flood').forEach((el) => globalThis.flood?.(el));
 
 	let man, draw, t = 0, mix = 0, slow = true, playing = false, seen = false, asked = 0, last = 0, wait = HOLD_START, moves = [], colorsUntil = 0, [c1, c2] = pageColors(), fading = false;
-	const tall = swing.tall ?? 0, stand = ({ at: [x, y, z], far, ...way }) => ({ ...way, at: [x, y + tall * 0.42, z], far: far + tall * 2.6 }), view = stand(VIEWS.Behind), wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
+	const tall = swing.tall ?? 0, stand = ({ at: [x, y, z], far, ...way }) => ({ ...way, at: [x, y + tall * 0.42, z], far: far + tall * 2.6 }), view = stand(VIEWS[start]), wake = () => { if (!asked && draw && seen) asked = requestAnimationFrame(frame); };
 	const curves = {}; for (const side of ['fault', 'fix']) curves[side] = Object.fromEntries(Object.entries(swing[side]).map(([k, points]) => [k, curve(points)]));
 	let now, rest, guides, ballAt; // now has what only changes with the slider: where the club goes, and what that means for the ball
 	const bringTo = (m) => {
@@ -48,8 +54,8 @@ export function viewer(box, after) {
 		const pose = (at) => man(at, dial, V.add(V.mul(a, 1 - smooth(0, 0.4, at)), V.mul(b, Math.exp(-(((at - HIT) / 0.09) ** 2)))));
 		return pose;
 	};
-	// The clubhead's way from the top (or earlier for the fix, if the swing says so) to just after the ball, leaving out points where it hardly moves
-	const along = (pose, m) => { const line = [], top = TOP + 0.004; for (let at = top + ((swing.line ?? top) - top) * m; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
+	// The clubhead's way from the top (or earlier, if the swing says so) to just after the ball, leaving out points where it hardly moves
+	const along = (pose, m) => { const line = [], [a, b] = [0, 1].map((i) => swing.line?.[i] ?? TOP + 0.004); for (let at = a + (b - a) * m; at < HIT + 0.05; at += 0.0022) { const p = pose(at).club.sweet; if (!line.length || V.len(V.sub(p, line.at(-1)[0])) > 0.012) line.push([p, at]); } return line; };
 	function setMix(m) {
 		mix = m; const pose = bringTo(m), d = 0.002, v = V.sub(pose(HIT + d).club.sweet, pose(HIT - d).club.sweet);
 		const path = Math.atan2(v[2], v[0]) / RAD, down = -Math.atan2(v[1], Math.hypot(v[0], v[2])) / RAD, deg = (x) => `${Math.round(Math.abs(x))}°`;
@@ -57,7 +63,7 @@ export function viewer(box, after) {
 		const start = path * 0.45, fly = [Math.cos(start * RAD) * 0.956, 0.292, Math.sin(start * RAD) * 0.956].map((x) => x * 44); // where the ball starts off
 		now = { pose, fly, club: draw.path(along(pose, m)), flight: draw.path(Array.from({ length: 25 }, (_, i) => [V.add(ballAt, V.mul(fly, i / 60)), HIT + i / 60])) };
 		pathText.textContent = Math.abs(path) < 0.5 ? 'straight' : `${deg(path)} from the ${path > 0 ? 'inside' : 'outside'}`; downText.textContent = `${deg(down)} down`;
-		if (turnText) { const turned = (side) => curves[side].chestTurn(0) - curves[side].chestTurn(TOP); turnText.textContent = deg(turned('fault') * (1 - m) + turned('fix') * m); }
+		if (more) moreText.textContent = more[1](pose(TOP), pose(0));
 		mixBar.value = m; box.style.setProperty('--mix', m); ends.forEach((el, i) => el.setAttribute('aria-pressed', Math.abs(m - i) < 0.005)); says.forEach((el, i) => { el.classList.toggle('on', (m >= 0.5) === !!i); });
 	}
 	function frame(time) {
@@ -77,10 +83,10 @@ export function viewer(box, after) {
 		canvas.animate({ opacity: [1, 0] }, { duration: FADE, easing: 'ease-in' }).onfinish = () => { fading = false; t = 0; wait = HOLD_START; canvas.animate({ opacity: [0, 1] }, { duration: FADE * 1.3, easing: 'ease-out' }); wake(); };
 	}
 	function show() {
-		const yaw = view.yaw * RAD, up = view.up * RAD, back = [Math.sin(yaw) * Math.cos(up), Math.sin(up), Math.cos(yaw) * Math.cos(up)], shape = canvas.clientWidth / canvas.clientHeight;
+		const yaw = view.yaw * RAD, up = view.up * RAD, back = [Math.sin(yaw) * Math.cos(up), Math.sin(up), Math.cos(yaw) * Math.cos(up)], away = Math.max(1, 1.3 * canvas.clientHeight / canvas.clientWidth); // on a narrow screen: from further away, and lower in the picture, clear of the numbers
 		const glow = {}; for (const { parts, from, to, fix: good } of swing.glow) { const k = smooth(from, from + 0.06, t) * (1 - smooth(to, to + 0.09, t)) * (good ? mix : 1 - mix); for (const [b, x] of Object.entries(parts)) { glow[b] ??= [0, 0]; glow[b][+good] += x * k; } }
 		const s = t - HIT, ball = s <= 0 ? ballAt : s < 0.4 ? V.add(ballAt, V.mul(now.fly, s)) : null, tint = c1.map((x, i) => x * (1 - mix) + c2[i] * mix);
-		draw.draw({ pose: now.pose(t), camera: { back, eye: V.add(view.at, V.mul(back, view.far * Math.max(1, 1.3 / shape))) }, ball, aim: ballAt[2], glow, now: t, c1, c2, lines: [
+		draw.draw({ pose: now.pose(t), camera: { back, eye: V.add(V.add(view.at, [0, 0.8 * (away - 1), 0]), V.mul(back, view.far * away)) }, ball, aim: ballAt[2], glow, now: t, c1, c2, lines: [
 			{ line: guides[0], tint: c1, faint: 0.3 * mix, power: 1, wide: 5, tail: 1e-6 }, { line: guides[1], tint: c2, faint: 0.42 * (1 - mix), wide: 5, tail: 1e-6 },
 			{ line: now.club, tint, faint: 0.38, wide: 9, tail: 0.075 }, { line: now.flight, tint: [0.9, 0.9, 0.95], wide: 5, tail: 0.03 },
 		] });
