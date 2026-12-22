@@ -43,7 +43,7 @@ article li + li, article li > :is(ul, ol) { margin-top: 0.25em; }
 article li::marker { color: var(--soft); }
 article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11px 20px; border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--c2) 7%, transparent); }
 /* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
-article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 5px 5px 0; background: var(--c2); }
+article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--c2); }
 article blockquote > * + * { margin-top: 0.8em; }
 article code { padding: 0.15em 0.4em; border-radius: 6px; background: #ffffff14; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
 article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: #06070a99; line-height: 1.5; }

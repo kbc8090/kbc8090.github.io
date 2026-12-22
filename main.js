@@ -78,13 +78,17 @@ if (matchMedia('(any-hover: hover)').matches) later(() => {
 });
 
 /* ---------- Buttons that flood with color from where the pointer comes in ---------- */
+// Where the pointer is in a button, and how far it is from there to the furthest corner
+function spotIn(el, e) {
+	const box = el.getBoundingClientRect();
+	// A fast pointer is already well outside when it is noticed leaving, so keep to the edge
+	const x = Math.min(Math.max(e.clientX - box.left, 0), box.width);
+	const y = Math.min(Math.max(e.clientY - box.top, 0), box.height);
+	return { x, y, reach: Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) };
+}
 for (const el of document.querySelectorAll('.flood')) {
 	const mark = (e) => {
-		const box = el.getBoundingClientRect();
-		// A fast pointer is already well outside when it is noticed leaving, so keep to the edge
-		const x = Math.min(Math.max(e.clientX - box.left, 0), box.width);
-		const y = Math.min(Math.max(e.clientY - box.top, 0), box.height);
-		const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+		const { x, y, reach } = spotIn(el, e);
 		el.style.setProperty('--x', `${x}px`);
 		el.style.setProperty('--y', `${y}px`);
 		el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
@@ -92,6 +96,22 @@ for (const el of document.querySelectorAll('.flood')) {
 	el.addEventListener('pointerenter', mark);
 	el.addEventListener('pointerleave', mark);
 }
+// Pressing one sends out a wave of light, which fades when you let go
+for (const el of document.querySelectorAll('.flood, .solid')) el.addEventListener('pointerdown', (e) => {
+	if (e.button || calm.matches) return;
+	const { x, y, reach } = spotIn(el, e);
+	const wave = document.createElement('i');
+	wave.className = 'wave';
+	wave.style.cssText = `left:${x}px;top:${y}px;width:${reach * 2.5}px`;
+	el.append(wave);
+	wave.animate({ transform: ['scale(0.08)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
+	const held = new AbortController();
+	const fade = () => {
+		held.abort();
+		wave.animate({ opacity: [1, 0] }, { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
+	};
+	for (const type of ['pointerup', 'pointercancel']) addEventListener(type, fade, { signal: held.signal });
+});
 
 /* ---------- Random colors ---------- */
 let colors = Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
@@ -108,11 +128,12 @@ document.querySelector('.colors').addEventListener('click', () => {
 /* ---------- Font picker ---------- */
 const fonts = document.querySelector('.fonts');
 const fontList = fonts.querySelector('fieldset');
+const fontButton = fonts.querySelector('summary');
 const fontChoices = [...fonts.querySelectorAll('input')];
 function setFont(choice) {
 	choice.checked = true;
 	root.dataset.font = choice.value;
-	fonts.querySelector('summary span').textContent = choice.parentElement.textContent;
+	fontButton.querySelector('span').textContent = choice.parentElement.textContent;
 }
 fonts.addEventListener('change', async ({ target }) => {
 	// Fetch it first, so the page goes straight from one font to the other
@@ -125,11 +146,26 @@ fonts.addEventListener('change', async ({ target }) => {
 	scrollBy({ top: fonts.getBoundingClientRect().top - top, behavior: 'instant' });
 	try { localStorage.font = target.value; } catch {} // blocked: it lasts until the next page
 });
-addEventListener('pointerdown', (e) => { if (!fonts.contains(e.target)) fonts.open = false; });
+// Browsers hide a closed box at once, so it is only really closed when its animation is over
+async function closeFonts() {
+	if (!fonts.open) return;
+	fonts.classList.add('closing');
+	await Promise.allSettled(fontList.getAnimations().map((animation) => animation.finished));
+	if (!fonts.classList.contains('closing')) return; // opened again in the meantime
+	fonts.open = false;
+	fonts.classList.remove('closing');
+}
+fontButton.addEventListener('click', (e) => {
+	if (!fonts.open) return; // the browser opens it
+	e.preventDefault();
+	if (fonts.classList.contains('closing')) fonts.classList.remove('closing');
+	else closeFonts();
+});
+addEventListener('pointerdown', (e) => { if (!fonts.contains(e.target)) closeFonts(); });
 fonts.addEventListener('keydown', (e) => {
 	if (e.key !== 'Escape') return;
-	fonts.open = false;
-	fonts.querySelector('summary').focus();
+	closeFonts();
+	fontButton.focus();
 });
 // Also for pages that were already open, or loaded ahead of time, when it was picked
 function savedFont() {
