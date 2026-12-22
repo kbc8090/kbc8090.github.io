@@ -120,10 +120,12 @@ for (const { name, title, about, path, time, html } of posts) {
 	writeFileSync(`blog/${name}/index.html`, page({
 		title, about, path, type: 'article',
 		main: `<main class="blog post" id="start">
-	<h1>${title}</h1>
-	<p class="when">${time}</p>
-	<article>
-${html}	</article>
+	<div class="sheet">
+		<h1>${title}</h1>
+		<p class="when">${time}</p>
+		<article>
+${html}		</article>
+	</div>
 	<p class="go"><a href="/blog/">All posts</a></p>
 </main>`,
 	}));
@@ -133,7 +135,7 @@ writeFileSync('blog/index.html', page({
 	main: `<main class="blog" id="start">
 	<h1>Blog</h1>
 	${posts.length ? `<ul class="posts">
-${posts.map(({ title, path, time }) => `		<li><a href="${path}"><span>${title}</span> ${time}</a></li>`).join('\n')}
+${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2><p class="when">${time}</p>${about && `<p>${about}</p>`}</a></li>`).join('\n')}
 	</ul>` : '<p class="when">Nothing here yet.</p>'}
 	<p class="go"><a href="/blog/feed.xml">RSS feed</a></p>
 </main>`,

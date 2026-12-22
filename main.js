@@ -191,7 +191,7 @@ if (!document.querySelector('article')) {
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
 	const tip = document.querySelector('.tip');
-	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, .posts')]; // what hides the snakes
+	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
