@@ -3,7 +3,7 @@ title: Example post: the server in the closet
 date: 2026-12-22
 ---
 
-This post isn't real. It's a made-up story to show what a long post looks like, and it goes away before the blog goes live.
+This post isn't real. It's a made-up story to show what a long post looks like.
 
 Nobody remembered who had set up the server. It sat on the top shelf of a supply closet on the third floor of an insurance office, behind a box of toner for a printer that had been thrown out in 2009. It was beige. It had a floppy drive. A strip of masking tape across the front said **DO NOT TURN OFF** in blue marker, and for twenty-two years everybody had done what the tape said.
 
