@@ -71,6 +71,14 @@ if (!list) {
 	/* ---------- The animation ---------- */
 	const hide = (el, on) => { el.style.visibility = on ? 'hidden' : ''; };
 	const fade = (el, on, options) => el.animate({ opacity: on ? [0, 1] : [1, 0] }, { duration: 130, fill: 'both', ...options });
+	const whole = (from, to) => to + Math.round(from - to); // moves `from` so it is a whole number of pixels away
+	// Where the text of a title is within its box: its left, its middle, its width, and the top of the title itself
+	function textIn(el, box) {
+		const range = document.createRange();
+		range.selectNodeContents(el);
+		const text = range.getBoundingClientRect();
+		return { left: text.left - box.left, middle: text.top + text.height / 2 - box.top, width: text.width, top: el.getBoundingClientRect().top - box.top };
+	}
 	const oneLine = (el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).lineHeight) * 1.5;
 
 	// Moves the sheet between the box in the list and its place as a post, both measured in the window.
@@ -78,8 +86,8 @@ if (!list) {
 	async function move(sheet, card, small, big, above, opening) {
 		const title = sheet.querySelector('h1');
 		const rest = [...sheet.children].filter((el) => el !== title);
-		const [was, will] = [card.querySelector('h2'), title].map((el) => el.getBoundingClientRect());
-		const box = sheet.getBoundingClientRect();
+		const inCard = textIn(card.querySelector('h2'), small);
+		const inSheet = textIn(title, sheet.getBoundingClientRect());
 		const slides = oneLine(card.querySelector('h2')) && oneLine(title) && !above;
 
 		// The text of the box in the list lies on top, and gives way to the post
@@ -88,7 +96,8 @@ if (!list) {
 		cover.inert = true;
 		cover.append(card.cloneNode(true));
 		hide(cover.firstChild, false); // the one in the list is hidden by now
-		if (slides) hide(cover.querySelector('h2'), true);
+		const cardTitle = cover.querySelector('h2');
+		if (slides) hide(opening ? cardTitle : title, true);
 		cover.querySelector('.when').style.marginTop = getComputedStyle(card.querySelector('.when')).marginTop; // or it would keep to the bottom of the box as that grows
 		cover.style.setProperty('--width', `${card.querySelector('p').offsetWidth}px`);
 		sheet.style.setProperty('--width', `${sheet.querySelector('article').offsetWidth}px`); // so no line breaks differently on the way
@@ -107,13 +116,17 @@ if (!list) {
 			{ ...place(big), borderColor, boxShadow, '--glow': 1 },
 		), timing);
 		if (slides) {
-			const size = parseFloat(getComputedStyle(card.querySelector('h2')).fontSize) / parseFloat(getComputedStyle(title).fontSize);
-			const x = (was.left - small.left) - (will.left - box.left);
-			const y = (was.top - small.top) - (will.top - box.top);
-			title.animate({ transform: way(`translate(${x}px, ${y}px) scale(${size})`, 'none') }, timing);
+			// The title that stays in the end does the moving, so that it arrives exactly as it stays.
+			// The font is wider at small sizes, so a scaled one never quite matches the other.
+			const [from, to] = opening ? [inCard, inSheet] : [inSheet, inCard];
+			const size = from.width / to.width;
+			const x = from.left - to.left;
+			const y = from.middle - to.top - size * (to.middle - to.top);
+			(opening ? title : cardTitle).animate({ transform: [`translate(${x}px, ${y}px) scale(${size})`, 'none'] }, timing);
 		} else fade(title, opening, opening ? part(0.2, 0.55) : part(0, 0.47));
 		for (const el of rest) fade(el, opening, opening ? part(0.2, 0.55) : part(0, 0.35));
-		fade(cover, !opening, opening ? part(0, 0.36) : part(0.32, 0.59));
+		if (opening) fade(cover, false, part(0, 0.36));
+		else for (const el of cover.firstChild.children) if (!slides || el !== cardTitle) fade(el, true, part(0.32, 0.59));
 		await moving.finished;
 		moving = null;
 	}
@@ -144,7 +157,7 @@ if (!list) {
 			const { left, top, width, height } = sheet.getBoundingClientRect();
 			reader.style.height = `${reader.getBoundingClientRect().height}px`; // the page has its full length right away
 			// A whole number of pixels to go, or the text would shift by part of one at the end
-			const start = { left: left + Math.round(from.left - left), top: top + Math.round(from.top - top), width: from.width, height: from.height };
+			const start = { left: whole(from.left, left), top: whole(from.top, top), width: from.width, height: from.height };
 			// Growing further than you can see would only look rushed
 			await move(sheet, card, start, { left, top, width, height: Math.min(height, Math.max(innerHeight - top, 0) + 40) }, 0, true);
 			tidy(sheet);
@@ -175,9 +188,11 @@ if (!list) {
 		if (!calm.matches) {
 			hide(card, true);
 			fade(list, true, { duration: CLOSE * 0.77 });
+			// A whole number of pixels to go again, but this time the box in the list is what has to match
+			const to = card.getBoundingClientRect();
 			// From the part of the post you can see. No further down, or a scrollbar could show up.
 			const from = top < -40 ? -40 : top;
-			await move(sheet, card, card.getBoundingClientRect(), { left, top: from, width, height: Math.max(Math.min(bottom, innerHeight) - from, 0) }, from - top, false);
+			await move(sheet, card, to, { left: whole(left, to.left), top: whole(from, to.top), width, height: Math.max(Math.min(bottom, innerHeight) - from, 0) }, from - top, false);
 			for (const animation of list.getAnimations()) animation.cancel();
 			hide(card, false);
 		}

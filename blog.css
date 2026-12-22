@@ -12,7 +12,7 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the page's title, for screen readers */
-.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; /* makes three boxes in a row exactly 360px each */ }
 .posts .card { height: 100%; padding: 20px 22px 18px; background-color: var(--glass); }
 /* Whole pixels per line, or some lines would jump by one when a post turns back into its box */
 .posts h2 { font-size: 1.125rem; line-height: 1.25; line-height: round(1.25em, 1px); letter-spacing: -0.01em; }
@@ -24,7 +24,8 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 .blog .leaving { position: absolute; pointer-events: none; }
 .sheet.moving { position: absolute; z-index: 1; overflow: hidden; }
 .moving > :not(.cover, .close) { width: var(--width); }
-.moving > h1 { position: relative; z-index: 1; /* above the cover */ width: max-content; max-width: var(--width); transform-origin: 0 0; }
+.moving > h1 { position: relative; z-index: 1; /* above the cover */ width: max-content; max-width: var(--width); }
+.moving > h1, .cover h2 { transform-origin: 0 0; }
 .moving + .go { display: none; } /* its margin would move the footer */
 .cover { position: absolute; inset: -1px; /* on the border of the sheet, so nothing shifts by its width */ display: block; }
 .cover .card > * { width: var(--width); }
@@ -52,7 +53,8 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 }
 /* How much of its light is on. It goes out while a post turns back into a box of the list. */
 @property --glow { syntax: "<number>"; inherits: false; initial-value: 1; }
-.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--soft); }
+.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--soft); transition: color 0.14s 0.03s, box-shadow 0.22s; /* as quick as the menu */ }
+.close::before { transition-duration: 0.28s; }
 .sheet > h1 { padding-right: 32px; /* room for the close button */ font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; }
 .sheet > .when { margin-top: 4px; }
 
