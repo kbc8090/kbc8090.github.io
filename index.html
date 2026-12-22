@@ -123,7 +123,7 @@ a { color: inherit; }
 .snakes i { position: absolute; }
 
 /* ---------- Floating menu ---------- */
-.menu { position: sticky; top: 14px; z-index: 10; width: 90%; margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px #0009; }
+.menu { position: sticky; top: 14px; z-index: 10; width: min(90%, 1112px); /* as wide as the cards */ margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px #0009; }
 /* The glass. Blurs weaken close to their own edge, so it reaches 32px past the bar and is cut back to size. */
 .menu::before {
 	content: "";
