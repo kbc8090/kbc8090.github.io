@@ -58,7 +58,7 @@
 	--groove: oklch(0.165 calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
-	--cell: 56px; /* grid size, also read by main.js */
+	--cell: 28px; /* grid size, also read by main.js */
 
 	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
 	font-synthesis: none;
@@ -335,7 +335,7 @@ footer a:hover { color: var(--ink); }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=4" defer></script>
+<script src="main.js?v=5" defer></script>
 <!-- Loads the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>

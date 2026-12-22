@@ -25,7 +25,7 @@ addEventListener('pointermove', (e) => {
 if (matchMedia('(any-hover: hover)').matches) later(() => {
 	const LINES = 0.13;  // brightness in the middle, of the grid lines
 	const FILL = 0.045;  // and of the squares
-	const RADIUS = 220;  // pixels
+	const RADIUS = 160;  // pixels
 	const REACH = Math.ceil(RADIUS / CELL); // squares on each side of the pointer's own
 	const SIZE = (REACH * 2 + 1) * CELL;
 	const spot = document.createElement('canvas');
@@ -181,7 +181,8 @@ calm.addEventListener('change', wake);
 {
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
-	const TURN = 0.4;        // chance of turning at each crossing
+	const LENGTH = [280, 620]; // pixels, shortest and longest
+	const TURN = 0.2;        // chance of turning at each crossing
 	const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 	const layer = document.createElement('div');
 	layer.className = 'snakes';
@@ -201,7 +202,7 @@ calm.addEventListener('change', wake);
 			if (dx) x = dx > 0 ? -1 : cols + 1;
 			else y = dy > 0 ? -1 : rows + 1;
 		}
-		return { dir, trail: [[x, y]], step: 0, length: between(5, 11), speed: between(...SPEED) / CELL }; // in cells
+		return { dir, trail: [[x, y]], step: 0, length: between(...LENGTH) / CELL, speed: between(...SPEED) / CELL }; // in cells
 	};
 
 	const move = (s, dt) => {
