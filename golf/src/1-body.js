@@ -85,10 +85,10 @@ function body(meta) {
 		const shaft = V.add(V.mul(down, Math.cos(a)), V.mul(line, Math.sin(a)));
 		const flat = V.add(V.mul(down, -Math.sin(a)), V.mul(line, Math.cos(a))), face = V.add(V.mul(flat, Math.cos(roll)), V.mul(out, Math.sin(roll)));
 
-		/* The shoulder follows the arm part of the way */
-		const base = {}, blade = (s, to) => {
+		/* The shoulder follows the arm part of the way. Into the ball the left one reaches and the right one holds back. */
+		const give = { L: 0.24 + 0.2 * (smooth(0.94, 1.05, t) - smooth(1.07, 1.2, t)), R: 0.42 - 0.34 * (smooth(0.88, 1.03, t) - smooth(1.06, 1.17, t)) }, base = {}, blade = (s, to) => {
 			const rest = chest(V.norm(V.add(D('clav' + s, 'ua1' + s), [0, 0, 0.02]))), want = V.norm(V.sub(to, base[s])), ang = Math.acos(Math.max(-1, Math.min(1, V.dot(rest, want))));
-			const q = Q.mul(Q.axis(V.norm(V.cross(rest, want)), Math.min(ang * (s === 'R' ? 0.42 : 0.24), 30 * RAD)), R.sp1); return [q, V.add(base[s], Q.rot(q, D('clav' + s, 'ua1' + s)))];
+			const q = Q.mul(Q.axis(V.norm(V.cross(rest, want)), Math.min(ang * give[s], 30 * RAD)), R.sp1); return [q, V.add(base[s], Q.rot(q, D('clav' + s, 'ua1' + s)))];
 		};
 		/* The hands: on a straight left arm until after impact, then on a straight right arm */
 		const point = (h, e) => { h *= RAD; e *= RAD; return chest([Math.sin(h) * Math.cos(e), Math.sin(e), Math.cos(h) * Math.cos(e)]); };
@@ -130,7 +130,7 @@ function body(meta) {
 			R['foot' + s] = foot; R['toe' + s] = yaw; P['toe' + s] = toe0;
 			const ankle = V.sub(toe0, Q.rot(foot, D('foot' + s, 'toe' + s))); P['foot' + s] = ankle;
 			const hip = V.add(P.pelvis, Q.rot(R.pelvis, D('pelvis', 'ul1' + s)));
-			const kp = V.add(Q.rot(yaw, [0, 0, 1]), Q.rot(R.pelvis, [0, 0, 0.8])), kn = bend(hip, ankle, leg[s].up, leg[s].low, kp);
+			const kp = V.add(Q.rot(yaw, [s === 'R' ? 1.1 * g('kneeIn') : 0, 0, 1]), Q.rot(R.pelvis, [0, 0, 0.8])), kn = bend(hip, ankle, leg[s].up, leg[s].low, kp);
 			const x0 = [1, 0, 0], t0 = V.norm(D('ul1' + s, 'll1' + s)), c0 = V.norm(D('ll1' + s, 'foot' + s)), t1 = V.norm(V.sub(kn.mid, hip)), c1 = V.norm(V.sub(kn.end, kn.mid)), kx = V.norm(V.cross(kn.side, t1).map((x) => -x));
 			const kxs = V.mul(kx, V.dot(kx, Q.rot(yaw, x0)) < 0 ? -1 : 1);
 			R['ul2' + s] = Q.turn(t0, x0, t1, kxs); R['ul1' + s] = Q.slerp(R.pelvis, R['ul2' + s], 0.6); R['ll1' + s] = Q.turn(c0, x0, c1, kxs);

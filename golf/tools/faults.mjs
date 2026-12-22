@@ -7,7 +7,8 @@
 
    The body does exactly what it is told (degrees, centimetres, or percent):
      hips open · hips toward the target · hips toward the ball · hips up · shoulders open · bent over ·
-     leaning away from the target · right elbow away from the side (100 = all the way out) · right heel up · clubface open
+     leaning away from the target · right elbow away from the side (100 = all the way out) · right heel up ·
+     right knee toward the ball (100 = instead of toward the left knee) · clubface open
    The arms and the club go there as well as a real body can (centimetres and degrees):
      hands toward the target · hands toward the ball · hands up · clubhead toward the ball · club let go early ·
      left wrist cupped · wrists cocked

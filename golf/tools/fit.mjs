@@ -1,8 +1,10 @@
 // Works out the arms, wrists and club for the good swing and for every fault, and writes golf/src/2-swings.js.
 // The body moves as good-swing.js and faults.mjs say. The clubhead always comes back to the ball, at the right angle,
 // and the wrists, forearms and elbows never go further than real ones can.
-// From the top folder: node golf/tools/fit.mjs (everything), or with a fault's name (only that one).
+// From the top folder: node golf/tools/fit.mjs (everything), or with "good" or a fault's name (only that one).
+import { execFile } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { FAULTS } from './faults.mjs';
@@ -23,14 +25,14 @@ export const knee = ({ V }, { P }, s) => deg(Math.acos(V.dot(V.norm(V.sub(P[`ll1
 
 /* The words in faults.mjs */
 export const MOMENTS = { setup: 0, 'club level going back': 0.3, 'halfway back': 0.48, top: 0.8, 'start down': 0.87, 'halfway down': 0.94, 'club level coming down': 1.018, 'just before the ball': 1.04, ball: 1.06, 'just after': 1.105, 'halfway through': 1.2, finish: 1.65 };
-const BODY = { 'hips open': ['hipTurn', 1], 'hips toward the target': ['hipX', 0.01], 'hips toward the ball': ['hipZ', 0.01], 'hips up': ['hipY', 0.01], 'shoulders open': ['chestTurn', 1], 'bent over': ['chestLean', 1], 'leaning away from the target': ['chestSide', 1], 'right elbow away from the side': ['tuck', -0.01], 'right heel up': ['heel', 1], 'clubface open': ['face', 1] };
+const BODY = { 'hips open': ['hipTurn', 1], 'hips toward the target': ['hipX', 0.01], 'hips toward the ball': ['hipZ', 0.01], 'hips up': ['hipY', 0.01], 'shoulders open': ['chestTurn', 1], 'bent over': ['chestLean', 1], 'leaning away from the target': ['chestSide', 1], 'right elbow away from the side': ['tuck', -0.01], 'right heel up': ['heel', 1], 'right knee toward the ball': ['kneeIn', -0.01], 'clubface open': ['face', 1] };
 const AIMS = ['hands toward the target', 'hands toward the ball', 'hands up', 'clubhead toward the ball', 'club let go early', 'left wrist cupped', 'wrists cocked'];
 const LIGHTS = { 'right shoulder': { clavR: 1, ua1R: 1, ua2R: 0.7, sp1: 0.35 }, 'left shoulder': { clavL: 1, ua1L: 1, ua2L: 0.7, sp1: 0.35 }, hips: { pelvis: 0.8, ul1L: 1, ul1R: 0.5, sp5: 0.3 }, 'right elbow': { ua2R: 0.8, la1R: 1, la2R: 0.35 }, 'left elbow': { ua2L: 0.8, la1L: 1, la2L: 0.35 }, wrists: { handL: 0.7, handR: 0.7, la2L: 0.8, la2R: 0.8 }, back: { sp1: 0.8, sp2: 1, sp3: 1, sp4: 0.7 }, 'left knee': { ul2L: 0.7, ll1L: 1, ll2L: 0.3 }, 'right knee': { ul2R: 0.7, ll1R: 1, ll2R: 0.3 } };
 
-if (process.argv[1].endsWith('fit.mjs')) {
+if (process.argv[1]?.endsWith('fit.mjs')) {
 	const T = load(['golf/src/1-body.js', 'golf/tools/good-swing.js']), { V, curve, smooth, man, HIT } = T, only = process.argv[2];
 	const over = (x, most, s) => Math.max(0, x - most) / s, copy = (S) => Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v.map((q) => [...q])]));
-	const at = (S) => { const C = {}; for (const k in S) C[k] = curve(S[k]); return (t) => man(t, (k, u) => C[k](u)); };
+	const at = (S) => { const C = {}; for (const k in S) C[k] = curve(S[k]); const seen = new Map(), dial = (k, u) => C[k](u); return (t) => { let q = seen.get(t); if (!q) seen.set(t, q = man(t, dial)); return q; }; };
 	const when = (name) => { if (!(name in MOMENTS)) throw Error(`There is no moment called "${name}"`); return MOMENTS[name]; };
 
 	// Changes some of the numbers step by step, until the list of misses that goal gives is as small as it gets
@@ -48,19 +50,19 @@ if (process.argv[1].endsWith('fit.mjs')) {
 			}
 			if (!better || before - cost(r) < before * 1e-4) break;
 		}
-		set(x); return cost(r);
+		set(x); if (process.env.WHY) console.error(r.length - n, r.map((q, i) => [i, +q.toFixed(1)]).filter(([, q]) => Math.abs(q) > 2.5).join(' ')); return cost(r);
 	}
 	const all = (S, k, s, from = 0, to = 9) => S[k].flatMap(([t], i) => (t >= from && t <= to ? [[k, i, s]] : []));
-	const arms = (S) => [...all(S, 'armL', 12, 0.1, 1.2), ...all(S, 'armLUp', 12, 0.1, 1.2), ...all(S, 'club', 9, 0.1, 1.5), ...all(S, 'plane', 7, 0.1, 1.5), ...all(S, 'path', 6, 0.1, 1.2), ...all(S, 'face', 14, 0.1, 1.05), ...all(S, 'face', 12, 1.08, 1.65), ...all(S, 'armR', 10, 1, 1.5), ...all(S, 'armRUp', 10, 1, 1.5)];
+	const arms = (S, end) => [...['armL', 'armLUp'].flatMap((k) => all(S, k, 12, 0.1, 1.2)), ...all(S, 'club', 9, 0.1, end), ...all(S, 'plane', 7, 0.1, end), ...all(S, 'path', 6, 0.1, end), ...all(S, 'face', 14, 0.1, 1.05), ...all(S, 'face', 12, 1.08, end), ...all(S, 'armR', 10, 1, end), ...all(S, 'armRUp', 10, 1, end)];
 
 	// What every swing has to do: hit the ball, stay within what a body can do, and move smoothly
 	let home;
 	function always(p, { path, down, speed }) {
 		const r = [], d = 0.0015, v = V.mul(V.sub(p(HIT + d).club.head, p(HIT - d).club.head), 1 / (2 * d));
-		r.push(...V.sub(p(HIT).club.head, home).map((x) => x / 0.0015), (deg(Math.atan2(v[2], v[0])) - path) / 0.4, (deg(Math.atan2(v[1], Math.hypot(v[0], v[2]))) + down) / 0.4, (V.len(v) - speed) / 1.5);
+		r.push(...V.sub(p(HIT).club.head, home).map((x) => x / 0.0007), (deg(Math.atan2(v[2], v[0])) - path) / 0.4, (deg(Math.atan2(v[1], Math.hypot(v[0], v[2]))) + down) / 0.4, (V.len(v) - speed) / 1.5);
 		for (const t of [1.06, 1.08, 1.105, 1.13]) { const q = p(t).club; r.push(...V.sub(q.lead, q.trail).map((x) => x / 0.02)); } // both arms agree while the hands change from one to the other
 		for (let t = 0.05; t < 1.6; t += t > 0.78 && t < 1.2 ? 0.02 : 0.06) {
-			const q = p(t); for (const s of 'LR') { const w = wrist(T, q, s); r.push(over(q.need[s], 0.992, 0.006), over(w.back, 60, 4), over(-w.back, 22, 4), over(w.up, 30, 4), over(-w.up, 34, 4), over(Math.abs(q.twist[s]), 80, 6)); }
+			const q = p(t); for (const s of 'LR') { const w = wrist(T, q, s); r.push(over(q.need[s], 0.996, 0.005), over(w.back, 60, 4), over(-w.back, 22, 4), over(w.up, 30, 4), over(-w.up, 42, 4), over(Math.abs(q.twist[s]), 80, 6)); }
 		}
 		let a, b; for (let t = 0.8; t < 1.17; t += 0.016) { const c = p(t).club; if (a) { const m = V.sub(c.head, a.head), h = V.sub(c.hands, a.hands); if (b) { if (t < 1.05) { r.push(over(V.len(b.m) * 0.95, V.len(m), 0.04)); const turn = (b.m[0] * m[1] - b.m[1] * m[0]) / (V.len(b.m) * V.len(m) + 1e-3); r.push(over(0.05, turn, 0.03)); } r.push(...V.sub(h, b.h).map((x) => x / 0.02)); } b = { m, h }; } a = c; }
 		// The forearms roll evenly too, instead of snapping over at the ball
@@ -68,6 +70,9 @@ if (process.argv[1].endsWith('fit.mjs')) {
 		// The line the clubhead draws bends evenly, without wiggles: it may bend a lot, but not suddenly more or less
 		const n = []; for (let t = 0.84; t < 1.19; t += 0.012) n.push(V.norm(V.sub(p(t + 0.003).club.head, p(t - 0.003).club.head)));
 		for (let i = 3; i < n.length; i++) for (let c = 0; c < 3; c++) r.push((n[i][c] - 3 * n[i - 1][c] + 3 * n[i - 2][c] - n[i - 3][c]) / 0.03);
+		// And it keeps flowing on the way to the finish
+		const m = []; for (let t = 1.15; t < 1.66; t += 0.03) m.push(p(t).club.head);
+		for (let i = 3; i < m.length; i++) for (let c = 0; c < 3; c++) r.push((m[i][c] - 3 * m[i - 1][c] + 3 * m[i - 2][c] - m[i - 3][c]) / 0.02);
 		return r;
 	}
 
@@ -78,22 +83,29 @@ if (process.argv[1].endsWith('fit.mjs')) {
 		const ready = (p) => { const w = [wrist(T, p, 'L'), wrist(T, p, 'R')]; return [(p.club.head[1] - 0.036) / 0.001, (p.club.hands[0] - 0.045) / 0.01, (p.club.hands[2] - (p.P.ua1L[2] + p.P.ua1R[2]) / 2 - 0.08) / 0.015, over(p.need.R, 0.99, 0.004), (w[0].back - 18) / 8, (w[0].up + 24) / 8, (w[1].back - 18) / 10, (w[1].up + 24) / 10]; };
 		search(S, [['armL', 0, 20], ['armLUp', 0, 20], ['plane', 0, 0.8], ['hipY', 0, 0.002], ['chestLean', 0, 1.5]], (p) => ready(p(0)));
 		home = at(S)(0).club.head;
-		// Then where things are at each moment, in metres from the middle of the feet: toward the target, up, toward the ball.
-		// From 1.018 to 1.06 they come from the photos.
-		const hands = [[0.3, [-0.28, 0.76, 0.16], 0.03], [0.48, [-0.55, 1.24, -0.06], 0.04], [0.8, [-0.28, 1.66, -0.2], 0.04], [0.87, [-0.42, 1.52, -0.14], 0.05], [0.94, [-0.47, 1.16, 0.04], 0.03], [1.018, [-0.13, 0.8, 0.22], 0.015], [1.04, [0.01, 0.755, 0.22], 0.015], [1.06, [0.11, 0.76, 0.19], 0.015]];
-		const joints = [[0.94, 'la1R', [-0.24, 1.05, 0.06], 0.04], [1.018, 'la1R', [-0.14, 1.02, 0.06], 0.04], [1.04, 'la1R', [-0.07, 1.01, 0.08], 0.04], [0.94, 'head', [-0.03, 1.5, 0.2], 0.02], [1.018, 'head', [-0.03, 1.5, 0.2], 0.02], [1.04, 'head', [-0.03, 1.5, 0.2], 0.02], [1.06, 'head', [-0.035, 1.51, 0.19], 0.02], [1.105, 'head', [-0.05, 1.54, 0.16], 0.02], [1.04, 'ua1R', [-0.11, 1.3, 0.1], 0.02], [1.04, 'ua1L', [0.25, 1.4, 0.09], 0.02]];
-		const knees = [[0.48, 'R', 14], [0.8, 'R', 12], [0.8, 'L', 30], [0.94, 'L', 32], [1.018, 'L', 24], [1.04, 'L', 17], [1.06, 'L', 10]];
-		const lead = [[0.3, 8, 0], [0.48, 4, 16], [0.8, 0, 20], [0.94, -6, 24], [1.018, -8, 14], [1.04, -8, 0], [1.06, -6, -20], [1.105, 2, -20]], trail = [[0.3, 26, 0], [0.48, 44, 6], [0.8, 54, 8], [0.94, 56, 8], [1.018, 54, 4], [1.04, 48, -4], [1.06, 34, -16], [1.105, 14, -18]]; // how far each wrist is back, and up
+		// The body: the head stays behind the ball, the hips stay back, and the left leg straightens. Metres from the middle
+		// of the feet: toward the target, up, toward the ball. From here on the arms have to work with this body.
+		const joints = [[0.94, 'head', [-0.035, 1.505, 0.19]], [1.018, 'head', [-0.045, 1.505, 0.2]], [1.04, 'head', [-0.05, 1.51, 0.2]], [1.06, 'head', [-0.05, 1.515, 0.2]], [1.08, 'head', [-0.055, 1.525, 0.19]], [1.105, 'head', [-0.055, 1.54, 0.17]], [1.15, 'head', [-0.04, 1.57, 0.12]], [1.2, 'head', [-0.005, 1.605, 0.07]], [1.3, 'head', [0.07, 1.65, -0.03]],
+			[1.04, 'ua1L', [0.2, 1.36, 0.08]], [1.06, 'ua1L', [0.2, 1.38, 0.04]], [1.04, 'ua1R', [-0.15, 1.25, 0.08]], [1.06, 'ua1R', [-0.11, 1.245, 0.11]]];
+		const knees = [[0.8, 'L', 30], [0.94, 'L', 32], [1.018, 'L', 20], [1.04, 'L', 13], [1.06, 'L', 8], [1.105, 'L', 5], [1.2, 'L', 5]], reach = (P, s) => V.len(V.sub(P[`foot${s}`], P[`ul1${s}`])), leg = V.len(V.sub(T.meta.joints.ll1L, T.meta.joints.ul1L)) + V.len(V.sub(T.meta.joints.footL, T.meta.joints.ll1L));
+		console.log('the body', search(S, ['chestLean', 'chestSide', 'hipLean', 'hipSide', 'hipY', 'hipZ'].flatMap((k) => all(S, k, { hipY: 0.03, hipZ: 0.005, hipLean: 2, hipSide: 2 }[k] || 4, 0.9, 1.36)), (p) => {
+			const r = []; for (const [t, joint, where] of joints) r.push(...V.sub(p(t).P[joint], where).map((x) => x / 0.006)); for (const [t, s, bend] of knees) r.push((knee(T, p(t), s) - bend) / 3);
+			for (let t = 0.8; t < 1.7; t += 0.03) r.push(over(reach(p(t).P, 'L') / leg, 0.996, 0.002)); return r;
+		}).toFixed(0));
+		// The arms and the club. From 1.018 to 1.06 the numbers come from the photos.
+		const hands = [[0.3, [-0.28, 0.76, 0.16], 0.03], [0.48, [-0.55, 1.24, -0.06], 0.04], [0.8, [-0.28, 1.66, -0.2], 0.04], [0.87, [-0.42, 1.52, -0.14], 0.05], [0.94, [-0.47, 1.16, 0.04], 0.03], [1.018, [-0.14, 0.79, 0.23], 0.015], [1.04, [0, 0.735, 0.235], 0.015], [1.06, [0.1, 0.715, 0.22], 0.015], [1.45, [0.16, 1.72, -0.42], 0.04], [1.65, [0.06, 1.58, -0.33], 0.02]];
+		const elbow = [[0.94, [-0.24, 1.05, 0.06]], [1.018, [-0.14, 1.02, 0.06]], [1.04, [-0.07, 1.01, 0.08]]], shafts = [[1.45, [-0.85, 0, 0.5], 0.15], [1.65, [-0.33, -0.25, 0.9], 0.05]]; // the finish: the club goes around the neck
+		const lead = [[0.3, 8, 0], [0.48, 4, 16], [0.8, 0, 20], [0.94, -6, 24], [1.018, -8, 14], [1.04, -6, -12], [1.06, -4, -32], [1.105, 4, -24]], trail = [[0.3, 26, 0], [0.48, 44, 6], [0.8, 54, 8], [0.94, 56, 8], [1.018, 54, 4], [1.04, 46, -12], [1.06, 36, -30], [1.105, 16, -24]]; // how far each wrist is back, and up
 		const goal = (p) => {
 			const r = always(p, { path: 2, down: 4, speed: 38 });
 			for (const [s, list] of [['L', lead], ['R', trail]]) for (const [t, back, up] of list) { const w = wrist(T, p(t), s); r.push((w.back - back) / 6, (w.up - up) / 6); }
 			for (const [t, where, s] of hands) r.push(...V.sub(p(t).club.hands, where).map((x) => x / s));
-			for (const [t, joint, where, s] of joints) r.push(...V.sub(p(t).P[joint], where).map((x) => x / s));
-			for (const [t, s, bend] of knees) r.push((knee(T, p(t), s) - bend) / 5);
+			for (const [t, where, s] of shafts) r.push(...V.sub(p(t).club.shaft, V.norm(where)).map((x) => x / s));
+			for (const [t, where] of elbow) r.push(...V.sub(p(t).P.la1R, where).map((x) => x / 0.04));
 			for (const [t, dz] of [[0.3, 0.02], [1.018, 0]]) { const q = p(t).club; r.push((q.head[2] - q.hands[2] - dz) / 0.05); }
 			return r;
 		};
-		const vars = [...all(S, 'chestLean', 4, 0.9, 1.2), ...all(S, 'hipLean', 3, 0.9, 1.2), ...all(S, 'hipY', 0.012, 0.4, 1.2), ...all(S, 'hipZ', 0.012, 0.9, 1.2), ...all(S, 'chestSide', 4, 0.9, 1.2), ...all(S, 'hipSide', 3, 0.9, 1.2), ...arms(S)];
+		const vars = [...arms(S, 1.51), ...['armR', 'armRUp', 'club', 'plane', 'path', 'face'].flatMap((k) => all(S, k, 20, 1.6)), ...all(S, 'armRLong', 0.06, 1)];
 		console.log('the good swing', search(S, vars, goal).toFixed(0)); return S;
 	}
 
@@ -125,15 +137,20 @@ if (process.argv[1].endsWith('fit.mjs')) {
 			}
 			return r;
 		};
-		console.log(name, search(S, arms(S), goal).toFixed(0)); return S;
+		console.error(name, search(S, arms(S, 1.25), goal).toFixed(0)); return S;
 	}
 
 	const round = (S) => Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v.map(([t, x]) => [t, +x.toFixed(/^hip[XYZ]$|Long$/.test(k) ? 4 : k === 'tuck' ? 2 : 1)])]));
-	const old = only && load(['golf/src/1-body.js', 'golf/src/2-swings.js']), base = old ? old.BASE : round(good()), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-	if (only && !FAULTS[only]) throw Error(`There is no fault called "${only}" in faults.mjs`);
+	if (process.env.BASE) { console.log(JSON.stringify(round(faulty(only, JSON.parse(process.env.BASE))))); process.exit(); } // one fault, for the line below that works them out side by side
+	if (only && only !== 'good' && !FAULTS[only]) throw Error(`There is no fault called "${only}" in faults.mjs`);
+	const old = only && load(['golf/src/1-body.js', 'golf/src/2-swings.js']), base = old && only !== 'good' ? old.BASE : round(good()), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+	const faults = await Promise.all(Object.keys(FAULTS).map(async (name) => {
+		if (only && only !== name && old.SWINGS[name]) return old.SWINGS[name].fault;
+		const { stdout, stderr } = await promisify(execFile)(process.execPath, [process.argv[1], name], { env: { ...process.env, BASE: JSON.stringify(base) } }); console.log(stderr.trim()); return JSON.parse(stdout);
+	}));
 	const write = (o, tabs) => Object.entries(o).map(([k, v]) => `${tabs}${k}: ${JSON.stringify(v).replace(/,/g, ', ')},`).join('\n');
-	const swings = Object.keys(FAULTS).map((name) => {
-		const S = only && only !== name && old.SWINGS[name] ? old.SWINGS[name].fault : round(faulty(name, base)), { fault, fix } = FAULTS[name].lights;
+	const swings = Object.keys(FAULTS).map((name, n) => {
+		const S = faults[n], { fault, fix } = FAULTS[name].lights;
 		const glow = [fault, fix].map(([part, from, to], i) => `{ parts: ${JSON.stringify(LIGHTS[part])}, from: ${when(from)}, to: ${when(to)}, fix: ${!!i} }`);
 		return `\t'${name}': {\n\t\tfix: BASE,\n\t\tfault: {\n\t\t\t...BASE,\n${write(Object.fromEntries(Object.entries(S).filter(([k, v]) => !same(v, base[k]))), '\t\t\t')}\n\t\t},\n\t\tglow: [${glow.join(', ')}],\n\t},`;
 	});
