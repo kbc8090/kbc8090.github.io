@@ -18,6 +18,8 @@
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
 <link rel="icon" href="favicon.png" type="image/png">
+<!-- The font picked at the bottom of the page, if any, before anything is drawn -->
+<script>try { document.documentElement.dataset.font = localStorage.font || "bricolage"; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -25,6 +27,16 @@
 	font-weight: 400 800;
 	font-display: swap;
 }
+/* The other fonts in the picker. Each is only fetched once someone picks it or opens the list, and is
+   scaled to run as wide as the first, so nothing moves about much and the menu always fits. */
+@font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
+@font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
 /* Arial, stretched to take up the same room, for the instant before the font arrives */
 @font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
 @font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
@@ -60,17 +72,31 @@
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
 
-	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
+	--font: "Bricolage Grotesque";
+	/* For headings and buttons: a black edge, then a soft shadow in the second color */
+	--shade: 1px 1px 0 #000, 2px 3px 5px color-mix(in oklab, var(--c2) 70%, #000);
 	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
 	scroll-behavior: smooth;
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
 	scroll-padding-top: 50px;
 }
+
+[data-font="bricolage"] { --font: "Bricolage Grotesque"; }
+[data-font="invention"] { --font: "Invention"; }
+[data-font="golos"] { --font: "Golos Text"; }
+[data-font="google-sans"] { --font: "Google Sans"; }
+[data-font="figtree"] { --font: "Figtree"; }
+[data-font="inter"] { --font: "Inter"; }
+[data-font="ubuntu"] { --font: "Ubuntu Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="recursive"] { --font: "Recursive"; }
+:root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
 
 /* Older Safari does not know scrollbar-color */
 @supports not (scrollbar-color: auto) {
@@ -82,6 +108,7 @@
 body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 h1, h2 { text-wrap: balance; }
+h1, h2, h3, .brand, .btn.flood, .configs a, summary { text-shadow: var(--shade); }
 p { text-wrap: pretty; }
 ul { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -134,9 +161,9 @@ a { color: inherit; }
 	pointer-events: none;
 }
 .menu nav { display: flex; align-items: center; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
-.menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); transition: color 0.2s; }
+.menu a { padding: 12px 14px; text-decoration: none; color: var(--soft); text-shadow: 1px 1px 3px #000; transition: color 0.2s; }
 .menu a:hover, .menu a[aria-current] { color: var(--ink); }
-.menu .brand { margin-right: auto; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.menu .brand { text-shadow: var(--shade); margin-right: auto; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 .logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .logo svg { flex: none; }
 .colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
@@ -200,7 +227,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 /* The white one: its fill is an inset shadow, so on hover it empties from the middle and leaves a
    glowing outline (after Derek Morash, codepen.io/derekmorash/pen/XddZJY) */
 .solid { color: var(--bg); box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 #fff0; transition: box-shadow 0.18s ease-in-out, color 0.18s ease-in-out; }
-.solid:hover, .solid:focus-visible { color: var(--ink); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
+.solid:hover, .solid:focus-visible { color: var(--ink); text-shadow: var(--shade); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
 /* The dark ones: color floods in from where the pointer enters and drains out where it leaves
    (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
 .flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, box-shadow 0.35s, transform 0.2s; }
@@ -219,7 +246,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 }
 /* The outline lies on top of the color, so no gap can show between them */
 .flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
-.flood:hover, .flood:focus-visible { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+.flood:hover, .flood:focus-visible { color: var(--bg); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:hover::before, .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 .flood:active { transform: scale(0.96); }
 
@@ -295,8 +322,40 @@ h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02
 .configs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .configs a { display: block; padding: 11px 19px; font-weight: 550; color: #dbe0ea; }
 
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); }
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); }
 footer a:hover { color: var(--ink); }
+footer a:last-child { justify-self: end; }
+
+/* The font picker */
+.fonts { position: relative; z-index: 2; }
+summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, [open] > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); }
+.fonts fieldset {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: 50%;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4px;
+	width: min(470px, 100vw - 48px);
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: #1a1e27;
+	box-shadow: 0 24px 60px #000b;
+	transform: translateX(-50%);
+	animation: rise 0.16s ease-out;
+}
+.fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } }
+.fonts label { position: relative; padding: 9px 12px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts label:hover { background: #ffffff12; color: var(--ink); }
+.fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); text-shadow: var(--shade); }
+.fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
+.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 
 @media (max-width: 760px) {
 	.cards { grid-template-columns: minmax(0, 1fr); }
@@ -305,6 +364,9 @@ footer a:hover { color: var(--ink); }
 	.boxed { margin-top: 18px; }
 }
 @media (max-width: 600px) {
+	/* Above the two links, as there is no room between them */
+	footer { grid-template-columns: auto auto; justify-content: space-between; }
+	.fonts { order: -1; grid-column: 1 / -1; justify-self: center; }
 	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
 	.menu a { padding-inline: 8px; }
 	/* No room for the word here, so the logo stands in for it */
@@ -317,6 +379,7 @@ footer a:hover { color: var(--ink); }
 	.menu a { padding-inline: 7px; }
 }
 @media (max-width: 374px) {
+	.fonts fieldset { grid-template-columns: 1fr 1fr; }
 	.menu nav { padding-left: 12px; font-size: 0.9rem; }
 	.menu a { padding-inline: 5px; }
 	.menu .brand { font-size: 1.05rem; }
@@ -336,7 +399,7 @@ footer a:hover { color: var(--ink); }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=10" defer></script>
+<script src="main.js?v=11" defer></script>
 <!-- Loads the blog or the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/blog/*","/old/*"]},"eagerness":"moderate"}]}</script>
 </head>
@@ -444,6 +507,20 @@ footer a:hover { color: var(--ink); }
 
 <footer>
 	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
+	<details class="fonts">
+		<summary>Font: <span>Bricolage</span></summary>
+		<fieldset aria-label="Font">
+			<label data-font="bricolage"><input type="radio" name="font" value="bricolage">Bricolage</label>
+			<label data-font="invention"><input type="radio" name="font" value="invention">Invention</label>
+			<label data-font="golos"><input type="radio" name="font" value="golos">Golos Text</label>
+			<label data-font="google-sans"><input type="radio" name="font" value="google-sans">Google Sans</label>
+			<label data-font="figtree"><input type="radio" name="font" value="figtree">Figtree</label>
+			<label data-font="inter"><input type="radio" name="font" value="inter">Inter</label>
+			<label data-font="ubuntu"><input type="radio" name="font" value="ubuntu">Ubuntu</label>
+			<label data-font="atkinson"><input type="radio" name="font" value="atkinson">Atkinson</label>
+			<label data-font="recursive"><input type="radio" name="font" value="recursive">Recursive</label>
+		</fieldset>
+	</details>
 	<a href="old/">The old site</a>
 </footer>
 </body>

@@ -19,6 +19,7 @@ const fromBlog = (html) => html
 	.replace(/(<a [^>]*href=")#/g, '$1/#')
 	.replace(/(<a [^>]*href=")(?![/#]|\w+:)/g, '$1/');
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
+const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace('<a href="/blog/"', '<a href="/blog/" aria-current="page"');
@@ -42,6 +43,7 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
+${pickFont}
 <style>${styles}</style>
 <script src="/${script}" defer></script>
 <!-- Loads a page in the background when someone is about to click its link -->

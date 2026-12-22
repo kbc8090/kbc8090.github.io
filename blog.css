@@ -4,7 +4,10 @@
 body { display: flex; flex-direction: column; min-height: 100svh; }
 footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 .blog { flex: 1; width: 100%; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
-.when { color: var(--soft); font-size: 0.875rem; }
+/* Titles in a faded second color, dates in a faded first color with a slight glow */
+.blog { --title: color-mix(in oklab, var(--c2) 40%, var(--ink)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
+.posts h2, .sheet h1 { color: var(--title); }
+.when { color: var(--date); font-size: 0.875rem; text-shadow: 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
 .blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */
@@ -13,7 +16,7 @@ footer { width: 100%; margin-top: 40px; font-size: 0.9375rem; }
 .posts .card { height: 100%; padding: 20px 22px 18px; background-color: var(--glass); }
 .posts h2 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -0.01em; }
 .posts p { margin-top: 8px; color: var(--text); font-size: 0.9375rem; }
-.posts .when { margin-top: auto; padding-top: 16px; color: var(--soft); font-size: 0.875rem; } /* always at the bottom of its box */
+.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); font-size: 0.875rem; } /* always at the bottom of its box */
 
 /* A post, on a loose sheet of see-through glass. Dark enough that the text keeps a contrast of at
    least 7 to 1, the strictest level of WCAG, whatever colors come up behind it. */

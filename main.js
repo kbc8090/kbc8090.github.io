@@ -105,6 +105,42 @@ document.querySelector('.colors').addEventListener('click', () => {
 	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
 });
 
+/* ---------- Font picker ---------- */
+const fonts = document.querySelector('.fonts');
+const fontList = fonts.querySelector('fieldset');
+const fontChoices = [...fonts.querySelectorAll('input')];
+function setFont(choice) {
+	choice.checked = true;
+	root.dataset.font = choice.value;
+	fonts.querySelector('summary span').textContent = choice.parentElement.textContent;
+}
+fonts.addEventListener('change', async ({ target }) => {
+	// Fetch it first, so the page goes straight from one font to the other
+	await document.fonts.load(`1em ${getComputedStyle(target.parentElement).getPropertyValue('--font')}`).catch(() => {});
+	if (!target.checked) return; // another one was picked in the meantime
+	const top = fonts.getBoundingClientRect().top;
+	setFont(target);
+	// The page may have become longer or shorter, so keep the list where it was
+	scrollBy({ top: fonts.getBoundingClientRect().top - top, behavior: 'instant' });
+	try { localStorage.font = target.value; } catch {} // blocked: it lasts until the next page
+});
+addEventListener('pointerdown', (e) => { if (!fonts.contains(e.target)) fonts.open = false; });
+fonts.addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape') return;
+	fonts.open = false;
+	fonts.querySelector('summary').focus();
+});
+// Also for pages that were already open, or loaded ahead of time, when it was picked
+function savedFont() {
+	let name;
+	try { name = localStorage.font; } catch {}
+	setFont(fontChoices.find((choice) => choice.value === name) ?? fontChoices[0]);
+}
+savedFont();
+addEventListener('storage', savedFont);
+addEventListener('pageshow', (e) => e.persisted && savedFont());
+document.addEventListener('prerenderingchange', savedFont);
+
 /* ---------- Menu: the line of light goes to the hovered link,
    or rests under the section you are reading ---------- */
 const menu = document.querySelector('.menu');
@@ -191,7 +227,7 @@ if (!document.querySelector('article')) {
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
 	const tip = document.querySelector('.tip');
-	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')]; // what hides the snakes
+	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
@@ -258,7 +294,7 @@ if (!document.querySelector('article')) {
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
-		for (const el of getComputedStyle(tip).opacity > 0 ? [menu, tip] : [menu]) {
+		for (const el of getComputedStyle(tip).opacity > 0 ? [menu, fontList, tip] : [menu, fontList]) {
 			const box = el.getBoundingClientRect();
 			hidden.push([box.left, box.top, box.right, box.bottom]);
 		}
