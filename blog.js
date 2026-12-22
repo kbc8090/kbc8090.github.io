@@ -65,7 +65,7 @@ if (!list) {
 			if (card === opened) return;
 			if (opened) await fold();
 			if (card) await unfold(card);
-		});
+		}).catch(() => location.reload()); // whatever went wrong, the address is right, so let the browser open it
 	}
 
 	/* ---------- The animation ---------- */
@@ -119,13 +119,7 @@ if (!list) {
 	}
 
 	async function unfold(card) {
-		let page;
-		try {
-			page = await load(card);
-		} catch {
-			location.reload(); // the address is already that of the post, so let the browser try
-			return;
-		}
+		const page = await load(card);
 		if (location.pathname !== card.pathname) return; // gone back in the meantime
 		const from = card.getBoundingClientRect();
 		const before = list.getBoundingClientRect();
