@@ -43,6 +43,7 @@
 	--ink: #f1f3f7;
 	--soft: #aeb6c4;
 	--line: #ffffff1c;
+	--pane: #10131ad0; /* the panel color, slightly see-through */
 	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
 	   The button in the menu rolls new ones. */
 	--h1: 184; --l1: 0.82; --k1: 0.15;
@@ -60,7 +61,6 @@
 	--cell: 56px; /* grid size, also read by main.js */
 
 	font-family: "Bricolage Grotesque", "Stand-in", system-ui, sans-serif;
-	font-optical-sizing: auto;
 	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -193,11 +193,6 @@ a { color: inherit; }
 }
 .lit.on { opacity: 1; }
 
-/* ---------- Borders ----------
-   Always real CSS borders: browsers draw those smoothly round a corner,
-   which rings cut out with a mask are not. */
-.ring { position: relative; border: 1px solid var(--line); background-clip: padding-box; transition: border-color 0.25s, background-color 0.25s, color 0.25s; }
-
 /* ---------- Intro ---------- */
 main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
 .intro { padding-top: clamp(32px, 3.6vw, 48px); text-align: center; }
@@ -211,7 +206,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .solid:hover, .solid:focus-visible { color: var(--ink); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
 /* The dark ones: color floods in from where the pointer enters and drains out where it leaves
    (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
-.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border: 0; border-radius: 12px; background: #10131ad0; text-decoration: none; transition: color 0.2s 0.05s, box-shadow 0.35s, transform 0.2s; }
+.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, box-shadow 0.35s, transform 0.2s; }
 .flood::before {
 	content: "";
 	position: absolute;
@@ -226,7 +221,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 	transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
 }
 /* The outline lies on top of the color, so no gap can show between them */
-.flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
+.flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
 .flood:hover, .flood:focus-visible { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:hover::before, .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 .flood:active { transform: scale(0.96); }
@@ -250,7 +245,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 	z-index: 1;
 	max-width: 720px;
 	margin: 20px auto 0;
-	padding: 24px clamp(22px, 4vw, 40px) 24px;
+	padding: 24px clamp(22px, 4vw, 40px);
 	border-radius: 20px;
 	background: #0d1017e6;
 	background-clip: padding-box;
@@ -278,7 +273,8 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 #projects, #linux { padding-top: clamp(52px, 5.5vw, 72px); }
 h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
-.card { display: flex; flex-direction: column; padding: 22px 24px 24px; border-radius: 18px; background-color: #10131ad0; text-decoration: none; }
+/* Always real CSS borders: browsers draw those smoothly round a corner, which rings cut out with a mask are not */
+.card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--pane) padding-box; text-decoration: none; transition: border-color 0.25s; }
 /* A soft pool of light that follows the pointer (main.js sets --x and --y) */
 .card::after {
 	content: "";
@@ -294,8 +290,8 @@ h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02
 .card:hover { border-color: color-mix(in srgb, var(--mid) 45%, transparent); }
 .card h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
 .card p { margin-top: 6px; color: var(--soft); }
-.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin: 0 0 18px; }
-.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px #ffffff1c, 0 20px 50px #0009; }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin-bottom: 18px; }
+.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px #0009; }
 .pic .tall { height: 280px; }
 
 /* ---------- Linux ---------- */
@@ -327,15 +323,15 @@ footer a:hover { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
 	:root { scroll-behavior: auto; }
-	:root, *, *::before, *::after { transition: none !important; animation: none !important; }
-	.track { display: none; }
+	*, *::before, *::after { transition: none !important; animation: none !important; }
+	.track, .snakes { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=2" defer></script>
+<script src="main.js?v=3" defer></script>
 <!-- Loads the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -387,7 +383,7 @@ footer a:hover { color: var(--ink); }
 	<section id="projects">
 		<h2>More projects</h2>
 		<div class="cards">
-			<a class="card ring" href="https://github.com/kbc8090/rust-wallpaper-engine">
+			<a class="card" href="https://github.com/kbc8090/rust-wallpaper-engine">
 				<span class="pic"><picture>
 				<source type="image/avif" srcset="img/wallpaper-560.avif 560w, img/wallpaper-858.avif 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px">
 				<img loading="lazy" decoding="async" src="img/wallpaper-858.webp" srcset="img/wallpaper-560.webp 560w, img/wallpaper-858.webp 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px" width="858" height="620" alt="">
@@ -395,7 +391,7 @@ footer a:hover { color: var(--ink); }
 				<h3>Rusty Wallpaper Engine</h3>
 				<p>Any video as your wallpaper, looping silently behind the icons on every screen.</p>
 			</a>
-			<a class="card ring" href="https://github.com/kbc8090/AHK-Trumpet">
+			<a class="card" href="https://github.com/kbc8090/AHK-Trumpet">
 				<span class="pic"><picture>
 				<source type="image/avif" srcset="img/trumpet-380.avif 380w" sizes="290px">
 				<img class="tall" loading="lazy" decoding="async" src="img/trumpet-380.webp" srcset="img/trumpet-380.webp 380w" sizes="290px" width="380" height="367" alt="">
@@ -403,19 +399,19 @@ footer a:hover { color: var(--ink); }
 				<h3>AHK-Trumpet</h3>
 				<p>A tray volume icon that gives every app its own slider and output device.</p>
 			</a>
-			<a class="card ring" href="https://github.com/kbc8090/HeliumFox-Colors">
+			<a class="card" href="https://github.com/kbc8090/HeliumFox-Colors">
 				<h3>HeliumFox Colors</h3>
 				<p>Pick one color and all of Firefox follows.</p>
 			</a>
-			<a class="card ring" href="https://github.com/kbc8090/firefox-nova">
+			<a class="card" href="https://github.com/kbc8090/firefox-nova">
 				<h3>Firefox Nova Tweaks</h3>
 				<p>A tuned user.js and new looks for the Nova redesign.</p>
 			</a>
-			<a class="card ring" href="https://github.com/kbc8090/Wiresock-AutoHotkey">
+			<a class="card" href="https://github.com/kbc8090/Wiresock-AutoHotkey">
 				<h3>WireSock Tray</h3>
 				<p>Switch WireGuard profiles from the tray, with a kill switch for the apps you choose.</p>
 			</a>
-			<a class="card ring" href="https://github.com/kbc8090/Controls-for-Instagram">
+			<a class="card" href="https://github.com/kbc8090/Controls-for-Instagram">
 				<h3>Controls for Instagram</h3>
 				<p>Gives Instagram videos a timeline, a volume slider and fullscreen.</p>
 			</a>

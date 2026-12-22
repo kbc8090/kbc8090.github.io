@@ -1,6 +1,7 @@
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
+const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 
 /* ---------- Page glow: wait until the page has been drawn once, then fade it in ---------- */
 requestAnimationFrame(() => setTimeout(() => root.classList.add('glow')));
@@ -31,8 +32,9 @@ for (const el of document.querySelectorAll('.flood')) {
 }
 
 /* ---------- Random colors ---------- */
-const colors = { h1: 184, l1: 0.82, k1: 0.15, h2: 298, l2: 0.65, k2: 0.21 };
+let colors = Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
 document.querySelector('.colors').addEventListener('click', () => {
+	colors = {};
 	for (const n of [1, 2]) {
 		colors[`h${n}`] = between(0, 360);     // any hue at all
 		colors[`l${n}`] = between(0.6, 0.92);  // never too dark to see on this page
@@ -67,11 +69,10 @@ menu.addEventListener('pointerleave', () => point(null));
 
 const sections = links
 	.filter((a) => a.hash && a.hash !== '#top')
-	.map((a) => [a, document.querySelector(a.hash)])
-	.filter(([, section]) => section);
+	.map((a) => [a, document.querySelector(a.hash)]);
 function whereAmI() {
 	let now = sections.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
-	if (sections.length && scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = sections.at(-1);
+	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = sections.at(-1);
 	const link = now ? now[0] : null;
 	if (link === current) return;
 	current?.removeAttribute('aria-current');
@@ -80,8 +81,9 @@ function whereAmI() {
 	light();
 }
 addEventListener('scroll', whereAmI, { passive: true });
-addEventListener('resize', () => { whereAmI(); light(); });
-document.fonts.addEventListener('loadingdone', light);
+addEventListener('resize', whereAmI);
+const widths = new ResizeObserver(light); // the window, or the font arriving, moves the links
+for (const el of [menu, ...links]) widths.observe(el);
 whereAmI();
 
 /* ---------- One clock for everything that moves ----------
@@ -115,7 +117,7 @@ calm.addEventListener('change', wake);
 
 /* ---------- Snakes that wander along the background grid ---------- */
 {
-	const CELL = parseFloat(getComputedStyle(root).getPropertyValue('--cell'));
+	const CELL = css('--cell');
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
 	const TURN = 0.4;        // chance of turning at each crossing
@@ -124,8 +126,8 @@ calm.addEventListener('change', wake);
 	layer.className = 'snakes';
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
-	const menu = document.querySelector('.menu');
 	const tip = document.querySelector('.tip');
+	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
@@ -154,14 +156,14 @@ calm.addEventListener('change', wake);
 		return s.trail.some(([x, y]) => x >= -1 && y >= -1 && x <= cols + 1 && y <= rows + 1);
 	};
 
-	// Where cards, buttons and pictures are on the page. Measured rarely, as it is slow.
+	// Where those are on the page. Measured only when something changes size.
 	const measure = () => {
 		cols = Math.ceil(root.clientWidth / CELL);
 		rows = Math.ceil(innerHeight / CELL);
 		const count = Math.max(3, Math.min(10, Math.round((root.clientWidth * innerHeight) / 190000)));
 		while (snakes.length < count) snakes.push(hatch(true));
 		snakes.length = count;
-		covers = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a')].map((el) => {
+		covers = blocks.map((el) => {
 			const box = el.getBoundingClientRect();
 			return [box.left, box.top + scrollY, box.right, box.bottom + scrollY];
 		});
@@ -183,7 +185,7 @@ calm.addEventListener('change', wake);
 		for (const [left, top, right, bottom] of hidden) {
 			const [near, far, from, to] = flat ? [top, bottom, left, right] : [left, right, top, bottom];
 			if (at < near - 1 || at >= far) continue;
-			spans = spans.flatMap(([a, b]) => (b <= from || a >= to ? [[a, b]] : [[a, from], [to, b]].filter(([p, q]) => q > p)));
+			spans = spans.flatMap(([a, b]) => [[a, Math.min(b, from)], [Math.max(a, to), b]]).filter(([a, b]) => b > a);
 		}
 		for (const [a, b] of spans) flat ? put(a, at, b - a, 1, light) : put(at, a, 1, b - a, light);
 	};
@@ -192,7 +194,7 @@ calm.addEventListener('change', wake);
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
-		for (const el of [menu, ...(tip.parentElement.matches(':hover, :focus-visible') ? [tip] : [])]) {
+		for (const el of getComputedStyle(tip).opacity > 0 ? [menu, tip] : [menu]) {
 			const box = el.getBoundingClientRect();
 			hidden.push([box.left, box.top, box.right, box.bottom]);
 		}
@@ -216,20 +218,16 @@ calm.addEventListener('change', wake);
 		}
 		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
 	});
-	new ResizeObserver(measure).observe(document.body);
-	document.fonts.addEventListener('loadingdone', measure); // the buttons change width, but the page may not
-	addEventListener('resize', measure);
-	calm.addEventListener('change', () => calm.matches && (layer.replaceChildren(), lines.length = 0));
-	measure();
+	const sizes = new ResizeObserver(measure); // also runs once at the start
+	for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 }
 
 /* ---------- The snake running round the boxed paragraph ---------- */
-const track = document.querySelector('.track');
-if (track) {
+{
 	const PACE = 65;    // pixels per second
 	const LENGTH = 240; // spark to tip of tail, in pixels
-	const EDGE = 25;    // how far the canvas reaches past the box (matches .track in index.html)
 	const SPARK = 20;   // size of the glow round the spark
+	const track = document.querySelector('.track');
 	const pen = track.getContext('2d');
 	const box = track.parentElement;
 	// First color at the head, second at the tail, passing through the hues between
@@ -238,14 +236,17 @@ if (track) {
 		const turn = ((h2 - h1 + 540) % 360) - 180; // the short way round the color wheel
 		return `oklch(${l1 + (l2 - l1) * t} ${k1 + (k2 - k1) * t} ${h1 + turn * t} / ${alpha})`;
 	};
-	let w, h, r, around, ratio, head = 0, seen = false;
+	const points = []; // every pixel the tail lies on, head first
+	let shades, mixed; // the tail's colors, and the set of colors they were mixed from
+	let w, h, r, edge, around, ratio, head = 0, seen = false;
 
 	const measure = () => {
 		ratio = devicePixelRatio;
-		const dpr = Math.max(1, ratio || 1);
+		const dpr = Math.max(1, ratio);
 		w = box.offsetWidth;
 		h = box.offsetHeight;
-		const [across, down] = [w, h].map((n) => Math.round((n + EDGE * 2) * dpr));
+		edge = (track.offsetWidth - w) / 2; // how far the canvas reaches past the box
+		const [across, down] = [w, h].map((n) => Math.round((n + edge * 2) * dpr));
 		if (track.width === across && track.height === down) return;
 		// This also wipes the canvas, so make sure it is drawn again
 		track.width = across;
@@ -259,7 +260,7 @@ if (track) {
 
 	// Where the head is: walk the sides and corners clockwise from the top left
 	const place = (d) => {
-		const [left, top, right, bottom] = [EDGE + 0.5, EDGE + 0.5, EDGE + w - 0.5, EDGE + h - 0.5];
+		const [left, top, right, bottom] = [edge + 0.5, edge + 0.5, edge + w - 0.5, edge + h - 0.5];
 		const [across, down, bend] = [w - 1 - 2 * r, h - 1 - 2 * r, (Math.PI / 2) * r];
 		const corner = (cx, cy, from) => [cx + r * Math.cos(from + d / r), cy + r * Math.sin(from + d / r)];
 		if (d < across) return [left + r + d, top];
@@ -276,21 +277,24 @@ if (track) {
 	// A piece of the tail, `d` pixels behind the head. Steps of 1px keep it round in the corners.
 	const line = (d, long) => {
 		pen.beginPath();
-		for (let i = 0; i <= long; i++) pen.lineTo(...place((head - d - i + around) % around));
+		for (let i = d; i <= d + long; i++) pen.lineTo(points[i][0], points[i][1]);
 		pen.stroke();
 	};
 
 	// The tail is short pieces laid end to end, each a little fainter than the one before.
 	// 'lighter' adds them up, so no seam shows where two pieces meet.
 	const paint = (now) => {
-		pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2);
+		pen.clearRect(0, 0, w + edge * 2, h + edge * 2);
 		pen.globalCompositeOperation = 'lighter';
-		const length = Math.min(LENGTH, around * 0.3);
+		// The strokes lie on top of each other, so work out their shared path once. The colors last until new ones are rolled.
+		for (let i = 0; i <= LENGTH; i++) points[i] = place((head - i + around) % around);
+		if (mixed !== colors) [shades, mixed] = [[], colors];
+		let n = 0;
 		for (const [width, strength, piece] of [[9, 0.0035, 8], [5, 0.007, 8], [1.5, 0.045, 4]]) {
 			pen.lineWidth = width;
-			for (let d = 0; d < length; d += piece) {
-				const t = Math.min(1, (d + piece / 2) / length);
-				pen.strokeStyle = mix(t, 0.9 * (1 - (1 - strength) ** (70 * (1 - Math.sqrt(t)))));
+			for (let d = 0; d < LENGTH; d += piece) {
+				const t = (d + piece / 2) / LENGTH;
+				pen.strokeStyle = shades[n++] ??= mix(t, 0.9 * (1 - (1 - strength) ** (70 * (1 - Math.sqrt(t)))));
 				line(d, piece);
 			}
 		}
@@ -302,7 +306,7 @@ if (track) {
 			line(d, 4);
 		}
 		const flicker = 0.85 + 0.1 * Math.sin(now / 90) + 0.05 * Math.sin(now / 37);
-		const [x, y] = place(head);
+		const [x, y] = points[0];
 		const glow = pen.createRadialGradient(x, y, 0, x, y, SPARK);
 		glow.addColorStop(0, `rgba(255,255,255,${0.95 * flicker})`);
 		glow.addColorStop(0.09, `rgba(255,255,255,${0.7 * flicker})`);
@@ -318,10 +322,8 @@ if (track) {
 		head = (head + PACE * dt) % around;
 		paint(now);
 	});
-	new ResizeObserver(measure).observe(box);
+	new ResizeObserver(measure).observe(track); // also runs once at the start
 	new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; }).observe(box); // the newest is last
-	calm.addEventListener('change', () => calm.matches && pen.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2));
-	measure();
 }
 wake();
 
