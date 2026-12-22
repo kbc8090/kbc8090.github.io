@@ -135,7 +135,7 @@ writeFileSync('blog/index.html', page({
 	main: `<main class="blog" id="start">
 	<h1 class="unseen">Blog</h1>
 	${posts.length ? `<ul class="posts">
-${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2><p class="when">${time}</p>${about && `<p>${about}</p>`}</a></li>`).join('\n')}
+${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2>${about && `<p>${about}</p>`}<p class="when">${time}</p></a></li>`).join('\n')}
 	</ul>` : '<p class="when">Nothing here yet.</p>'}
 	<p class="go"><a href="/blog/feed.xml">RSS feed</a></p>
 </main>`,

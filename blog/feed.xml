@@ -7,29 +7,92 @@
 <language>en</language>
 <atom:link href="https://zerix.net/blog/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
-<title>Example post</title>
+<title>Example post: the server in the closet</title>
 <link>https://zerix.net/blog/example-post/</link>
 <guid>https://zerix.net/blog/example-post/</guid>
 <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
-<description>&lt;p&gt;This post isn&amp;#39;t real. It&amp;#39;s here to show how your ramblings will look, and it goes away before the blog goes live.&lt;/p&gt;
-&lt;p&gt;A paragraph is just text with an empty line after it. You can make things &lt;strong&gt;bold&lt;/strong&gt; or &lt;em&gt;italic&lt;/em&gt;, add &lt;a href=&quot;https://github.com/kbc8090&quot;&gt;a link&lt;/a&gt;, or mention a command like &lt;code&gt;sudo make install&lt;/code&gt; in the middle of a sentence.&lt;/p&gt;
-&lt;h2&gt;A heading&lt;/h2&gt;
-&lt;p&gt;Lists are lines that start with a dash:&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;The first thing&lt;/li&gt;
-&lt;li&gt;The second thing, which is a bit longer, so you can see what happens when a line has to wrap around to the next one on a narrow screen&lt;/li&gt;
-&lt;li&gt;The third thing&lt;/li&gt;
-&lt;/ul&gt;
-&lt;blockquote&gt;
-&lt;p&gt;A quote starts with a bracket, and gets a line down the side.&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;h3&gt;A smaller heading&lt;/h3&gt;
-&lt;p&gt;Longer bits of code get their own box:&lt;/p&gt;
-&lt;pre&gt;&lt;code class=&quot;language-sh&quot;&gt;git clone https://github.com/kbc8090/dwm
-cd dwm
-sudo make clean install
+<description>&lt;p&gt;This post isn&amp;#39;t real. It&amp;#39;s a made-up story to show what a long post looks like, and it goes away before the blog goes live.&lt;/p&gt;
+&lt;p&gt;Nobody remembered who had set up the server. It sat on the top shelf of a supply closet on the third floor of an insurance office, behind a box of toner for a printer that had been thrown out in 2009. It was beige. It had a floppy drive. A strip of masking tape across the front said &lt;strong&gt;DO NOT TURN OFF&lt;/strong&gt; in blue marker, and for twenty-two years everybody had done what the tape said.&lt;/p&gt;
+&lt;p&gt;Marta found it in her second week, because the closet was warm.&lt;/p&gt;
+&lt;p&gt;&amp;quot;Closets aren&amp;#39;t supposed to be warm,&amp;quot; she told her manager, Dale, who had worked there for eleven years and had never once thought about the temperature of the closet.&lt;/p&gt;
+&lt;p&gt;&amp;quot;Huh,&amp;quot; said Dale.&lt;/p&gt;
+&lt;h2&gt;What was on it&lt;/h2&gt;
+&lt;p&gt;She dragged in a monitor, and then spent most of a lunch break looking for a keyboard with the right kind of plug, the round purple one. When she finally hit a key, the screen woke up slowly, the way old screens do, and showed her this:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;map       de_dust2
+players   12/16
+uptime    8031 days
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;That&amp;#39;s all there is to it.&lt;/p&gt;
+&lt;p&gt;Marta read it three times. Then she sat down on the box of toner.&lt;/p&gt;
+&lt;p&gt;It was a &lt;a href=&quot;https://en.wikipedia.org/wiki/Counter-Strike&quot;&gt;Counter-Strike&lt;/a&gt; server. Somebody had put it there in 2002, probably on a Friday, probably meaning to move it somewhere better by Monday. It had been running ever since. It had made it through two mergers, a flood in the basement, and the replacement of every other computer in the building, four times over. The company&amp;#39;s own website had been down more often than this thing had.&lt;/p&gt;
+&lt;p&gt;What bothered her was the middle line. &lt;em&gt;Twelve players.&lt;/em&gt; It was 12:40 on a Tuesday afternoon, and twelve people were in there right now.&lt;/p&gt;
+&lt;h2&gt;The regulars&lt;/h2&gt;
+&lt;p&gt;She went home that night, installed the game, typed in the address and joined. Nobody shot her for almost a full minute, which she later learned was their way of being polite.&lt;/p&gt;
+&lt;p&gt;Over the next few weeks she got to know them:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;mailman&lt;/strong&gt;, who really was a mailman, and showed up every day at ten past three when his route was done&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Grandpa_Joe&lt;/strong&gt;, who had picked the name as a joke when he was thirty, and had since earned it&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;xX_sniper_Xx&lt;/strong&gt;, a dentist, who apologized whenever he got a headshot&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;toast&lt;/strong&gt;, who hadn&amp;#39;t typed anything since 2005 except &lt;code&gt;gg&lt;/code&gt;, once, at the end of every night&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Some of them had met there as teenagers. Two had been to each other&amp;#39;s weddings. One of the regulars had died in 2017, and nobody had ever taken his name off the list of admins, and nobody was going to.&lt;/p&gt;
+&lt;p&gt;They had only one real rule, which was that you didn&amp;#39;t ask where the server was. They all assumed that someone, somewhere, was paying for it. Mailman explained it to her once, between rounds:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;We figured if we ever asked, somebody would notice it was still on. So we just never asked.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Marta said that made sense. She didn&amp;#39;t say anything about the closet.&lt;/p&gt;
+&lt;h2&gt;The email&lt;/h2&gt;
+&lt;p&gt;The email came in February. The office was moving across town at the end of March, to a building with better parking. Everything on the third floor that didn&amp;#39;t have an owner by then would go to recycling.&lt;/p&gt;
+&lt;p&gt;She thought about copying the whole thing onto a newer machine, and got as far as listening to the hard drive. It sounded like someone stirring gravel. A drive like that can spin for years as long as it never stops, but let it cool down once and there&amp;#39;s a good chance it won&amp;#39;t start again. She didn&amp;#39;t want to be the person who found out.&lt;/p&gt;
+&lt;p&gt;So the server had to move across town without being turned off.&lt;/p&gt;
+&lt;h3&gt;The plan&lt;/h3&gt;
+&lt;p&gt;Whoever built it had given it two power supplies. It was the only fancy thing about it, and it was all she needed:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Plug the first cable into a big battery.&lt;/li&gt;
+&lt;li&gt;Pull the second cable out of the wall.&lt;/li&gt;
+&lt;li&gt;Carry everything down three flights of stairs, very carefully.&lt;/li&gt;
+&lt;li&gt;Drive to her apartment.&lt;/li&gt;
+&lt;li&gt;Do the first two steps again, backwards.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;The battery was good for about forty minutes. The drive took twenty-five. She told the regulars the server would be gone for an hour or so on Saturday, and that they shouldn&amp;#39;t worry. Nobody asked why. Grandpa_Joe wrote &amp;quot;good luck&amp;quot;, which was closer to asking than anyone had ever come.&lt;/p&gt;
+&lt;h2&gt;Saturday&lt;/h2&gt;
+&lt;p&gt;Dale drove, because Dale had a van. Marta sat in the back with the server on her lap and the battery between her feet, watching the number on its little screen go down.&lt;/p&gt;
+&lt;p&gt;They made good time until the railroad crossing. The barrier came down right in front of them, and then a freight train went by, and kept going by. Dale counted the cars out loud until Marta asked him to stop. At a hundred and four cars, the battery started to beep.&lt;/p&gt;
+&lt;p&gt;&amp;quot;Is that bad?&amp;quot; said Dale.&lt;/p&gt;
+&lt;p&gt;&amp;quot;Just drive when you can drive,&amp;quot; said Marta.&lt;/p&gt;
+&lt;p&gt;The barrier went up. Dale, who had never had so much as a parking ticket, took the last six blocks like he was being chased. They carried it up the stairs together, beeping the whole way, and Marta got the second cable into the wall in her hallway with the battery at two percent.&lt;/p&gt;
+&lt;p&gt;The beeping stopped. The gravel sound went on. She plugged in the keyboard with the round purple plug and pressed a key.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;map       de_dust2
+players   0/16
+uptime    8074 days
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;After&lt;/h2&gt;
+&lt;p&gt;By the time she had made tea there were nine of them back. By evening it was full, which hadn&amp;#39;t happened since 2011. Mailman broke the rule and asked where the server was now, and Marta wrote that it was somewhere safe, and he said that was all he wanted to know.&lt;/p&gt;
+&lt;p&gt;They played until past two in the morning. One by one people said goodnight and dropped off, until it was just Marta and toast, standing around in the sand with nobody left to shoot at.&lt;/p&gt;
+&lt;p&gt;Then toast typed something, for the first time in nineteen years, that wasn&amp;#39;t &lt;code&gt;gg&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;It said &lt;code&gt;ty&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Marta was still thinking about what to write back when the next line came in. It said &lt;code&gt;gg&lt;/code&gt;, and toast was gone.&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;The server lives in her hall closet now, which is warm. The old masking tape was coming loose, so she made a new strip, in blue marker, and it says the same thing. Dale bought the game a week later. He&amp;#39;s terrible at it, and he&amp;#39;s there every night.&lt;/p&gt;
+</description>
+</item>
+<item>
+<title>A field guide to office printers</title>
+<link>https://zerix.net/blog/example-printers/</link>
+<guid>https://zerix.net/blog/example-printers/</guid>
+<pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;Every office has exactly one printer that works, and it is never the one closest to your desk. This guide will help you identify the others.&lt;/p&gt;
+&lt;h2&gt;The sulker&lt;/h2&gt;
+&lt;p&gt;Prints fine for everyone else. When you walk up to it, it needs a moment. It will hum, click, and show a small orange light that isn&amp;#39;t in the manual. Turning it off and on again makes it worse, because now it knows you&amp;#39;re in a hurry.&lt;/p&gt;
+&lt;h2&gt;The liar&lt;/h2&gt;
+&lt;p&gt;Says it&amp;#39;s out of cyan. You&amp;#39;re printing a black and white page. You open it, take the cyan out, look at it, and put the same cyan back in. The liar is satisfied.&lt;/p&gt;
+&lt;h2&gt;The old one&lt;/h2&gt;
+&lt;p&gt;Weighs as much as a motorcycle and dims the lights when it starts. It was bought in 1998 and has printed four million pages. Nobody has ever cleaned it. If the building burned down, you&amp;#39;d find it standing in the ashes, asking for tray two.&lt;/p&gt;
+&lt;h2&gt;The new one&lt;/h2&gt;
+&lt;p&gt;Has a touchscreen, an app, and an account you need to sign in to. It has not printed anything yet.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;If you ever find one that just works, don&amp;#39;t tell anyone. Don&amp;#39;t update it. Walk away slowly.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;em&gt;An example post, made up to fill the page.&lt;/em&gt;&lt;/p&gt;
 </description>
 </item>
 <item>
@@ -37,7 +100,62 @@ sudo make clean install
 <link>https://zerix.net/blog/second-example/</link>
 <guid>https://zerix.net/blog/second-example/</guid>
 <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-<description>&lt;p&gt;This one is also made up. It&amp;#39;s here so the list has more than one post in it.&lt;/p&gt;
+<description>&lt;p&gt;This one is short on purpose. It has a long title, so you can see what a box does with that.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;An example post, made up to fill the page.&lt;/em&gt;&lt;/p&gt;
+</description>
+</item>
+<item>
+<title>The cat who learned Vim</title>
+<link>https://zerix.net/blog/example-cat/</link>
+<guid>https://zerix.net/blog/example-cat/</guid>
+<pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;For the first two years, Biscuit&amp;#39;s relationship with the keyboard was mostly about warmth. She sat on it because it was there, and because Priya was looking at it instead of at her.&lt;/p&gt;
+&lt;p&gt;Then one night Priya left the editor open and went to make a sandwich.&lt;/p&gt;
+&lt;p&gt;Biscuit crossed the desk from left to right, as usual. She paused in the middle, as usual. But this time every key she stepped on meant something. A line vanished. The cursor jumped. She sat down on &lt;code&gt;:wq&lt;/code&gt;, more or less, and the file saved and closed itself.&lt;/p&gt;
+&lt;p&gt;When Priya came back, the bug she had been chasing for three days was gone.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-diff&quot;&gt;- timeout = 30,,
++ timeout = 30
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;She looked at the change, and then at Biscuit, who was washing a foot.&lt;/p&gt;
+&lt;p&gt;It never happened again. Priya left the editor open every night for a month, with a different broken file each time, and all she ever got was eleven hundred lines of the letter j. But the fix is still in there, and so is the note that goes with it:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Fix the timeout (cat)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;em&gt;An example post, made up to fill the page.&lt;/em&gt;&lt;/p&gt;
+</description>
+</item>
+<item>
+<title>The elevator that only went to four</title>
+<link>https://zerix.net/blog/example-elevator/</link>
+<guid>https://zerix.net/blog/example-elevator/</guid>
+<pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;The building had nine floors, and one Monday the elevator decided that four was enough. You could press nine as hard as you liked. It took you to four, opened its doors, and waited.&lt;/p&gt;
+&lt;p&gt;The repair company said two days. Then they said a part was coming from Finland.&lt;/p&gt;
+&lt;p&gt;So everyone who worked above the fourth floor got out at four and walked the rest. At first they stood around the landing complaining, catching their breath. By the end of the week someone had brought a chair. Then there was a second chair, and a plant, and a small table with a jigsaw puzzle on it that nobody admitted to starting.&lt;/p&gt;
+&lt;p&gt;People from seven met people from five. An accountant and a sound engineer found out they&amp;#39;d grown up on the same street. Somebody carried up a coffee machine, and after that you couldn&amp;#39;t always find a place to sit.&lt;/p&gt;
+&lt;p&gt;It took seven weeks for the part to arrive. On the first morning the elevator worked again, it went all the way up to nine without stopping, smooth and quiet, with nobody in it.&lt;/p&gt;
+&lt;p&gt;They&amp;#39;d all gotten out at four.&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;An example post, made up to fill the page.&lt;/em&gt;&lt;/p&gt;
+</description>
+</item>
+<item>
+<title>How to lose an afternoon to a font</title>
+<link>https://zerix.net/blog/example-font/</link>
+<guid>https://zerix.net/blog/example-font/</guid>
+<pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
+<description>&lt;p&gt;It starts with one letter. You&amp;#39;re looking at a page you&amp;#39;ve looked at a hundred times, and you notice the lowercase g.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;1:05&lt;/strong&gt; The g is a bit much. You&amp;#39;ll just see what else is out there.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;1:20&lt;/strong&gt; You have eleven tabs open, and every one of them says the word &amp;quot;timeless&amp;quot;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2:10&lt;/strong&gt; You&amp;#39;ve narrowed it down to two. They&amp;#39;re the same font.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2:45&lt;/strong&gt; You read four thousand words about the history of the letter a.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;3:30&lt;/strong&gt; You find the perfect one. It costs more than your car.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;4:15&lt;/strong&gt; You wonder if the problem was the line spacing all along.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;4:50&lt;/strong&gt; You put the old font back. The g looks great, actually.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For the record, this is what an afternoon like that leaves behind:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-css&quot;&gt;font-family: &amp;quot;Bricolage Grotesque&amp;quot;, &amp;quot;Something Else&amp;quot;, &amp;quot;The Other One&amp;quot;, system-ui, &amp;quot;Helvetica Neue&amp;quot;, Arial, sans-serif;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;em&gt;An example post, made up to fill the page.&lt;/em&gt;&lt;/p&gt;
 </description>
 </item>
 </channel>
