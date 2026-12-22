@@ -29,7 +29,7 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${title}, zerix.net</title>
+<title>zerix.net - ${title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${about}">
 <meta name="theme-color" content="#08090c">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Example post: the server in the closet, zerix.net</title>
+<title>zerix.net - Example post: the server in the closet</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="This post isn&#39;t real. It&#39;s a made-up story to show what a long post looks like, and it goes away before the blog goes live.">
 <meta name="theme-color" content="#08090c">
@@ -259,9 +259,11 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
 /* Not on touch screens, where a tapped link would stay filled */
 @media (hover: hover) {
-	.flood:hover { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
-	.flood:hover::before { transform: translate(-50%, -50%) scale(1); }
+	.flood:hover, .flood.landed { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before, .flood.landed::before { transform: translate(-50%, -50%) scale(1); }
 }
+/* The page opened with the pointer already on it, so it is full from the start (see main.js) */
+.landed, .flood.landed, .flood.landed::before, .brand.landed span { transition: none; }
 .flood:focus-visible { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 /* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
@@ -490,7 +492,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=15" defer></script>
+<script src="/main.js?v=16" defer></script>
 <!-- Loads a page in the background when someone is about to click its link -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}}]},"eagerness":"moderate"}]}</script>
 </head>

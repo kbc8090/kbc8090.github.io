@@ -86,29 +86,34 @@ function spotIn(el, e) {
 	const y = Math.min(Math.max(e.clientY - box.top, 0), box.height);
 	return { x, y, reach: Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) };
 }
+function fillFrom(el, e) {
+	const { x, y, reach } = spotIn(el, e);
+	el.style.setProperty('--x', `${x}px`);
+	el.style.setProperty('--y', `${y}px`);
+	el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
+}
 for (const el of document.querySelectorAll('.flood')) {
-	const mark = (e) => {
-		const { x, y, reach } = spotIn(el, e);
-		el.style.setProperty('--x', `${x}px`);
-		el.style.setProperty('--y', `${y}px`);
-		el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
-	};
-	el.addEventListener('pointerenter', mark);
-	el.addEventListener('pointerleave', mark);
+	for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, (e) => fillFrom(el, e));
 }
 // Pressing one sends out a wave of light, which fades when you let go
-for (const el of document.querySelectorAll('.flood, .solid')) el.addEventListener('pointerdown', (e) => {
-	if (e.button || calm.matches) return;
+function addWave(el, e) {
 	const { x, y, reach } = spotIn(el, e);
 	const wave = document.createElement('i');
 	wave.className = 'wave';
 	wave.style.cssText = `left:${x}px;top:${y}px;width:${reach * 2.5}px`;
-	el.append(wave);
+	return el.appendChild(wave);
+}
+function fadeWave(wave, light = 1) {
+	wave.animate({ opacity: [light, 0] }, { duration: 380 * light, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
+}
+for (const el of document.querySelectorAll('.flood, .solid')) el.addEventListener('pointerdown', (e) => {
+	if (e.button || calm.matches) return;
+	const wave = addWave(el, e);
 	wave.animate({ transform: ['scale(0.08)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
 	const held = new AbortController();
 	const fade = () => {
 		held.abort();
-		wave.animate({ opacity: [1, 0] }, { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
+		fadeWave(wave);
 	};
 	for (const type of ['pointerup', 'pointercancel']) addEventListener(type, fade, { signal: held.signal });
 });
@@ -272,6 +277,7 @@ function hop() {
 	dot.animate(path, total).onfinish = () => { hopping = false; light(); };
 }
 function point(on) {
+	if (on === pointed) return;
 	pointed = on;
 	if (on && !hopping && !calm.matches) hop();
 	light();
@@ -280,6 +286,47 @@ brand.addEventListener('pointerenter', () => point(true));
 brand.addEventListener('pointerleave', () => point(false));
 brand.addEventListener('focus', () => brand.matches(':focus-visible') && point(true));
 brand.addEventListener('blur', () => point(false));
+
+/* ---------- From page to page: the menu link you clicked stays as it was ----------
+   A new page does not know that the pointer is already on a link, and would play its hover effect again.
+   So the old page leaves a note of where the click was. */
+addEventListener('click', (e) => {
+	// Only for a mouse: the keyboard gives no detail, and a finger does not stay on the link
+	if (!e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches || !e.target.closest('.menu a')) return;
+	try { sessionStorage.landing = JSON.stringify([e.clientX, e.clientY, Date.now()]); } catch {}
+});
+function land() {
+	let x, y, time;
+	try {
+		[x, y, time] = JSON.parse(sessionStorage.landing);
+		sessionStorage.removeItem('landing');
+	} catch { return; } // no note, or storage is blocked
+	const el = document.elementFromPoint(x, y)?.closest('.menu .flood, .brand');
+	if (!el || Date.now() - time > 5000) return;
+	el.classList.add('landed');
+	if (el === brand) {
+		pointed = true;
+		light();
+	} else {
+		const at = { clientX: x, clientY: y };
+		fillFrom(el, at);
+		if (!calm.matches) fadeWave(addWave(el, at), 0.7); // the rest of the wave from the old page
+	}
+	// Until the browser has noticed the pointer on it too, or the pointer has gone elsewhere
+	const seen = new AbortController();
+	const check = (e) => {
+		const box = el.getBoundingClientRect();
+		const inside = e.type === 'pointermove' && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+		if (inside && !el.matches(':hover')) return;
+		seen.abort();
+		el.classList.remove('landed');
+		if (el === brand && !inside) point(false);
+	};
+	addEventListener('pointermove', check, { signal: seen.signal, passive: true });
+	root.addEventListener('pointerleave', check, { signal: seen.signal });
+}
+if (document.prerendering) document.addEventListener('prerenderingchange', land, { once: true });
+else land();
 
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
