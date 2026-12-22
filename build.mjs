@@ -133,7 +133,7 @@ ${html}		</article>
 writeFileSync('blog/index.html', page({
 	title: 'Blog', about: 'Ramblings by zerix.', path: '/blog/', type: 'website',
 	main: `<main class="blog" id="start">
-	<h1>Blog</h1>
+	<h1 class="unseen">Blog</h1>
 	${posts.length ? `<ul class="posts">
 ${posts.map(({ title, about, path, time }) => `		<li><a class="card" href="${path}"><h2>${title}</h2><p class="when">${time}</p>${about && `<p>${about}</p>`}</a></li>`).join('\n')}
 	</ul>` : '<p class="when">Nothing here yet.</p>'}
