@@ -2,9 +2,13 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
+const CELL = css('--cell');
 
-/* ---------- Page glow: wait until the page has been drawn once, then fade it in ---------- */
-requestAnimationFrame(() => setTimeout(() => root.classList.add('glow')));
+/* ---------- What can wait until the page has been drawn once ---------- */
+const later = (job) => requestAnimationFrame(() => setTimeout(job));
+
+/* ---------- Page glow: fade it in ---------- */
+later(() => root.classList.add('glow'));
 
 /* ---------- Light that follows the pointer across a card ---------- */
 addEventListener('pointermove', (e) => {
@@ -14,6 +18,64 @@ addEventListener('pointermove', (e) => {
 	el.style.setProperty('--x', `${e.clientX - box.left}px`);
 	el.style.setProperty('--y', `${e.clientY - box.top}px`);
 }, { passive: true });
+
+/* ---------- Faint light on the background grid, under the pointer ----------
+   Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
+   lines always lie on the grid's own and most pointer moves cost nothing. */
+if (matchMedia('(any-hover: hover)').matches) later(() => {
+	const LINES = 0.13;  // brightness in the middle, of the grid lines
+	const FILL = 0.045;  // and of the squares
+	const RADIUS = 220;  // pixels
+	const REACH = Math.ceil(RADIUS / CELL); // squares on each side of the pointer's own
+	const SIZE = (REACH * 2 + 1) * CELL;
+	const spot = document.createElement('canvas');
+	spot.className = 'spot';
+	spot.setAttribute('aria-hidden', 'true');
+	document.body.append(spot);
+	let ratio, place;
+	const pixel = (n) => Math.round(n * CELL * ratio); // where the grid's line number n falls on the screen
+
+	const draw = (left, top) => {
+		spot.width = spot.height = Math.round(SIZE * ratio);
+		spot.style.width = `${spot.width / ratio}px`;
+		const pen = spot.getContext('2d');
+		pen.fillStyle = `rgb(255 255 255/${FILL})`;
+		pen.fillRect(0, 0, spot.width, spot.width);
+		pen.fillStyle = `rgb(255 255 255/${LINES})`;
+		const thick = Math.max(1, Math.ceil(ratio - 0.5)); // as thick as the grid's come out on this screen
+		for (let i = 0; i < SIZE / CELL; i++) {
+			pen.fillRect(pixel(left + i) - pixel(left), 0, thick, spot.width);
+			pen.fillRect(0, pixel(top + i) - pixel(top), spot.width, thick);
+		}
+		// Keep the middle and let the rest fade away
+		pen.globalCompositeOperation = 'destination-in';
+		const middle = spot.width / 2;
+		const fade = pen.createRadialGradient(middle, middle, 0, middle, middle, RADIUS * ratio);
+		for (let t = 0; t <= 1; t += 0.125) fade.addColorStop(t, `rgb(0 0 0/${(Math.cos(Math.PI * t) + 1) / 2})`);
+		pen.fillStyle = fade;
+		pen.fillRect(0, 0, spot.width, spot.width);
+	};
+
+	addEventListener('pointermove', (e) => {
+		if (e.pointerType === 'touch') return;
+		const [left, top] = [e.clientX, e.clientY].map((n) => Math.floor(n / CELL) - REACH);
+		const next = `${left} ${top} ${devicePixelRatio}`;
+		if (next === place) return;
+		place = next;
+		// Drawn the first time, and after zooming or changing screens. Zoom levels where a square is not a
+		// whole number of pixels, such as 110%, need it at every square, as the lines are not evenly spaced.
+		if (ratio !== devicePixelRatio || CELL * ratio % 1) {
+			ratio = devicePixelRatio;
+			draw(left, top);
+		}
+		spot.style.transform = `translate(${pixel(left) / ratio}px,${pixel(top) / ratio}px)`;
+		spot.classList.add('on');
+	}, { passive: true });
+	root.addEventListener('pointerleave', () => {
+		spot.classList.remove('on');
+		place = '';
+	});
+});
 
 /* ---------- Buttons that flood with color from where the pointer comes in ---------- */
 for (const el of document.querySelectorAll('.flood')) {
@@ -117,7 +179,6 @@ calm.addEventListener('change', wake);
 
 /* ---------- Snakes that wander along the background grid ---------- */
 {
-	const CELL = css('--cell');
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
 	const TURN = 0.4;        // chance of turning at each crossing

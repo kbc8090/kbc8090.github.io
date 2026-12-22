@@ -117,6 +117,10 @@ a { color: inherit; }
 		linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
 }
 
+/* The light main.js moves along the grid under the pointer. It lies behind the page, so cards and pictures cover it. */
+.spot { position: fixed; left: 0; top: 0; z-index: -1; image-rendering: pixelated; /* or its lines turn soft at zoom levels like 110% */ opacity: 0; transition: opacity 0.3s; will-change: transform; pointer-events: none; }
+.spot.on { opacity: 1; }
+
 /* The snakes main.js draws along the grid. They sit in front of the page and are cut away wherever
    something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
 .snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
@@ -331,7 +335,7 @@ footer a:hover { color: var(--ink); }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=3" defer></script>
+<script src="main.js?v=4" defer></script>
 <!-- Loads the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
