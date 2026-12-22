@@ -3,11 +3,18 @@
    links to it, reloading and opening it in a new tab all work. Loaded after main.js. */
 const list = document.querySelector('.list');
 const home = location.pathname;
+// Escape closes a post, unless the font box is open: then it is for that. It listens before the box does.
+const onEscape = (close) => addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || fonts.open || (list && location.pathname === home)) return;
+	e.preventDefault(); // or the browser takes it as "stop loading"
+	if (!e.repeat) close();
+}, true);
 
 if (!list) {
 	// The page of a post. After reloading one that was unfolded from the list, "back" only changes the address.
 	history.scrollRestoration = 'auto';
 	addEventListener('popstate', () => { if (location.pathname !== home) location.reload(); });
+	onEscape(() => document.querySelector('.close').click());
 } else {
 	const OPEN = 340, CLOSE = 260; // milliseconds
 	const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
@@ -49,11 +56,14 @@ if (!list) {
 		// A post in the list, or a link back to the list while reading
 		if (!cards.includes(link) && !(link.pathname === home && location.pathname !== home)) return;
 		e.preventDefault();
-		if (link.pathname === location.pathname) return;
-		history.scrollRestoration = 'manual'; // the list and the post each have their own place
-		history.pushState(null, '', link.href);
-		follow();
+		if (link.pathname !== location.pathname) go(link.href);
 	});
+	onEscape(() => go(home));
+	function go(address) {
+		history.scrollRestoration = 'manual'; // the list and the post each have their own place
+		history.pushState(null, '', address);
+		follow();
+	}
 	addEventListener('popstate', () => follow());
 
 	let turn = Promise.resolve();
