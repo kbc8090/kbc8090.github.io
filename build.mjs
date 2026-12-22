@@ -22,7 +22,7 @@ const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css',
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
-const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace('<a href="/blog/"', '<a href="/blog/" aria-current="page"');
+const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
 
 const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>

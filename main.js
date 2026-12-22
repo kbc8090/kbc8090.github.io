@@ -141,49 +141,38 @@ addEventListener('storage', savedFont);
 addEventListener('pageshow', (e) => e.persisted && savedFont());
 document.addEventListener('prerenderingchange', savedFont);
 
-/* ---------- Menu: the line of light goes to the hovered link,
-   or rests under the section you are reading ---------- */
+/* ---------- Menu: the section you are reading has a box ---------- */
 const menu = document.querySelector('.menu');
-const lit = document.querySelector('.lit');
-const links = [...menu.querySelectorAll('a, button')];
 const here = menu.querySelector('[aria-current]'); // on the blog, its link is marked from the start
+const sections = [...menu.querySelectorAll('a')]
+	.map((a) => [a, a.hash && document.querySelector(a.hash)])
+	.filter(([, section]) => section); // none of them on the blog
+const parts = sections.slice(1); // without the name, which leads to the top
 let current = here;
-let pointed = null;
+let going; // set while the page is still on its way to a clicked section
 
-function light() {
-	const link = pointed || current;
-	lit.classList.toggle('on', Boolean(link));
-	if (!link) return;
-	const a = link.getBoundingClientRect();
-	lit.style.setProperty('--to', `${a.left - menu.getBoundingClientRect().left + a.width / 2}px`);
-}
-const point = (link) => { pointed = link; light(); };
-for (const link of links) {
-	link.addEventListener('pointerenter', () => point(link));
-	// Only for the keyboard: a tap also focuses, and would hold the light there while you scroll on
-	link.addEventListener('focus', () => link.matches(':focus-visible') && point(link));
-	link.addEventListener('blur', () => point(null));
-}
-menu.addEventListener('pointerleave', () => point(null));
-
-const sections = links
-	.filter((a) => a.hash && a.hash !== '#top')
-	.map((a) => [a, document.querySelector(a.hash)])
-	.filter(([, section]) => section); // the blog has none of them
-function whereAmI() {
-	let now = sections.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
-	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = sections.at(-1);
-	const link = now ? now[0] : here;
+function mark(link) {
 	if (link === current) return;
 	current?.removeAttribute('aria-current');
 	link?.setAttribute('aria-current', 'true');
 	current = link;
-	light();
 }
-addEventListener('scroll', whereAmI, { passive: true });
+function whereAmI() {
+	let now = parts.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
+	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = parts.at(-1);
+	mark(now ? now[0] : here);
+}
+// A click marks its section at once, and not every section it scrolls past
+function settle(wait) {
+	clearTimeout(going);
+	going = setTimeout(() => { going = 0; whereAmI(); }, wait);
+}
+for (const [link] of sections) link.addEventListener('click', () => {
+	mark(link.hash === '#top' ? here : link);
+	settle(1000); // a busy computer can take a while to start scrolling
+});
+addEventListener('scroll', () => (going ? settle(250) : whereAmI()), { passive: true });
 addEventListener('resize', whereAmI);
-const widths = new ResizeObserver(light); // the window, or the font arriving, moves the links
-for (const el of [menu, ...links]) widths.observe(el);
 whereAmI();
 
 /* ---------- One clock for everything that moves ----------
