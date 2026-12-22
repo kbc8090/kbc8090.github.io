@@ -112,7 +112,7 @@ function body(meta) {
 			const [cq, joint] = blade(s, wrist), gap = V.sub(wrist, joint); need[s] = V.len(gap) / (arm[s].up + arm[s].low); R['clav' + s] = cq; P['clav' + s] = base[s];
 			// Just out of reach: the shoulder gives a little, so the hand never leaves the grip
 			const sh = V.add(joint, V.mul(V.norm(gap), Math.min(0.03, Math.max(0, V.len(gap) - (arm[s].up + arm[s].low) * 0.998))));
-			const pole = s === 'L' ? V.mix(V.add([0.25, -1, 0], chest([0.2, 0, -0.25])), [-0.1, -1, 0.1], smooth(HIT + 0.05, HIT + 0.3, t)) : V.mix(V.add([-0.15, -1, 0], chest([-0.35, 0, -0.35])), [-0.1, -1, -0.2], smooth(HIT, HIT + 0.2, t));
+			const pole = s === 'L' ? V.mix(V.add([0.25, -1, 0], chest([0.2, 0, -0.25])), [-0.1, -1, 0.1], smooth(HIT + 0.05, HIT + 0.3, t)) : V.mix(V.mix(V.add([-0.15, -1, 0], chest([-0.35, 0, -0.35])), V.add([0.1, -1, -0.3], chest([0.2, 0, -0.6])), g('tuck')), [-0.1, -1, -0.2], smooth(HIT, HIT + 0.2, t)); // the right elbow: loose, or tucked in front of the hip
 			const k = bend(sh, wrist, arm[s].up, arm[s].low, pole);
 			const u0 = V.norm(D('ua1' + s, 'la1' + s)), f0 = V.norm(D('la1' + s, 'hand' + s)), h0 = V.norm(V.cross(u0, f0));
 			const u1 = V.norm(V.sub(k.mid, sh)), f1 = V.norm(V.sub(k.end, k.mid)), h1 = V.norm(V.cross(k.side, u1).map((x) => -x));
@@ -126,7 +126,7 @@ function body(meta) {
 			/* Legs: the feet stay where they are, the knees point the way of the toes */
 			const flare = (s === 'L' ? 22 : -6) * RAD, spin = g('heelTurn') * RAD * (s === 'R'), lift = s === 'R' ? g('heel') * RAD : 0;
 			const yaw = Q.axis([0, 1, 0], flare + spin), foot = Q.mul(yaw, Q.axis([1, 0, 0], lift));
-			const toe0 = V.add([sg * 0.19, J['foot' + s][1], 0], Q.rot(Q.axis([0, 1, 0], flare), D('foot' + s, 'toe' + s)));
+			const toe0 = V.add([sg * 0.225, J['foot' + s][1], 0], Q.rot(Q.axis([0, 1, 0], flare), D('foot' + s, 'toe' + s)));
 			R['foot' + s] = foot; R['toe' + s] = yaw; P['toe' + s] = toe0;
 			const ankle = V.sub(toe0, Q.rot(foot, D('foot' + s, 'toe' + s))); P['foot' + s] = ankle;
 			const hip = V.add(P.pelvis, Q.rot(R.pelvis, D('pelvis', 'ul1' + s)));

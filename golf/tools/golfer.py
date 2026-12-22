@@ -22,6 +22,7 @@ for mu,a in(('averagemuscle',1-MUSCLE),('maxmuscle',MUSCLE)):
         tgt(f'macrodetails/universal-male-young-{mu}-{we}.target',a*b)
         tgt(f'macrodetails/proportions/male-young-{mu}-{we}-idealproportions.target',a*b*IDEAL)
         tgt(f'macrodetails/height/male-young-{mu}-{we}-maxheight.target',a*b*TALL)
+for part,much in(('upperarm',.15),('lowerarm',.15)): tgt(f'measure/measure-{part}-length-incr.target',much)   # long arms, as good golfers often have
 body=np.unique([i for f in G['body'] for i in f]); tall=np.ptp(v[body,1]); v*=HEIGHT*10/tall; print('was',round(tall/10,2),'m tall')
 S=json.load(open(D+'rigs/default.mhskel')); W=json.load(open(D+'rigs/default_weights.mhw'))['weights']
 J={k:v[i].mean(0) for k,i in S['joints'].items()}

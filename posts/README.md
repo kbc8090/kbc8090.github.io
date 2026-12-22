@@ -33,3 +33,13 @@ Not finished yet? Add a line `draft: true` under the date. The post gets its pag
 An empty line starts a new paragraph.
 
 For a picture, put the file in this folder too, then write `![What it shows](picture.jpg)`.
+
+## The 3D golfer
+
+Put this in a post, with an empty line before and after it:
+
+```
+<div class="golf" data-swing="over-the-top" data-fault="Over the top" data-fix="The fix" data-fault-text="What goes wrong." data-fix-text="What to do instead."></div>
+```
+
+`data-swing` is the name of a fault from `golf/tools/faults.mjs`. That file lists the faults in plain words, such as "right elbow away from the side, halfway down", and says how to add one. The fix is always the same good swing.
