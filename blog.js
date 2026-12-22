@@ -9,7 +9,7 @@ if (!list) {
 	history.scrollRestoration = 'auto';
 	addEventListener('popstate', () => { if (location.pathname !== home) location.reload(); });
 } else {
-	const OPEN = 440, CLOSE = 340; // milliseconds
+	const OPEN = 340, CLOSE = 260; // milliseconds
 	const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 	const main = list.parentElement;
 	const cards = [...list.querySelectorAll('.card')];
@@ -70,7 +70,7 @@ if (!list) {
 
 	/* ---------- The animation ---------- */
 	const hide = (el, on) => { el.style.visibility = on ? 'hidden' : ''; };
-	const fade = (el, on, options) => el.animate({ opacity: on ? [0, 1] : [1, 0] }, { duration: 160, fill: 'both', ...options });
+	const fade = (el, on, options) => el.animate({ opacity: on ? [0, 1] : [1, 0] }, { duration: 130, fill: 'both', ...options });
 	const oneLine = (el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).lineHeight) * 1.5;
 
 	// Moves the sheet between the box in the list and its place as a post, both measured in the window.
@@ -84,11 +84,12 @@ if (!list) {
 
 		// The text of the box in the list lies on top, and gives way to the post
 		const cover = document.createElement('div');
-		cover.className = `posts cover${opening ? ' lit' : ''}`;
+		cover.className = `posts cover${card.matches(':hover') ? ' lit' : ''}`;
 		cover.inert = true;
 		cover.append(card.cloneNode(true));
 		hide(cover.firstChild, false); // the one in the list is hidden by now
 		if (slides) hide(cover.querySelector('h2'), true);
+		cover.querySelector('.when').style.marginTop = getComputedStyle(card.querySelector('.when')).marginTop; // or it would keep to the bottom of the box as that grows
 		cover.style.setProperty('--width', `${card.querySelector('p').offsetWidth}px`);
 		sheet.style.setProperty('--width', `${sheet.querySelector('article').offsetWidth}px`); // so no line breaks differently on the way
 		title.style.marginTop = `${-above}px`;
@@ -99,15 +100,20 @@ if (!list) {
 		const place = ({ left, top, width, height }) => ({ left: `${left - area.left}px`, top: `${top - area.top}px`, width: `${width}px`, height: `${height}px` });
 		const way = (from, to) => (opening ? [from, to] : [to, from]);
 		const timing = { duration: opening ? OPEN : CLOSE, easing: EASE, fill: 'both' };
-		moving = sheet.animate(way(place(small), place(big)), timing);
+		const part = (start, length) => ({ delay: start * timing.duration, duration: length * timing.duration });
+		const { borderColor, boxShadow } = getComputedStyle(sheet);
+		moving = sheet.animate(way(
+			{ ...place(small), borderColor: getComputedStyle(card).borderColor, boxShadow: '0 30px 80px #0000', '--glow': 0 },
+			{ ...place(big), borderColor, boxShadow, '--glow': 1 },
+		), timing);
 		if (slides) {
 			const size = parseFloat(getComputedStyle(card.querySelector('h2')).fontSize) / parseFloat(getComputedStyle(title).fontSize);
 			const x = (was.left - small.left) - (will.left - box.left);
 			const y = (was.top - small.top) - (will.top - box.top);
 			title.animate({ transform: way(`translate(${x}px, ${y}px) scale(${size})`, 'none') }, timing);
-		} else fade(title, opening, opening ? { delay: 90, duration: 240 } : {});
-		for (const el of rest) fade(el, opening, opening ? { delay: 90, duration: 240 } : { duration: 120 });
-		fade(cover, !opening, opening ? {} : { delay: 110, duration: 200 });
+		} else fade(title, opening, opening ? part(0.2, 0.55) : part(0, 0.47));
+		for (const el of rest) fade(el, opening, opening ? part(0.2, 0.55) : part(0, 0.35));
+		fade(cover, !opening, opening ? part(0, 0.36) : part(0.32, 0.59));
 		await moving.finished;
 		moving = null;
 	}
@@ -128,6 +134,7 @@ if (!list) {
 		document.title = page.title;
 		reader = document.createElement('div');
 		reader.append(...document.importNode(page.querySelector('main'), true).children);
+		flood(reader.querySelector('.close'));
 		main.append(reader);
 		root.classList.add('reading');
 
@@ -142,8 +149,10 @@ if (!list) {
 			const sheet = reader.querySelector('.sheet');
 			const { left, top, width, height } = sheet.getBoundingClientRect();
 			reader.style.height = `${reader.getBoundingClientRect().height}px`; // the page has its full length right away
+			// A whole number of pixels to go, or the text would shift by part of one at the end
+			const start = { left: left + Math.round(from.left - left), top: top + Math.round(from.top - top), width: from.width, height: from.height };
 			// Growing further than you can see would only look rushed
-			await move(sheet, card, from, { left, top, width, height: Math.min(height, Math.max(innerHeight - top, 0) + 40) }, 0, true);
+			await move(sheet, card, start, { left, top, width, height: Math.min(height, Math.max(innerHeight - top, 0) + 40) }, 0, true);
 			tidy(sheet);
 			for (const animation of list.getAnimations()) animation.cancel();
 			list.classList.remove('leaving');
@@ -171,7 +180,7 @@ if (!list) {
 		scrollTo({ top: scrolled, behavior: 'instant' });
 		if (!calm.matches) {
 			hide(card, true);
-			fade(list, true, { duration: 260 });
+			fade(list, true, { duration: CLOSE * 0.77 });
 			// From the part of the post you can see. No further down, or a scrollbar could show up.
 			const from = top < -40 ? -40 : top;
 			await move(sheet, card, card.getBoundingClientRect(), { left, top: from, width, height: Math.max(Math.min(bottom, innerHeight) - from, 0) }, from - top, false);

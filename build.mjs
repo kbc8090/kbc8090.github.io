@@ -127,6 +127,7 @@ for (const { name, title, about, path, time, html } of posts) {
 		main: `<main class="blog post" id="start">
 	<div class="sheet">
 		<h1>${title}</h1>
+		<a class="close flood" style="--i:9" href="/blog/" aria-label="Close"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></a>
 		<p class="when">${time}</p>
 		<article>
 ${html}		</article>

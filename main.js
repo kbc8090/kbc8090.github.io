@@ -92,9 +92,6 @@ function fillFrom(el, e) {
 	el.style.setProperty('--y', `${y}px`);
 	el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
 }
-for (const el of document.querySelectorAll('.flood')) {
-	for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, (e) => fillFrom(el, e));
-}
 // Pressing one sends out a wave of light, which fades when you let go
 function addWave(el, e) {
 	const { x, y, reach } = spotIn(el, e);
@@ -106,7 +103,7 @@ function addWave(el, e) {
 function fadeWave(wave, light = 1) {
 	wave.animate({ opacity: [light, 0] }, { duration: 380 * light, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
 }
-for (const el of document.querySelectorAll('.flood, .solid')) el.addEventListener('pointerdown', (e) => {
+const press = (el) => el.addEventListener('pointerdown', (e) => {
 	if (e.button || calm.matches) return;
 	const wave = addWave(el, e);
 	wave.animate({ transform: ['scale(0.08)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
@@ -117,6 +114,12 @@ for (const el of document.querySelectorAll('.flood, .solid')) el.addEventListene
 	};
 	for (const type of ['pointerup', 'pointercancel']) addEventListener(type, fade, { signal: held.signal });
 });
+function flood(el) {
+	for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, (e) => fillFrom(el, e));
+	press(el);
+}
+document.querySelectorAll('.flood').forEach(flood);
+document.querySelectorAll('.solid').forEach(press);
 
 /* ---------- Random colors ---------- */
 let colors = Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
