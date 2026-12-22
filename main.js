@@ -99,7 +99,7 @@ document.querySelector('.colors').addEventListener('click', () => {
 	colors = {};
 	for (const n of [1, 2]) {
 		colors[`h${n}`] = between(0, 360);     // any hue at all
-		colors[`l${n}`] = between(0.6, 0.92);  // never too dark to see on this page
+		colors[`l${n}`] = between(0.64, 0.92); // light enough for the dark text on hovered buttons
 		colors[`k${n}`] = between(0.04, 0.29); // from pastel to vivid
 	}
 	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);

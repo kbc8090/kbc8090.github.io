@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://zerix.net/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Built to arrive in one trip: the styles live in this file, so the page can paint
-     from the HTML alone. The font and top picture start loading before anything else needs them. -->
+     from the HTML alone. The font starts loading before the text asks for it. -->
 <link rel="preload" href="fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -328,7 +328,7 @@ footer a:hover { color: var(--ink); }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=7" defer></script>
+<script src="main.js?v=8" defer></script>
 <!-- Loads the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
