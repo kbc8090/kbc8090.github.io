@@ -224,6 +224,7 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 <a class="btn" href="/">Go to the home page</a>
 <script>
 ${background.trim()}
+wake();
 </script>
 </body>
 </html>

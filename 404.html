@@ -424,6 +424,7 @@ if (!document.querySelector('article')) {
 	const sizes = new ResizeObserver(measure); // also runs once at the start
 	for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 }
+wake();
 </script>
 </body>
 </html>
