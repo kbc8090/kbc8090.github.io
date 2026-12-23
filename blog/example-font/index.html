@@ -269,15 +269,15 @@ a { color: inherit; }
 /* Dark, dim or light. The lit block slides to the one you pick. Its grey shows on any background, so it never
    blinks while the page changes under it. */
 .modes { position: relative; display: flex; flex: none; height: 32px; margin: 0 0 0 8px; padding: 0; border: 0; border-radius: 10px; background: #868ea024; }
-.modes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 36px; border-radius: 10px; background: #868ea070; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1); }
-.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); cursor: pointer; transition: color 0.2s; }
+.modes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 36px; border-radius: 10px; background: #868ea070; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); cursor: pointer; transition: color 0.15s; }
 .modes label:hover, .modes label:has(:checked) { color: var(--ink); }
 .modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .modes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .modes:has(:focus-visible)::before { outline: 2px solid var(--c1); outline-offset: 2px; }
 /* The page melts from one brightness into the other, while the switch itself just moves on */
 ::view-transition { pointer-events: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 .switching .modes { view-transition-name: modes; }
 ::view-transition-old(modes) { display: none; }
 ::view-transition-new(modes) { animation: none; }
@@ -490,7 +490,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	/* No room for three, so it only shows the one that is on, and a tap brings in the next (see main.js) */
 	.modes { width: 34px; height: 34px; margin-left: 4px; background: #868ea04d; }
 	.modes::before { inset: -8px -4px; width: auto; background: none; transform: none; /* more to tap on */ }
-	.modes label { position: absolute; inset: 0; width: auto; pointer-events: none; transition: color 0.2s, opacity 0.2s, transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1); }
+	.modes label { position: absolute; inset: 0; width: auto; pointer-events: none; transition: color 0.2s, opacity 0.2s, transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
 	.modes label:not(:has(:checked)) { opacity: 0; transform: translateX(14px); }
 	.modes label:has(~ label :checked) { transform: translateX(-14px); }
 	.modes .tip { display: none; }
@@ -629,7 +629,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=25" defer></script>
+<script src="/main.js?v=26" defer></script>
 <script src="/blog.js?v=f4d754b8" defer></script>
 <!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>

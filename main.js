@@ -164,8 +164,10 @@ addEventListener('pageshow', (e) => {
 const modes = document.querySelector('.modes');
 const modeChoices = [...modes.querySelectorAll('input')];
 let most; // the lightest that the page's two colors can get
+const slideTo = (choice) => modes.style.setProperty('--at', modeChoices.indexOf(choice));
 function setMode(choice) {
 	choice.checked = true;
+	slideTo(choice);
 	root.dataset.mode = choice.value;
 	most = css('--most');
 	colors = { ...colors }; // so the snake round the box mixes its colors again
@@ -175,6 +177,7 @@ modes.addEventListener('change', ({ target }) => {
 	try { localStorage.mode = target.value; } catch {} // blocked: it lasts until the next page
 	modes.classList.add('picked');
 	if (!document.startViewTransition || calm.matches) return setMode(target);
+	slideTo(target); // right away, while the browser still gets the melting ready
 	root.classList.add('switching');
 	const melt = document.startViewTransition(() => setMode(target));
 	switching = melt;
