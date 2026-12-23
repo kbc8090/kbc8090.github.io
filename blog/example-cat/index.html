@@ -82,6 +82,7 @@
 
 	--font: "Bricolage Grotesque";
 	--shade: 2px 2px 4px #000; /* for headings, the same as on the old site */
+	--small-shade: 1px 1px 2px #000; /* for all other light text: tighter, so small letters stay crisp */
 	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -119,7 +120,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; }
+body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; text-shadow: var(--small-shade); }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 h1, h2 { text-wrap: balance; }
 h1, h2, h3, .brand { text-shadow: var(--shade); }
@@ -128,7 +129,7 @@ ul { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; border-radius: 6px; }
-.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); text-shadow: none; border-radius: 8px; }
 .skip:focus { top: 12px; }
 
 /* ---------- Glow: the light behind the player, carried on down the page.
@@ -180,7 +181,7 @@ a { color: inherit; }
 /* The links fill with color like the other boxes, but only the section you are in has a box at rest */
 .menu .flood:not([aria-current]) { background: none; }
 .menu .flood::after { content: none; }
-.menu .flood { transition: color 0.14s 0.03s, box-shadow 0.22s; }
+.menu .flood { transition: color 0.14s 0.03s, text-shadow 0.14s 0.03s, box-shadow 0.22s; }
 .menu .flood::before { transition-duration: 0.28s; }
 /* Where you are: the glow of a pressed button, all the time */
 .menu [aria-current] { color: var(--ink); box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); }
@@ -211,6 +212,7 @@ a { color: inherit; }
 .colors:active circle:first-of-type { transform: translateX(4px); }
 .colors:active circle:last-of-type { transform: translateX(-4px); }
 .tip {
+	text-shadow: var(--small-shade);
 	position: absolute;
 	top: calc(100% + 16px);
 	right: 0;
@@ -239,11 +241,11 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .btn { padding: 12px 23px; border-radius: 12px; font-weight: 600; text-decoration: none; }
 /* The white one: its fill is an inset shadow, so on hover it empties from the middle and leaves a
    glowing outline (after Derek Morash, codepen.io/derekmorash/pen/XddZJY) */
-.solid { position: relative; isolation: isolate; overflow: hidden; color: var(--bg); box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 #fff0; transition: box-shadow 0.18s ease-in-out, color 0.18s ease-in-out; }
-.solid:hover, .solid:focus-visible { color: var(--ink); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
+.solid { position: relative; isolation: isolate; overflow: hidden; color: var(--bg); text-shadow: none; box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 #fff0; transition: 0.18s ease-in-out; transition-property: box-shadow, color, text-shadow; }
+.solid:hover, .solid:focus-visible { color: var(--ink); text-shadow: var(--small-shade); box-shadow: 0 0 10px 0 #ffffffa6 inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px #ffffff73; }
 /* The dark ones: color floods in from where the pointer enters and drains out where it leaves
    (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
-.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, box-shadow 0.35s; }
+.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, text-shadow 0.2s 0.05s, box-shadow 0.35s; }
 .flood::before {
 	content: "";
 	position: absolute;
@@ -261,12 +263,12 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
 /* Not on touch screens, where a tapped link would stay filled */
 @media (hover: hover) {
-	.flood:hover, .flood.landed { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover, .flood.landed { color: var(--bg); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 	.flood:hover::before, .flood.landed::before { transform: translate(-50%, -50%) scale(1); }
 }
 /* The page opened with the pointer already on it, so it is full from the start (see main.js) */
 .landed, .flood.landed, .flood.landed::before, .brand.landed span { transition: none; }
-.flood:focus-visible { color: var(--bg); box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+.flood:focus-visible { color: var(--bg); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 /* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
 .flood:active { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); transition-duration: 0.06s; transition-delay: 0s; }
@@ -448,7 +450,7 @@ footer { width: 100%; margin-top: 40px; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --title: oklch(0.89 calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
 .posts h2, .sheet h1 { color: var(--title); }
-.when { color: var(--date); font-size: 0.875rem; text-shadow: 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
+.when { color: var(--date); font-size: 0.875rem; text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
 .blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */

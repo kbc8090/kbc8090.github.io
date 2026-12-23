@@ -7,7 +7,7 @@ footer { width: 100%; margin-top: 40px; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --title: oklch(0.89 calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
 .posts h2, .sheet h1 { color: var(--title); }
-.when { color: var(--date); font-size: 0.875rem; text-shadow: 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
+.when { color: var(--date); font-size: 0.875rem; text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) 50%, transparent); }
 .blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */
