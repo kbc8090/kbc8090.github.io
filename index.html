@@ -185,7 +185,8 @@ a { color: inherit; }
 .menu .flood::after { content: none; }
 .menu .flood { transition: color 0.14s 0.03s, box-shadow 0.22s; }
 .menu .flood::before { transition-duration: 0.28s; }
-.menu [aria-current] { color: var(--ink); }
+/* Where you are: the glow of a pressed button, all the time */
+.menu [aria-current] { color: var(--ink); box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); }
 .menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 /* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
 .brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
