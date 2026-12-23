@@ -1,3 +1,4 @@
+// build.mjs also puts the parts about the background, by their titles, into the 404 page
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
@@ -446,6 +447,7 @@ if (!document.querySelector('article')) {
 	layer.className = 'snakes';
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
+	const floats = [...document.querySelectorAll('.menu, .fonts fieldset')]; // what lies on top of the page
 	const tips = [...document.querySelectorAll('.tip')];
 	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
@@ -515,7 +517,7 @@ if (!document.querySelector('article')) {
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
-		for (const el of [menu, fontList, ...tips.filter((tip) => getComputedStyle(tip).opacity > 0)]) {
+		for (const el of [...floats, ...tips.filter((tip) => getComputedStyle(tip).opacity > 0)]) {
 			const box = el.getBoundingClientRect();
 			hidden.push([box.left, box.top, box.right, box.bottom]);
 		}

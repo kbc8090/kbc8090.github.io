@@ -186,6 +186,18 @@ addEventListener("pageshow", (e) => {
 }
 
 :root { overflow-y: auto; transition: none; }
+/* ---------- Background grid ----------
+   Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
+
+/* The light that moves along it under the pointer. It lies behind the page, so cards and pictures cover it. */
+.spot { position: fixed; left: 0; top: 0; z-index: -1; image-rendering: pixelated; /* or its lines turn soft at zoom levels like 110% */ opacity: 0; transition: opacity 0.3s; will-change: transform; pointer-events: none; }
+.spot.on { opacity: 1; }
+[data-mode="light"] .spot { filter: invert(1); }
+
+/* The snakes that wander along it. They sit in front of the page and are cut away wherever
+   something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
+.snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
+.snakes i { position: absolute; }
 body {
 	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
 	display: grid; place-content: center; justify-items: center; gap: 20px;
@@ -203,6 +215,215 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 </head>
 <body>
 <h1>There’s no page here</h1>
-<a href="/">Go to the home page</a>
+<a class="btn" href="/">Go to the home page</a>
+<script>
+// build.mjs also puts the parts about the background, by their titles, into the 404 page
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const between = (a, b) => a + Math.random() * (b - a);
+const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
+const CELL = 28; // size of the background grid's squares, in pixels
+
+/* ---------- Faint light on the background grid, under the pointer ----------
+   Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
+   lines stay where they are while it moves over them, and most pointer moves cost nothing. */
+let shine = () => {};
+if (matchMedia('(any-hover: hover)').matches) {
+	const LINES = 0.15;  // brightness in the middle, of the grid lines
+	const FILL = 0.045;  // and of the squares
+	const RADIUS = 160;  // pixels
+	const REACH = Math.ceil(RADIUS / CELL); // squares on each side of the pointer's own
+	const SIZE = (REACH * 2 + 1) * CELL;
+	const spot = document.createElement('canvas');
+	spot.className = 'spot';
+	spot.setAttribute('aria-hidden', 'true');
+	let ratio, place;
+	const pixel = (n) => Math.round(n * CELL * ratio); // where the grid's line number n falls on the screen
+
+	const draw = (left, top) => {
+		spot.width = spot.height = Math.round(SIZE * ratio);
+		spot.style.width = `${spot.width / ratio}px`;
+		const pen = spot.getContext('2d');
+		pen.fillStyle = `rgb(255 255 255/${FILL})`;
+		pen.fillRect(0, 0, spot.width, spot.width);
+		pen.fillStyle = `rgb(255 255 255/${LINES})`;
+		const thick = Math.max(1, Math.ceil(ratio - 0.5)); // about a pixel of the page
+		for (let i = 0; i < SIZE / CELL; i++) {
+			pen.fillRect(pixel(left + i) - pixel(left), 0, thick, spot.width);
+			pen.fillRect(0, pixel(top + i) - pixel(top), spot.width, thick);
+		}
+		// Keep the middle and let the rest fade away
+		pen.globalCompositeOperation = 'destination-in';
+		const middle = spot.width / 2;
+		const fade = pen.createRadialGradient(middle, middle, 0, middle, middle, RADIUS * ratio);
+		for (let t = 0; t <= 1; t += 0.125) fade.addColorStop(t, `rgb(0 0 0/${(Math.cos(Math.PI * t) + 1) / 2})`);
+		pen.fillStyle = fade;
+		pen.fillRect(0, 0, spot.width, spot.width);
+	};
+
+	shine = (e, atOnce) => {
+		if (e.pointerType === 'touch') return;
+		const [left, top] = [e.clientX, e.clientY].map((n) => Math.floor(n / CELL) - REACH);
+		const next = `${left} ${top} ${devicePixelRatio}`;
+		if (next === place) return;
+		place = next;
+		// Drawn the first time, and after zooming or changing screens. Zoom levels where a square is not a
+		// whole number of pixels, such as 110%, need it at every square, as the lines are not evenly spaced.
+		if (ratio !== devicePixelRatio || CELL * ratio % 1) {
+			ratio = devicePixelRatio;
+			draw(left, top);
+		}
+		spot.style.transform = `translate(${pixel(left) / ratio}px,${pixel(top) / ratio}px)`;
+		if (!spot.isConnected) {
+			document.body.append(spot);
+			if (!atOnce) getComputedStyle(spot).opacity; // noticed while it is still dark, or it would not fade in
+		}
+		spot.classList.add('on');
+	};
+	addEventListener('pointermove', shine, { passive: true });
+	root.addEventListener('pointerleave', () => {
+		spot.classList.remove('on');
+		place = '';
+	});
+}
+
+/* ---------- One clock for everything that moves ----------
+   Both kinds of snake step together, so the screen is redrawn once per step and not twice.
+   It stops when the tab is hidden, and when nobody has touched the page for a while. */
+const FPS = 30;   // steps per second; more costs more
+const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
+const steps = [];
+let ticking = false, before = 0, touched = 0;
+function tick(now) {
+	if (calm.matches || document.hidden || now - touched > REST * 1000) {
+		ticking = false;
+		return;
+	}
+	const dt = Math.min(Math.max(now - before, 0) / 1000, 0.1); // never backwards, and no leaps after a pause
+	before = now;
+	for (const step of steps) step(now, dt);
+	// Not on every frame: fast screens would redraw far more often than anyone can see
+	setTimeout(() => requestAnimationFrame(tick), 1000 / FPS - 8);
+}
+function wake() {
+	touched = performance.now();
+	if (ticking || !steps.length || calm.matches || document.hidden) return;
+	ticking = true;
+	before = touched;
+	requestAnimationFrame(tick);
+}
+for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
+document.addEventListener('visibilitychange', wake);
+calm.addEventListener('change', wake);
+
+/* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
+if (!document.querySelector('article')) {
+	const FAINT = 0.18;      // brightness at the head; lower is fainter
+	const SPEED = [70, 130]; // pixels per second, slowest and fastest
+	const LENGTH = [280, 620]; // pixels, shortest and longest
+	const TURN = 0.2;        // chance of turning at each crossing
+	const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+	const layer = document.createElement('div');
+	layer.className = 'snakes';
+	layer.setAttribute('aria-hidden', 'true');
+	document.body.append(layer);
+	const floats = [...document.querySelectorAll('.menu, .fonts fieldset')]; // what lies on top of the page
+	const tips = [...document.querySelectorAll('.tip')];
+	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
+	const lines = []; // the elements, reused from step to step
+	let cols, rows, covers = [], snakes = [];
+
+	const hatch = (anywhere) => {
+		const dir = Math.floor(Math.random() * 4);
+		const [dx, dy] = DIRS[dir];
+		let x = Math.floor(Math.random() * (cols + 1));
+		let y = Math.floor(Math.random() * (rows + 1));
+		if (!anywhere) { // come in from the edge it is facing away from
+			if (dx) x = dx > 0 ? -1 : cols + 1;
+			else y = dy > 0 ? -1 : rows + 1;
+		}
+		return { dir, trail: [[x, y]], step: 0, length: between(...LENGTH) / CELL, speed: between(...SPEED) / CELL }; // in cells
+	};
+
+	const move = (s, dt) => {
+		s.step += s.speed * dt;
+		while (s.step >= 1) {
+			s.step -= 1;
+			const [x, y] = s.trail[0];
+			const [dx, dy] = DIRS[s.dir];
+			s.trail.unshift([x + dx, y + dy]);
+			s.trail.length = Math.min(s.trail.length, Math.ceil(s.length) + 2);
+			if (Math.random() < TURN) s.dir = (s.dir + (Math.random() < 0.5 ? 1 : 3)) % 4;
+		}
+		return s.trail.some(([x, y]) => x >= -1 && y >= -1 && x <= cols + 1 && y <= rows + 1);
+	};
+
+	// Where those are on the page. Measured only when something changes size.
+	const measure = () => {
+		cols = Math.ceil(root.clientWidth / CELL);
+		rows = Math.ceil(innerHeight / CELL);
+		const count = Math.max(3, Math.min(10, Math.round((root.clientWidth * innerHeight) / 190000)));
+		while (snakes.length < count) snakes.push(hatch(true));
+		snakes.length = count;
+		covers = blocks.map((el) => {
+			const box = el.getBoundingClientRect();
+			return [box.left, box.top + scrollY, box.right, box.bottom + scrollY];
+		});
+	};
+
+	let used;
+	const put = (left, top, width, height, light) => {
+		const css = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:color-mix(in srgb,var(--gleam) ${light * 100}%,transparent)`;
+		const line = lines[used] ??= layer.appendChild(document.createElement('i'));
+		if (line.css !== css) line.style.cssText = line.css = css; // most pieces are the same as last time
+		used++;
+	};
+	// One straight piece, minus whatever is covered
+	const piece = (ax, ay, bx, by, light, hidden) => {
+		const flat = ay === by;
+		const [x, y] = [Math.min(ax, bx), Math.min(ay, by)].map((n) => Math.round(n * CELL));
+		const at = flat ? y : x;
+		let spans = [flat ? [x, Math.round(Math.max(ax, bx) * CELL)] : [y, Math.round(Math.max(ay, by) * CELL)]];
+		for (const [left, top, right, bottom] of hidden) {
+			const [near, far, from, to] = flat ? [top, bottom, left, right] : [left, right, top, bottom];
+			if (at < near - 1 || at >= far) continue;
+			spans = spans.flatMap(([a, b]) => [[a, Math.min(b, from)], [Math.max(a, to), b]]).filter(([a, b]) => b > a);
+		}
+		for (const [a, b] of spans) flat ? put(a, at, b - a, 1, light) : put(at, a, 1, b - a, light);
+	};
+
+	steps.push((now, dt) => {
+		if (root.classList.contains('reading')) return; // a post was opened from the list
+		const hidden = covers
+			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
+			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
+		for (const el of [...floats, ...tips.filter((tip) => getComputedStyle(tip).opacity > 0)]) {
+			const box = el.getBoundingClientRect();
+			hidden.push([box.left, box.top, box.right, box.bottom]);
+		}
+		used = 0;
+		snakes = snakes.map((s) => (move(s, dt) ? s : hatch(false)));
+		for (const s of snakes) {
+			const [dx, dy] = DIRS[s.dir];
+			const [hx, hy] = s.trail[0];
+			const path = [[hx + dx * s.step, hy + dy * s.step], ...s.trail];
+			for (let i = 0, gone = 0; i < path.length - 1 && gone < s.length; i++) {
+				const [ax, ay] = path[i];
+				const [bx, by] = path[i + 1];
+				const full = Math.abs(bx - ax) + Math.abs(by - ay);
+				if (!full) continue;
+				const part = Math.min(full, s.length - gone);
+				// Fades in small steps, too fine to see, so a piece only changes now and then
+				const light = Math.round(FAINT * (1 - (gone + part / 2) / s.length) * 80) / 80;
+				if (light) piece(ax, ay, ax + (bx - ax) * (part / full), ay + (by - ay) * (part / full), light, hidden);
+				gone += part;
+			}
+		}
+		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
+	});
+	const sizes = new ResizeObserver(measure); // also runs once at the start
+	for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
+}
+</script>
 </body>
 </html>

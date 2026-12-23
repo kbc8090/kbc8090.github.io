@@ -22,9 +22,13 @@ const fromBlog = (html) => html
 	.replace(/(<a [^>]*href=")(?![/#]|\w+:)/g, '$1/');
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
 const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
+const grid = take(/\/\* -{10} Background grid[^]*?(?=\/\* -{10} Floating menu)/); // how the light and the snakes look
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
+const parts = readFileSync('main.js', 'utf8').split(/\n(?=\/\* -{10} )/);
+const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${title}`)) ?? stop(`build.mjs could not find the part "${title}" in main.js`);
+const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
@@ -191,6 +195,7 @@ addEventListener("pageshow", (e) => {
 </script>
 <style>${looks}
 :root { overflow-y: auto; transition: none; }
+${grid.trim()}
 body {
 	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
 	display: grid; place-content: center; justify-items: center; gap: 20px;
@@ -208,7 +213,10 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 </head>
 <body>
 <h1>There’s no page here</h1>
-<a href="/">Go to the home page</a>
+<a class="btn" href="/">Go to the home page</a>
+<script>
+${background.trim()}
+</script>
 </body>
 </html>
 `);
