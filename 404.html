@@ -6,17 +6,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
-<script>try { document.documentElement.dataset.mode = localStorage.mode || "dim"; } catch {}</script>
+<!-- Written by build.mjs, so make changes there -->
+<script>
+const pick = () => { try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {} };
+pick();
+// Again when someone comes Back after picking something else. main.js says why the colors need more than that.
+let rolled;
+addEventListener("pagehide", () => { try { rolled = localStorage.rolled; } catch {} });
+addEventListener("pageshow", (e) => {
+	if (!e.persisted) return;
+	try { if (localStorage.rolled !== rolled) sessionStorage.colors = localStorage.rolled; } catch {}
+	pick();
+});
+</script>
 <style>
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-v2.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
-:root { color-scheme: dark; --bg: #08090c; --ink: #f1f3f7; --shade: 2px 2px 4px #000; font-family: "Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-[data-mode="dim"] { --bg: #1b1f28; --shade: 2px 2px 4px #000a; }
-[data-mode="light"] { color-scheme: light; --bg: #f2f4f8; --ink: #141824; --shade: 1px 2px 4px #1d274038; }
-body { box-sizing: border-box; margin: 0; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 24px; background: radial-gradient(60vmax 40vmax at 30% 40%, #0fb8a52e, transparent), radial-gradient(60vmax 40vmax at 70% 60%, #8a3dff30, transparent), var(--bg); color: var(--ink); text-align: center; }
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("/fonts/bricolage-v2.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+/* The other fonts in the picker. Each is only fetched once someone picks it or opens the list, and is
+   scaled to run as wide as the first, so nothing moves about much and the menu always fits. */
+@font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
+@font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "Rubik"; src: url("/fonts/rubik.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Saira"; src: url("/fonts/saira.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 101%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Onest"; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "Varela Round"; src: url("/fonts/varela-round.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+/* Arial, stretched to take up the same room, for the instant before the font arrives */
+@font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
+
+/* Registered so the browser can glide from one hue to the next */
+@property --h1 { syntax: "<number>"; inherits: true; initial-value: 184; }
+@property --h2 { syntax: "<number>"; inherits: true; initial-value: 298; }
+@property --l1 { syntax: "<number>"; inherits: true; initial-value: 0.82; }
+@property --l2 { syntax: "<number>"; inherits: true; initial-value: 0.65; }
+@property --k1 { syntax: "<number>"; inherits: true; initial-value: 0.15; }
+@property --k2 { syntax: "<number>"; inherits: true; initial-value: 0.21; }
+
+:root {
+	color-scheme: dark;
+	/* Dark. Dim, which a first visit starts with, and light set the same things below. */
+	--at: 0; /* the place in the switch */
+	--bg: #08090c;
+	--panel: #10131a;
+	--pane: #10131ad0; /* the panel color, slightly see-through */
+	--glass: #262b38b8; /* the menu */
+	--boxed: #0d1017e6;
+	--float: #1a1e27; /* what opens on top of the page */
+	--sheet: #171c26a6; /* blog posts, and the code in them */
+	--well: #06070a99;
+	--ink: #f1f3f7;
+	--text: #dde1ea; /* for long texts */
+	--soft: #aeb6c4;
+	--gleam: #fff; /* light lines and highlights; dark ones in light mode */
+	--cast: #000; /* shadows of boxes */
+	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
+	--small-shade: 1px 1px 3px #000; /* and everything else */
+	--haze: 1; /* strength of the background glow */
+	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lift: 1; /* how much lighter its colors are than on black */
+	--halo: 50%; /* and of the glow around dates */
+	--most: 1; /* the lightest that the two colors below can get */
+	--title: 0.89; /* lightness of the titles in the blog */
+	--track: 0.165; /* and of the scrollbar's track */
+	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
+	   The button in the menu rolls new ones. */
+	--h1: 184; --l1: 0.82; --k1: 0.15;
+	--h2: 298; --l2: 0.65; --k2: 0.21;
+	--c1: oklch(min(var(--l1), var(--most)) var(--k1) var(--h1));
+	--c2: oklch(min(var(--l2), var(--most)) var(--k2) var(--h2));
+	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
+	--on: #08090c; /* text on the two colors */
+	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
+	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
+	--mid: color-mix(in oklch, var(--c1), var(--c2));
+	--bar: color-mix(in oklab, var(--c1) 78%, #000);
+	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	transition: 0.7s ease;
+	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
+
+	--font: "Bricolage Grotesque";
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
+	scroll-behavior: smooth;
+	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
+	scroll-padding-top: 50px;
+}
+
+[data-mode="dim"] {
+	--at: 1;
+	--bg: #1b1f28;
+	--panel: #252a35;
+	--pane: #272c38d0;
+	--glass: #3b4252b8;
+	--boxed: #232833e6;
+	--float: #2f3543;
+	--sheet: #2b313ea6;
+	--well: #14171e99;
+	--ink: #eceff5;
+	--soft: #b7bfcd;
+	--cast: #0009;
+	--shade: 2px 2px 4px #000a;
+	--small-shade: 1px 1px 2px #000a;
+	--haze: 0.8;
+	--hero-haze: 0.8;
+	--track: 0.25;
+}
+[data-mode="light"] {
+	color-scheme: light;
+	--at: 2;
+	--bg: #f2f4f8;
+	--panel: #fff;
+	--pane: #ffffffb8;
+	--glass: #fafbffdb; /* the pictures are dark, so little of them may show through */
+	--boxed: #ffffffe6;
+	--float: #fff;
+	--sheet: #ffffffb3;
+	--well: #e6eaf199;
+	--ink: #141824;
+	--text: #262c3a;
+	--soft: #3f4757;
+	--gleam: #1d2740;
+	--cast: #2b3a5e59;
+	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
+	--small-shade: 0 1px 2px #1d274026;
+	--haze: 2.2; /* white swallows color, so there is more of it here */
+	--hero-haze: 1.25;
+	--lift: 1.2;
+	--halo: 20%;
+	--most: 0.6;
+	--title: 0.36;
+	--track: 0.93;
+}
+
+[data-font="bricolage"] { --font: "Bricolage Grotesque"; }
+[data-font="invention"] { --font: "Invention"; }
+[data-font="golos"] { --font: "Golos Text"; }
+[data-font="google-sans"] { --font: "Google Sans"; }
+[data-font="figtree"] { --font: "Figtree"; }
+[data-font="inter"] { --font: "Inter"; }
+[data-font="ubuntu"] { --font: "Ubuntu Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="recursive"] { --font: "Recursive"; }
+[data-font="rubik"] { --font: "Rubik"; }
+[data-font="saira"] { --font: "Saira"; }
+[data-font="fira-sans"] { --font: "Fira Sans"; }
+[data-font="onest"] { --font: "Onest"; }
+[data-font="varela-round"] { --font: "Varela Round"; font-synthesis: weight; /* it has no bold of its own */ }
+[data-font="poppins"] { --font: "Poppins"; }
+[data-font="ibm-plex-sans"] { --font: "IBM Plex Sans"; }
+:root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
+
+/* Older Safari does not know scrollbar-color */
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar { width: 14px; background: var(--groove); }
+	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
+}
+
+:root { overflow-y: auto; transition: none; }
+body {
+	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
+	display: grid; place-content: center; justify-items: center; gap: 20px;
+	background:
+		radial-gradient(60vmax 40vmax at 30% 40%, color-mix(in srgb, var(--g1) calc(var(--haze) * 18%), transparent), transparent),
+		radial-gradient(60vmax 40vmax at 70% 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 19%), transparent), transparent),
+		var(--bg);
+	color: var(--ink); text-align: center;
+}
 h1 { margin: 0; font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; text-shadow: var(--shade); }
 a { padding: 12px 22px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
 a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
-:focus-visible { outline: 2px solid #27e0c4; outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; }
 </style>
 </head>
 <body>

@@ -176,9 +176,6 @@ ${listed.map(({ title, path, day, html }) => `<item>
 `).join('')}</channel>
 </rss>
 `);
-<<<<<<< ours
-console.log(`Blog built: ${listed.length} post${listed.length === 1 ? '' : 's'}${posts.length > listed.length ? ` and ${posts.length - listed.length} draft${posts.length - listed.length === 1 ? '' : 's'}` : ''}.`);
-=======
 writeFileSync('404.html', `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>
@@ -188,10 +185,20 @@ writeFileSync('404.html', `<!DOCTYPE html>
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
 <!-- Written by build.mjs, so make changes there -->
-${pickFont}
-<script>addEventListener("pageshow", (e) => e.persisted && location.reload()); // back here after picking something else</script>
+<script>
+const pick = () => { ${pickFont.replace(/<\/?script>/g, '')} };
+pick();
+// Again when someone comes Back after picking something else. main.js says why the colors need more than that.
+let rolled;
+addEventListener("pagehide", () => { try { rolled = localStorage.rolled; } catch {} });
+addEventListener("pageshow", (e) => {
+	if (!e.persisted) return;
+	try { if (localStorage.rolled !== rolled) sessionStorage.colors = localStorage.rolled; } catch {}
+	pick();
+});
+</script>
 <style>${looks}
-:root { overflow-y: auto; }
+:root { overflow-y: auto; transition: none; }
 body {
 	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
 	display: grid; place-content: center; justify-items: center; gap: 20px;
@@ -213,5 +220,4 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 </body>
 </html>
 `);
-console.log(`Blog built: ${posts.length} post${posts.length === 1 ? '' : 's'}.`);
->>>>>>> theirs
+console.log(`Blog built: ${listed.length} post${listed.length === 1 ? '' : 's'}${posts.length > listed.length ? ` and ${posts.length - listed.length} draft${posts.length - listed.length === 1 ? '' : 's'}` : ''}.`);
