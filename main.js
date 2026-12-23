@@ -159,7 +159,8 @@ addEventListener('pageshow', (e) => {
 	savedColors();
 });
 
-/* ---------- Dark, dim or light ---------- */
+/* ---------- Dark, dim or light ----------
+   Remembered in localStorage: like a cookie, but it stays in the browser. */
 const modes = document.querySelector('.modes');
 const modeChoices = [...modes.querySelectorAll('input')];
 let most; // the lightest that the page's two colors can get
@@ -193,7 +194,7 @@ modes.addEventListener('click', (e) => {
 function savedMode() {
 	let name;
 	try { name = localStorage.mode; } catch {}
-	setMode(modeChoices.find((choice) => choice.value === name) ?? modeChoices[0]);
+	setMode(modeChoices.find((choice) => choice.value === name) ?? modeChoices[1]); // dim, for a first visit
 }
 savedMode();
 addEventListener('storage', savedMode);
