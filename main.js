@@ -159,6 +159,47 @@ addEventListener('pageshow', (e) => {
 	savedColors();
 });
 
+/* ---------- Dark, dim or light ---------- */
+const modes = document.querySelector('.modes');
+const modeChoices = [...modes.querySelectorAll('input')];
+let most; // the lightest that the page's two colors can get
+function setMode(choice) {
+	choice.checked = true;
+	root.dataset.mode = choice.value;
+	most = css('--most');
+	colors = { ...colors }; // so the snake round the box mixes its colors again
+	document.querySelector('[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim(); // the bars around it on a phone
+}
+modes.addEventListener('change', ({ target }) => {
+	try { localStorage.mode = target.value; } catch {} // blocked: it lasts until the next page
+	modes.classList.add('picked');
+	if (!document.startViewTransition || calm.matches) return setMode(target);
+	root.classList.add('switching');
+	const melt = document.startViewTransition(() => setMode(target));
+	switching = melt;
+	melt.finished.finally(() => switching === melt && root.classList.remove('switching')); // or another one has started
+});
+modes.addEventListener('pointerleave', ({ clientX: x, clientY: y }) => {
+	const box = modes.getBoundingClientRect();
+	const still = x > box.left && x < box.right && y > box.top && y < box.bottom; // the melting page only got in between
+	if (!still) modes.classList.remove('picked');
+});
+let switching;
+// On a phone, a tap goes on to the next one: only that lands on the switch itself instead of a choice
+modes.addEventListener('click', (e) => {
+	if (e.target === modes) modeChoices[(modeChoices.findIndex((choice) => choice.checked) + 1) % modeChoices.length].click();
+});
+// Also for pages that were already open, or loaded ahead of time, when it was picked
+function savedMode() {
+	let name;
+	try { name = localStorage.mode; } catch {}
+	setMode(modeChoices.find((choice) => choice.value === name) ?? modeChoices[0]);
+}
+savedMode();
+addEventListener('storage', savedMode);
+addEventListener('pageshow', (e) => e.persisted && savedMode());
+document.addEventListener('prerenderingchange', savedMode);
+
 /* ---------- Font picker ---------- */
 const fonts = document.querySelector('.fonts');
 const fontList = fonts.querySelector('fieldset');
@@ -401,7 +442,7 @@ if (!document.querySelector('article')) {
 	layer.className = 'snakes';
 	layer.setAttribute('aria-hidden', 'true');
 	document.body.append(layer);
-	const tip = document.querySelector('.tip');
+	const tips = [...document.querySelectorAll('.tip')];
 	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
@@ -446,7 +487,7 @@ if (!document.querySelector('article')) {
 
 	let used;
 	const put = (left, top, width, height, light) => {
-		const css = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:rgb(255 255 255/${light})`;
+		const css = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:color-mix(in srgb,var(--gleam) ${light * 100}%,transparent)`;
 		const line = lines[used] ??= layer.appendChild(document.createElement('i'));
 		if (line.css !== css) line.style.cssText = line.css = css; // most pieces are the same as last time
 		used++;
@@ -470,7 +511,7 @@ if (!document.querySelector('article')) {
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
-		for (const el of getComputedStyle(tip).opacity > 0 ? [menu, fontList, tip] : [menu, fontList]) {
+		for (const el of [menu, fontList, ...tips.filter((tip) => getComputedStyle(tip).opacity > 0)]) {
 			const box = el.getBoundingClientRect();
 			hidden.push([box.left, box.top, box.right, box.bottom]);
 		}
@@ -508,10 +549,12 @@ if (document.querySelector('.track')) {
 	const box = track.parentElement;
 	// First color at the head, second at the tail, passing through the hues between
 	const mix = (t, alpha) => {
-		const { h1, l1, k1, h2, l2, k2 } = colors;
+		const { h1, k1, h2, k2 } = colors;
+		const [l1, l2] = [colors.l1, colors.l2].map((l) => Math.min(l, most));
 		const turn = ((h2 - h1 + 540) % 360) - 180; // the short way round the color wheel
 		return `oklch(${l1 + (l2 - l1) * t} ${k1 + (k2 - k1) * t} ${h1 + turn * t} / ${alpha})`;
 	};
+	const hot = (alpha) => (most < 1 ? mix(0, alpha) : `rgba(255,255,255,${alpha})`); // white would not show on a light page
 	const points = []; // every pixel the tail lies on, head first
 	let shades, mixed; // the tail's colors, and the set of colors they were mixed from
 	let w, h, r, edge, around, ratio, head = 0, seen = false;
@@ -578,14 +621,14 @@ if (document.querySelector('.track')) {
 		// The spark: white hot for the last few pixels, inside a glow that flickers a little
 		pen.lineWidth = 1.5;
 		for (let d = 0; d < 32; d += 4) {
-			pen.strokeStyle = `rgba(255,255,255,${1 - 0.78 ** (8 - d / 4)})`;
+			pen.strokeStyle = hot(1 - 0.78 ** (8 - d / 4));
 			line(d, 4);
 		}
 		const flicker = 0.85 + 0.1 * Math.sin(now / 90) + 0.05 * Math.sin(now / 37);
 		const [x, y] = points[0];
 		const glow = pen.createRadialGradient(x, y, 0, x, y, SPARK);
-		glow.addColorStop(0, `rgba(255,255,255,${0.95 * flicker})`);
-		glow.addColorStop(0.09, `rgba(255,255,255,${0.7 * flicker})`);
+		glow.addColorStop(0, hot(0.95 * flicker));
+		glow.addColorStop(0.09, hot(0.7 * flicker));
 		glow.addColorStop(0.2, mix(0, 0.34 * flicker));
 		glow.addColorStop(0.5, mix(0, 0.09 * flicker));
 		glow.addColorStop(1, mix(0, 0));
