@@ -121,8 +121,10 @@ function flood(el) {
 document.querySelectorAll('.flood').forEach(flood);
 document.querySelectorAll('.solid').forEach(press);
 
-/* ---------- Random colors ---------- */
-let colors = Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
+/* ---------- Random colors ----------
+   They last until the tab is closed. The next page puts them on before it is drawn, at the top of index.html. */
+const pageColors = () => Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
+let colors = pageColors();
 document.querySelector('.colors').addEventListener('click', () => {
 	colors = {};
 	for (const n of [1, 2]) {
@@ -131,6 +133,26 @@ document.querySelector('.colors').addEventListener('click', () => {
 		colors[`k${n}`] = between(0.04, 0.29); // from pastel to vivid
 	}
 	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
+	try { localStorage.rolled = sessionStorage.colors = root.style.cssText; } catch {} // blocked: they last until the next page
+});
+// For pages that were already open, or loaded ahead of time, when they were rolled
+function savedColors() {
+	let saved;
+	try { saved = sessionStorage.colors ?? ''; } catch { return; }
+	if (saved === root.style.cssText) return;
+	root.style.cssText = `${saved}; transition: none`; // at once, without the fade
+	colors = pageColors();
+	root.style.transition = '';
+}
+document.addEventListener('prerenderingchange', savedColors);
+// Firefox shows a page it kept for the Back button an old copy of sessionStorage. So the newest colors are noted in
+// localStorage too, only for such a page to see that they changed while it was away. A new visit never reads that.
+let rolled;
+addEventListener('pagehide', () => { try { rolled = localStorage.rolled; } catch {} });
+addEventListener('pageshow', (e) => {
+	if (!e.persisted) return;
+	try { if (localStorage.rolled !== rolled) sessionStorage.colors = localStorage.rolled; } catch {}
+	savedColors();
 });
 
 /* ---------- Font picker ---------- */
