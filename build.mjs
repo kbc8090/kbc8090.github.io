@@ -1,4 +1,5 @@
 // Turns every text file in posts/ into a finished page in blog/, plus the list of posts and the RSS feed.
+// Also writes 404.html, the page for addresses that do not exist.
 // Cloudflare runs this on each push. To try it here: npm install, then npm run build.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ const fromBlog = (html) => html
 	.replace(/(<a [^>]*href=")#/g, '$1/#')
 	.replace(/(<a [^>]*href=")(?![/#]|\w+:)/g, '$1/');
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
+const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
@@ -174,4 +176,42 @@ ${listed.map(({ title, path, day, html }) => `<item>
 `).join('')}</channel>
 </rss>
 `);
+<<<<<<< ours
 console.log(`Blog built: ${listed.length} post${listed.length === 1 ? '' : 's'}${posts.length > listed.length ? ` and ${posts.length - listed.length} draft${posts.length - listed.length === 1 ? '' : 's'}` : ''}.`);
+=======
+writeFileSync('404.html', `<!DOCTYPE html>
+<html lang="en" data-mode="dim">
+<head>
+<meta charset="utf-8">
+<title>Page not found, zerix.net</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png" type="image/png">
+<!-- Written by build.mjs, so make changes there -->
+${pickFont}
+<script>addEventListener("pageshow", (e) => e.persisted && location.reload()); // back here after picking something else</script>
+<style>${looks}
+:root { overflow-y: auto; }
+body {
+	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
+	display: grid; place-content: center; justify-items: center; gap: 20px;
+	background:
+		radial-gradient(60vmax 40vmax at 30% 40%, color-mix(in srgb, var(--g1) calc(var(--haze) * 18%), transparent), transparent),
+		radial-gradient(60vmax 40vmax at 70% 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 19%), transparent), transparent),
+		var(--bg);
+	color: var(--ink); text-align: center;
+}
+h1 { margin: 0; font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; text-shadow: var(--shade); }
+a { padding: 12px 22px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<h1>There’s no page here</h1>
+<a href="/">Go to the home page</a>
+</body>
+</html>
+`);
+console.log(`Blog built: ${posts.length} post${posts.length === 1 ? '' : 's'}.`);
+>>>>>>> theirs
