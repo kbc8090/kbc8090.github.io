@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
-<script>try { document.documentElement.dataset.font = localStorage.font || "bricolage"; } catch {}</script>
+<script>try { const root = document.documentElement; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -523,7 +523,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=19" defer></script>
+<script src="/main.js?v=20" defer></script>
 <script src="/blog.js?v=86edcd01" defer></script>
 <!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>

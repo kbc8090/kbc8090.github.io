@@ -18,8 +18,8 @@
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
 <link rel="icon" href="favicon.png" type="image/png">
-<!-- The font picked at the bottom of the page, if any, before anything is drawn -->
-<script>try { document.documentElement.dataset.font = localStorage.font || "bricolage"; } catch {}</script>
+<!-- The font picked at the bottom of the page and the random colors, if any, before anything is drawn -->
+<script>try { const root = document.documentElement; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -442,7 +442,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=19" defer></script>
+<script src="main.js?v=20" defer></script>
 <!-- Loads the blog or the old site in the background when someone is about to click it -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/blog/*","/old/*"]},"eagerness":"moderate"}]}</script>
 </head>

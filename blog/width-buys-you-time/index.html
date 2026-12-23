@@ -17,7 +17,7 @@
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
-<script>try { document.documentElement.dataset.font = localStorage.font || "bricolage"; } catch {}</script>
+<script>try { const root = document.documentElement; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -524,7 +524,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=19" defer></script>
+<script src="/main.js?v=20" defer></script>
 <script src="/blog.js?v=86edcd01" defer></script>
 <style data-golf>/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
 .golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
