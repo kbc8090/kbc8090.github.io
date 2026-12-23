@@ -33,13 +33,13 @@ const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' hr
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
 
 const page = ({ title, about, path, type, main, draft }) => `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="dim">
 <head>
 <meta charset="utf-8">
 <title>zerix.net - ${title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${about}">
-<meta name="theme-color" content="#08090c">
+<meta name="theme-color" content="#1b1f28">
 ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${SITE}${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${about}">

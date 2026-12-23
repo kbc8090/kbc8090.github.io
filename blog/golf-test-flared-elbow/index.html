@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="dim">
 <head>
 <meta charset="utf-8">
 <title>zerix.net - The right elbow that flies away</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="This is a second test of the 3D golfer. The words are only here to fill the page; yours go in their place.">
-<meta name="theme-color" content="#08090c">
+<meta name="theme-color" content="#1b1f28">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://zerix.net/blog/golf-test-flared-elbow/">
 <meta property="og:title" content="The right elbow that flies away">
@@ -17,7 +17,7 @@
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
-<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dark"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
+<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -60,7 +60,7 @@
 
 :root {
 	color-scheme: dark;
-	/* Dark. Dim and light, below, set the same things. */
+	/* Dark. Dim, which a first visit starts with, and light set the same things below. */
 	--at: 0; /* the place in the switch */
 	--bg: #08090c;
 	--panel: #10131a;
@@ -78,6 +78,8 @@
 	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
 	--small-shade: 1px 1px 3px #000; /* and everything else */
 	--haze: 1; /* strength of the background glow */
+	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lift: 1; /* how much lighter its colors are than on black */
 	--halo: 50%; /* and of the glow around dates */
 	--most: 1; /* the lightest that the two colors below can get */
 	--title: 0.89; /* lightness of the titles in the blog */
@@ -91,8 +93,8 @@
 	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
 	--on: #08090c; /* text on the two colors */
 	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
-	--g1: oklch(calc(var(--l1) * 0.8) calc(var(--k1) * 1.23) var(--h1));
-	--g2: oklch(calc(var(--l2) * 0.84) calc(var(--k2) * 1.2) var(--h2));
+	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
 	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
@@ -128,6 +130,7 @@
 	--shade: 2px 2px 4px #000a;
 	--small-shade: 1px 1px 2px #000a;
 	--haze: 0.8;
+	--hero-haze: 0.8;
 	--track: 0.25;
 }
 [data-mode="light"] {
@@ -143,12 +146,14 @@
 	--well: #e6eaf199;
 	--ink: #141824;
 	--text: #262c3a;
-	--soft: #4d5667;
+	--soft: #3f4757;
 	--gleam: #1d2740;
 	--cast: #2b3a5e59;
 	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
 	--small-shade: 0 1px 2px #1d274026;
-	--haze: 0.7;
+	--haze: 2.2; /* white swallows color, so there is more of it here */
+	--hero-haze: 1.25;
+	--lift: 1.2;
 	--halo: 20%;
 	--most: 0.6;
 	--title: 0.36;
@@ -202,10 +207,9 @@ a { color: inherit; }
 	z-index: -1;
 	background:
 		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
-		radial-gradient(closest-side, color-mix(in srgb, var(--g1) 22.0%, transparent), color-mix(in srgb, var(--g1) 13.6%, transparent) 30%, color-mix(in srgb, var(--g1) 5.3%, transparent) 60%, color-mix(in srgb, var(--g1) 1.3%, transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
-		radial-gradient(closest-side, color-mix(in srgb, var(--g2) 20.1%, transparent), color-mix(in srgb, var(--g2) 12.5%, transparent) 30%, color-mix(in srgb, var(--g2) 4.8%, transparent) 60%, color-mix(in srgb, var(--g2) 1.2%, transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
+		radial-gradient(closest-side, color-mix(in srgb, var(--g1) calc(var(--haze) * 22.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--haze) * 13.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--haze) * 5.3%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--haze) * 1.3%), transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
+		radial-gradient(closest-side, color-mix(in srgb, var(--g2) calc(var(--haze) * 20.1%), transparent), color-mix(in srgb, var(--g2) calc(var(--haze) * 12.5%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--haze) * 4.8%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 1.2%), transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
 	pointer-events: none;
-	opacity: var(--haze);
 	animation: glow 1s ease-out;
 }
 @keyframes glow { from { opacity: 0; } }
@@ -370,11 +374,10 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 	position: absolute;
 	inset: -26% -36%;
 	z-index: -1;
-	opacity: var(--haze);
 	background:
-		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) 51.0%, transparent), color-mix(in srgb, var(--g1) 31.6%, transparent) 30%, color-mix(in srgb, var(--g1) 12.2%, transparent) 60%, color-mix(in srgb, var(--g1) 3.1%, transparent) 82%, transparent),
-		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) 34.0%, transparent), color-mix(in srgb, var(--mid) 21.1%, transparent) 30%, color-mix(in srgb, var(--mid) 8.2%, transparent) 60%, color-mix(in srgb, var(--mid) 2.0%, transparent) 82%, transparent),
-		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) 41.7%, transparent), color-mix(in srgb, var(--g2) 25.9%, transparent) 30%, color-mix(in srgb, var(--g2) 10.0%, transparent) 60%, color-mix(in srgb, var(--g2) 2.5%, transparent) 82%, transparent);
+		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 51.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 31.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 12.2%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 3.1%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 34.0%), transparent), color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 21.1%), transparent) 30%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 8.2%), transparent) 60%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 2.0%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 41.7%), transparent), color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 25.9%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 10.0%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 2.5%), transparent) 82%, transparent);
 }
 .hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 
@@ -627,7 +630,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=23" defer></script>
+<script src="/main.js?v=25" defer></script>
 <script src="/blog.js?v=86edcd01" defer></script>
 <style data-golf>/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
 .golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
@@ -686,8 +689,8 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 		<a class="flood" style="--i:7" href="/blog/" aria-current="page">Blog</a>
 		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
 		<fieldset class="modes" aria-label="Brightness">
-			<label><input type="radio" name="mode" value="dark" aria-label="Dark" checked><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7 7 0 0 1 7.9 3.4a7 7 0 1 0 8.7 8.7Z"/></svg><span class="tip" aria-hidden="true">Dark</span></label>
-			<label><input type="radio" name="mode" value="dim" aria-label="Dim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15h16M5.6 14.8a4.4 4.4 0 0 1 8.8 0M10 4.2v2.2M3.4 7.8l1.6 1.5M16.6 7.8l-1.6 1.5"/></svg><span class="tip" aria-hidden="true">Dim</span></label>
+			<label><input type="radio" name="mode" value="dark" aria-label="Dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7 7 0 0 1 7.9 3.4a7 7 0 1 0 8.7 8.7Z"/></svg><span class="tip" aria-hidden="true">Dark</span></label>
+			<label><input type="radio" name="mode" value="dim" aria-label="Dim" checked><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15h16M5.6 14.8a4.4 4.4 0 0 1 8.8 0M10 4.2v2.2M3.4 7.8l1.6 1.5M16.6 7.8l-1.6 1.5"/></svg><span class="tip" aria-hidden="true">Dim</span></label>
 			<label><input type="radio" name="mode" value="light" aria-label="Light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3"/></svg><span class="tip" aria-hidden="true">Light</span></label>
 		</fieldset>
 		<button class="colors" type="button" aria-label="Generate random colors">
