@@ -147,6 +147,7 @@ a { color: inherit; }
 	animation: glow 1s ease-out;
 }
 @keyframes glow { from { opacity: 0; } }
+.arrived body::before { animation: none; } /* it was already there on the page before */
 
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
@@ -185,7 +186,7 @@ a { color: inherit; }
 .menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 /* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
 .brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
-.brand.on span {
+.brand.on span, .brand.landed span {
 	color: var(--lit);
 	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
 	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
@@ -523,7 +524,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=20" defer></script>
+<script src="/main.js?v=21" defer></script>
 <script src="/blog.js?v=f4d754b8" defer></script>
 <!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
@@ -543,6 +544,41 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 			<span class="tip" aria-hidden="true">Generate random colors</span>
 		</button>
 	</nav>
+	<script>
+	/* Did a click on one of these links on another page lead here? Then it goes on just as it was there. This
+	   is up here, and not in main.js, because Firefox draws the page once before it runs main.js. */
+	function growWave(wave, since = 0) {
+		wave.animate({ transform: ["scale(0.08)", "none"] }, { duration: 450, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)" }).currentTime = since;
+	}
+	function fadeWave(wave, since = 0) {
+		const fading = wave.animate({ opacity: [1, 0] }, { duration: 380, easing: "ease-out", fill: "forwards" });
+		fading.onfinish = () => wave.remove();
+		fading.currentTime = since;
+	}
+	let landing; // for main.js, which leaves the note and takes over from here
+	function carryOn() {
+		try {
+			const note = JSON.parse(sessionStorage.landing);
+			sessionStorage.removeItem("landing");
+			if (Date.now() - note.up > 5000) return;
+			const link = document.querySelectorAll(".menu a")[note.link];
+			link.classList.add("landed");
+			document.documentElement.classList.add("glow", "arrived");
+			landing = { link, x: note.x, y: note.y };
+			if (!note.wave) return;
+			link.style.cssText = note.fill;
+			const wave = link.appendChild(document.createElement("i"));
+			wave.className = "wave";
+			wave.style.cssText = note.wave;
+			// From where the old page stopped drawing it
+			const { activationStart, responseStart } = performance.getEntriesByType("navigation")[0];
+			const left = performance.timeOrigin + (activationStart || responseStart);
+			growWave(wave, Math.max(left - note.down, 0));
+			fadeWave(wave, Math.max(left - note.up, 0));
+		} catch {} // no note, or storage is blocked
+	}
+	if (!document.prerendering) carryOn();
+	</script>
 </header>
 <main class="blog post" id="start">
 	<div class="sheet">

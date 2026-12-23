@@ -22,7 +22,8 @@ addEventListener('pointermove', (e) => {
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
    lines stay where they are while it moves over them, and most pointer moves cost nothing. */
-if (matchMedia('(any-hover: hover)').matches) later(() => {
+let shine = () => {};
+if (matchMedia('(any-hover: hover)').matches) {
 	const LINES = 0.15;  // brightness in the middle, of the grid lines
 	const FILL = 0.045;  // and of the squares
 	const RADIUS = 160;  // pixels
@@ -31,7 +32,6 @@ if (matchMedia('(any-hover: hover)').matches) later(() => {
 	const spot = document.createElement('canvas');
 	spot.className = 'spot';
 	spot.setAttribute('aria-hidden', 'true');
-	document.body.append(spot);
 	let ratio, place;
 	const pixel = (n) => Math.round(n * CELL * ratio); // where the grid's line number n falls on the screen
 
@@ -56,7 +56,7 @@ if (matchMedia('(any-hover: hover)').matches) later(() => {
 		pen.fillRect(0, 0, spot.width, spot.width);
 	};
 
-	addEventListener('pointermove', (e) => {
+	shine = (e, atOnce) => {
 		if (e.pointerType === 'touch') return;
 		const [left, top] = [e.clientX, e.clientY].map((n) => Math.floor(n / CELL) - REACH);
 		const next = `${left} ${top} ${devicePixelRatio}`;
@@ -69,13 +69,18 @@ if (matchMedia('(any-hover: hover)').matches) later(() => {
 			draw(left, top);
 		}
 		spot.style.transform = `translate(${pixel(left) / ratio}px,${pixel(top) / ratio}px)`;
+		if (!spot.isConnected) {
+			document.body.append(spot);
+			if (!atOnce) getComputedStyle(spot).opacity; // noticed while it is still dark, or it would not fade in
+		}
 		spot.classList.add('on');
-	}, { passive: true });
+	};
+	addEventListener('pointermove', shine, { passive: true });
 	root.addEventListener('pointerleave', () => {
 		spot.classList.remove('on');
 		place = '';
 	});
-});
+}
 
 /* ---------- Buttons that flood with color from where the pointer comes in ---------- */
 // Where the pointer is in a button, and how far it is from there to the furthest corner
@@ -92,7 +97,8 @@ function fillFrom(el, e) {
 	el.style.setProperty('--y', `${y}px`);
 	el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
 }
-// Pressing one sends out a wave of light, which fades when you let go
+// Pressing one sends out a wave of light, which fades when you let go (growWave and fadeWave are in index.html)
+let pressed; // when that was
 function addWave(el, e) {
 	const { x, y, reach } = spotIn(el, e);
 	const wave = document.createElement('i');
@@ -100,13 +106,11 @@ function addWave(el, e) {
 	wave.style.cssText = `left:${x}px;top:${y}px;width:${reach * 2.5}px`;
 	return el.appendChild(wave);
 }
-function fadeWave(wave, light = 1) {
-	wave.animate({ opacity: [light, 0] }, { duration: 380 * light, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
-}
 const press = (el) => el.addEventListener('pointerdown', (e) => {
 	if (e.button || calm.matches) return;
 	const wave = addWave(el, e);
-	wave.animate({ transform: ['scale(0.08)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
+	growWave(wave);
+	pressed = Date.now();
 	const held = new AbortController();
 	const fade = () => {
 		held.abort();
@@ -314,29 +318,33 @@ brand.addEventListener('blur', () => point(false));
 
 /* ---------- From page to page: the menu link you clicked stays as it was ----------
    A new page does not know that the pointer is already on a link, and would play its hover effect again.
-   So the old page leaves a note of where the click was. */
+   So the old page leaves a note of the click and how the link looked. The new one puts that back before it is
+   drawn, next to the menu in index.html, and the rest is done here. */
 addEventListener('click', (e) => {
 	// Only for a mouse: the keyboard gives no detail, and a finger does not stay on the link
-	if (e.defaultPrevented || !e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches || !e.target.closest('.menu a')) return;
-	try { sessionStorage.landing = JSON.stringify([e.clientX, e.clientY, Date.now()]); } catch {}
+	const link = e.target.closest('.menu a');
+	if (!link || e.defaultPrevented || !e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches) return;
+	try {
+		sessionStorage.landing = JSON.stringify({
+			link: [...menu.querySelectorAll('a')].indexOf(link), x: e.clientX, y: e.clientY, down: pressed, up: Date.now(),
+			fill: link.style.cssText, wave: [...link.querySelectorAll('.wave')].pop()?.style.cssText,
+		});
+	} catch {}
 });
 function land() {
-	let x, y, time;
-	try {
-		[x, y, time] = JSON.parse(sessionStorage.landing);
-		sessionStorage.removeItem('landing');
-	} catch { return; } // no note, or storage is blocked
-	const el = document.elementFromPoint(x, y)?.closest('.menu .flood, .brand');
-	if (!el || Date.now() - time > 5000) return;
-	el.classList.add('landed');
+	if (!landing) return;
+	const { link: el, x, y } = landing;
+	const at = { clientX: x, clientY: y };
+	// The menu can be in another place here
+	if (document.elementFromPoint(x, y)?.closest('.menu a') !== el) {
+		el.classList.remove('landed');
+		return;
+	}
+	shine(at, true);
 	if (el === brand) {
 		pointed = true;
 		light();
-	} else {
-		const at = { clientX: x, clientY: y };
-		fillFrom(el, at);
-		if (!calm.matches) fadeWave(addWave(el, at), 0.7); // the rest of the wave from the old page
-	}
+	} else fillFrom(el, at);
 	// Until the browser has noticed the pointer on it too, or the pointer has gone elsewhere
 	const seen = new AbortController();
 	const check = (e) => {
@@ -350,7 +358,7 @@ function land() {
 	addEventListener('pointermove', check, { signal: seen.signal, passive: true });
 	root.addEventListener('pointerleave', check, { signal: seen.signal });
 }
-if (document.prerendering) document.addEventListener('prerenderingchange', land, { once: true });
+if (document.prerendering) document.addEventListener('prerenderingchange', () => { carryOn(); land(); }, { once: true });
 else land();
 
 /* ---------- One clock for everything that moves ----------
