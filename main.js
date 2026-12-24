@@ -4,6 +4,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
+const onPage = []; // what to do each time a page has come in, also the first one
 
 /* ---------- What can wait until the page has been drawn once ---------- */
 const later = (job) => requestAnimationFrame(() => setTimeout(job));
@@ -98,24 +99,19 @@ function fillFrom(el, e) {
 	el.style.setProperty('--y', `${y}px`);
 	el.style.setProperty('--size', `${reach * 2.35}px`); // the last bit of the circle is its soft edge
 }
-// Pressing one sends out a wave of light, which fades when you let go (growWave and fadeWave are in index.html)
-let pressed; // when that was
-function addWave(el, e) {
+// Pressing one sends out a wave of light, which fades when you let go
+const press = (el) => el.addEventListener('pointerdown', (e) => {
+	if (e.button || calm.matches) return;
 	const { x, y, reach } = spotIn(el, e);
 	const wave = document.createElement('i');
 	wave.className = 'wave';
 	wave.style.cssText = `left:${x}px;top:${y}px;width:${reach * 2.5}px`;
-	return el.appendChild(wave);
-}
-const press = (el) => el.addEventListener('pointerdown', (e) => {
-	if (e.button || calm.matches) return;
-	const wave = addWave(el, e);
-	growWave(wave);
-	pressed = Date.now();
+	el.append(wave);
+	wave.animate({ transform: ['scale(0.08)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)' });
 	const held = new AbortController();
 	const fade = () => {
 		held.abort();
-		fadeWave(wave);
+		wave.animate({ opacity: [1, 0] }, { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
 	};
 	for (const type of ['pointerup', 'pointercancel']) addEventListener(type, fade, { signal: held.signal });
 });
@@ -123,8 +119,12 @@ function flood(el) {
 	for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, (e) => fillFrom(el, e));
 	press(el);
 }
-document.querySelectorAll('.flood').forEach(flood);
-document.querySelectorAll('.solid').forEach(press);
+// Everything in a page that does something, once for each page
+function dress(part) {
+	part.querySelectorAll('.flood').forEach(flood);
+	part.querySelectorAll('.solid').forEach(press);
+	part.querySelectorAll('.track').forEach(runAround);
+}
 
 /* ---------- Random colors ----------
    They last until the tab is closed. The next page puts them on before it is drawn, at the top of index.html. */
@@ -260,37 +260,27 @@ document.addEventListener('prerenderingchange', savedFont);
 
 /* ---------- Menu: the section you are reading has a box ---------- */
 const menu = document.querySelector('.menu');
-const here = menu.querySelector('[aria-current]'); // on the blog, its link is marked from the start
-const sections = [...menu.querySelectorAll('a')]
-	.map((a) => [a, a.hash && document.querySelector(a.hash)])
-	.filter(([, section]) => section); // none of them on the blog
-const parts = sections.slice(1); // without the name, which leads to the top
-let current = here;
-let going; // set while the page is still on its way to a clicked section
+const menuLinks = [...menu.querySelectorAll('a[href^="/"]')];
+let current = menu.querySelector('[aria-current]');
+let here;  // the link of the whole page, on the blog
+let parts; // the links to parts of this page, with those parts
 
-function mark(link) {
+function whereAmI() {
+	let now = parts.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
+	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = parts.at(-1);
+	const link = now ? now[0] : here;
 	if (link === current) return;
 	current?.removeAttribute('aria-current');
 	link?.setAttribute('aria-current', 'true');
 	current = link;
 }
-function whereAmI() {
-	let now = parts.findLast(([, s]) => s.getBoundingClientRect().top < innerHeight * 0.45);
-	if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) now = parts.at(-1);
-	mark(now ? now[0] : here);
-}
-// A click marks its section at once, and not every section it scrolls past
-function settle(wait) {
-	clearTimeout(going);
-	going = setTimeout(() => { going = 0; whereAmI(); }, wait);
-}
-for (const [link] of sections) link.addEventListener('click', () => {
-	mark(link.hash === '#top' ? here : link);
-	settle(1000); // a busy computer can take a while to start scrolling
-});
-addEventListener('scroll', () => (going ? settle(250) : whereAmI()), { passive: true });
+addEventListener('scroll', whereAmI, { passive: true });
 addEventListener('resize', whereAmI);
-whereAmI();
+onPage.push(() => {
+	here = menuLinks.find((link) => link.pathname !== '/' && location.pathname.startsWith(link.pathname));
+	parts = menuLinks.filter((link) => link.hash && link.pathname === location.pathname).map((link) => [link, document.querySelector(link.hash)]);
+	whereAmI();
+});
 
 /* ---------- The name: its dot hops over the letters, lights each one up, and goes back ---------- */
 const brand = menu.querySelector('.brand');
@@ -360,62 +350,18 @@ function point(on) {
 brand.addEventListener('pointerenter', () => point(true));
 brand.addEventListener('pointerleave', () => point(false));
 brand.addEventListener('focus', () => brand.matches(':focus-visible') && point(true));
-brand.addEventListener('blur', () => point(false));
-
-/* ---------- From page to page: the menu link you clicked stays as it was ----------
-   A new page does not know that the pointer is already on a link, and would play its hover effect again.
-   So the old page leaves a note of the click and how the link looked. The new one puts that back before it is
-   drawn, next to the menu in index.html, and the rest is done here. */
-addEventListener('click', (e) => {
-	// Only for a mouse: the keyboard gives no detail, and a finger does not stay on the link
-	const link = e.target.closest('.menu a');
-	if (!link || e.defaultPrevented || !e.detail || e.pointerType === 'touch' || !matchMedia('(hover: hover)').matches) return;
-	try {
-		sessionStorage.landing = JSON.stringify({
-			link: [...menu.querySelectorAll('a')].indexOf(link), x: e.clientX, y: e.clientY, down: pressed, up: Date.now(),
-			fill: link.style.cssText, wave: [...link.querySelectorAll('.wave')].pop()?.style.cssText,
-		});
-	} catch {}
-});
-function land() {
-	if (!landing) return;
-	const { link: el, x, y } = landing;
-	const at = { clientX: x, clientY: y };
-	// The menu can be in another place here
-	if (document.elementFromPoint(x, y)?.closest('.menu a') !== el) {
-		el.classList.remove('landed');
-		return;
-	}
-	shine(at, true);
-	if (el === brand) {
-		pointed = true;
-		light();
-	} else fillFrom(el, at);
-	// Until the browser has noticed the pointer on it too, or the pointer has gone elsewhere
-	const seen = new AbortController();
-	const check = (e) => {
-		const box = el.getBoundingClientRect();
-		const inside = e.type === 'pointermove' && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-		if (inside && !el.matches(':hover')) return;
-		seen.abort();
-		el.classList.remove('landed');
-		if (el === brand && !inside) point(false);
-	};
-	addEventListener('pointermove', check, { signal: seen.signal, passive: true });
-	root.addEventListener('pointerleave', check, { signal: seen.signal });
-}
-if (document.prerendering) document.addEventListener('prerenderingchange', () => { carryOn(); land(); }, { once: true });
-else land();
+brand.addEventListener('blur', () => { if (!brand.matches(':hover')) point(false); }); // a new page takes the focus away as well
 
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, and when nobody has touched the page for a while. */
+   It stops when the tab is hidden, when there is a post to read, and when nobody has touched the page for a while. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
+const still = () => calm.matches || document.hidden || root.classList.contains('reading');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
-	if (calm.matches || document.hidden || now - touched > REST * 1000) {
+	if (still() || now - touched > REST * 1000) {
 		ticking = false;
 		return;
 	}
@@ -427,7 +373,7 @@ function tick(now) {
 }
 function wake() {
 	touched = performance.now();
-	if (ticking || !steps.length || calm.matches || document.hidden) return;
+	if (ticking || still()) return;
 	ticking = true;
 	before = touched;
 	requestAnimationFrame(tick);
@@ -435,9 +381,10 @@ function wake() {
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
 calm.addEventListener('change', wake);
+onPage.push(wake);
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
-if (!document.querySelector('article')) {
+{
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
 	const LENGTH = [280, 620]; // pixels, shortest and longest
@@ -449,7 +396,7 @@ if (!document.querySelector('article')) {
 	document.body.append(layer);
 	const floats = [...document.querySelectorAll('.menu, .fonts fieldset')]; // what lies on top of the page
 	const tips = [...document.querySelectorAll('.tip')];
-	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
+	let blocks = []; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
@@ -513,7 +460,6 @@ if (!document.querySelector('article')) {
 	};
 
 	steps.push((now, dt) => {
-		if (root.classList.contains('reading')) return; // a post was opened from the list
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
@@ -541,16 +487,21 @@ if (!document.querySelector('article')) {
 		}
 		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
 	});
-	const sizes = new ResizeObserver(measure); // also runs once at the start
-	for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
+	const sizes = new ResizeObserver(measure); // also runs once for everything new
+	onPage.push(async () => {
+		sizes.disconnect();
+		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')];
+		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
+		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
+		measure(); // again, now that they have come in and are in their places
+	});
 }
 
 /* ---------- The snake running round the boxed paragraph ---------- */
-if (document.querySelector('.track')) {
+function runAround(track) {
 	const PACE = 65;    // pixels per second
 	const LENGTH = 240; // spark to tip of tail, in pixels
 	const SPARK = 20;   // size of the glow round the spark
-	const track = document.querySelector('.track');
 	const pen = track.getContext('2d');
 	const box = track.parentElement;
 	// First color at the head, second at the tail, passing through the hues between
@@ -566,6 +517,7 @@ if (document.querySelector('.track')) {
 	let w, h, r, edge, around, ratio, head = 0, seen = false;
 
 	const measure = () => {
+		if (!track.isConnected) return; // you are on another page
 		ratio = devicePixelRatio;
 		const dpr = Math.max(1, ratio);
 		w = box.offsetWidth;
@@ -650,7 +602,163 @@ if (document.querySelector('.track')) {
 	new ResizeObserver(measure).observe(track); // also runs once at the start
 	new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; }).observe(box); // the newest is last
 }
-wake();
+
+/* ---------- What you see comes in out of a blur, row by row, after a click in the menu ---------- */
+function comeIn() {
+	const place = document.getElementById(location.hash.slice(1));
+	if (place) place.scrollIntoView({ behavior: 'instant' });
+	else scrollTo({ top: 0, behavior: 'instant' });
+	if (calm.matches) {
+		for (const el of document.querySelectorAll('main, footer')) el.animate({ opacity: [0, 1] }, 200);
+		return;
+	}
+	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .sheet, .blog .go, footer')]
+		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
+		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
+		.sort((a, b) => a.top - b.top);
+	let row = -1, last = -Infinity;
+	for (const { el, top } of pieces) {
+		if (top - last > 12) {
+			row++;
+			last = top;
+		}
+		const how = { delay: Math.min(row, 4) * 39, fill: 'backwards' };
+		el.animate({ opacity: [0, 1], filter: ['blur(10px)', 'blur(0)'] }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+		if (el.tagName === 'FOOTER') continue; // below its place it would make the page longer
+		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
+		el.animate({ transform: ['translateY(28px) scale(0.985)', 'none'] }, { ...how, duration: 243, easing: 'cubic-bezier(0.297, 0.665, 0.526, 0.91)' });
+		// While something moves, Chrome rounds it to whole pixels in another way. This keeps it at that, or text and edges shift at the end.
+		el.style.willChange = 'transform';
+	}
+}
+menu.addEventListener('click', (e) => {
+	const link = e.target.closest('a');
+	if (!link?.hash || link.pathname !== location.pathname || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+	requestAnimationFrame(comeIn); // the browser is on its way to that part of the page
+});
+
+/* ---------- From page to page without loading one ----------
+   The menu, the footer and the background stay. Only what is between them is fetched, and takes the place of what
+   was there. That stays in memory, so going back to it takes no time at all. Every page is a real one as well:
+   links, reloading and new tabs work as ever, and a browser without the Navigation API simply loads them. */
+const isPage = ({ origin, pathname }) => origin === location.origin && /^\/(blog\/([^/.]+\/)?)?$/.test(pathname);
+const mainScript = (page) => page.querySelector('script[src*="main.js"]').getAttribute('src');
+const canonical = document.querySelector('[rel="canonical"]');
+let view = { main: document.querySelector('main'), skip: document.querySelector('.skip'), title: document.title }; // the page you are on
+const views = new Map([[location.pathname, view]]); // the pages so far, by path
+const files = new Map(); // what was fetched for them
+
+function load(path) {
+	if (!files.has(path)) {
+		const file = fetch(path).then(async (answer) => {
+			if (!answer.ok) throw new Error(answer.status);
+			const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+			// Cloudflare scrambles email addresses, and only puts them right on a page that loads normally
+			if (page.querySelector('main :is([data-cfemail], [href*="/cdn-cgi/l/email-protection"])')) throw new Error('email');
+			if (mainScript(page) !== mainScript(document)) throw new Error('the site has changed'); // since this tab was opened
+			return page;
+		});
+		file.catch(() => files.delete(path)); // so the next try starts over
+		files.set(path, file);
+	}
+	return files.get(path);
+}
+let blogParts;
+const bringBlog = (page) => blogParts ??= new Promise((done, failed) => {
+	if (document.querySelector('[data-blog]')) return done();
+	const [styles, { src }] = page.querySelectorAll('[data-blog]');
+	document.head.append(document.importNode(styles, true), Object.assign(document.createElement('script'), { src, onload: done, onerror: failed }));
+});
+async function make(path) {
+	const page = await load(path);
+	const [main, skip] = ['main', '.skip'].map((part) => document.importNode(page.querySelector(part), true));
+	const made = { main, skip, title: page.title };
+	if (main.matches('.blog')) await bringBlog(page);
+	dress(main);
+	if (main.querySelector('.list')) made.list = startList(made);
+	return made;
+}
+const listWith = (path) => [...views.values()].find(({ list }) => list?.knows(path)); // the list also shows its posts
+const viewOf = (path) => listWith(path) ?? views.get(path);
+function ready(path) {
+	if (viewOf(path)) return viewOf(path);
+	const making = make(path);
+	views.set(path, making);
+	making.then((made) => views.set(path, made), () => views.delete(path));
+	return making;
+}
+
+// Once a page is there and all is quiet, the other pages in the menu are fetched too, so even the first tap is instant
+if (window.navigation && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
+	for (const { pathname } of menuLinks) try {
+		const page = !viewOf(pathname) && await load(pathname);
+		if (page && page.querySelector('.blog')) await bringBlog(page);
+	} catch {} // the click will find out
+}, 1500));
+// Everything is fetched again after you were elsewhere for a moment. Perhaps there is a new post by now.
+document.addEventListener('visibilitychange', () => {
+	if (!document.hidden) return;
+	files.clear();
+	for (const [path, kept] of views) if (kept !== view) views.delete(path);
+});
+// The rest from the moment you point at a link, but not for every one you pass
+let soon;
+for (const type of ['pointerover', 'pointerdown', 'focusin']) addEventListener(type, (e) => {
+	clearTimeout(soon);
+	const link = e.target.closest?.('a');
+	if (!window.navigation || !link || !isPage(link)) return;
+	const { pathname: path } = link;
+	soon = setTimeout(async () => {
+		try { await (listWith(path) && path !== '/blog/' ? load(path) : ready(path)); } catch {}
+	}, type === 'pointerdown' ? 0 : 60);
+}, { passive: true });
+
+window.navigation?.addEventListener('navigate', (e) => {
+	const to = new URL(e.destination.url);
+	if (!e.canIntercept || e.navigationType === 'reload' || e.downloadRequest !== null || e.formData || !isPage(to)) return;
+	navigation.updateCurrentEntry({ state: scrollY }); // for when you come back
+	history.scrollRestoration = 'manual'; // Firefox would slowly scroll there by itself
+	const back = e.navigationType === 'traverse'; // or forward
+	if (e.hashChange && !back && viewOf(to.pathname) === view) return; // the browser goes to that part of this page
+	const inList = view.list?.knows(to.pathname) && to.pathname !== location.pathname;
+	e.intercept({
+		scroll: 'manual',
+		focusReset: inList ? 'manual' : 'after-transition',
+		async handler() {
+			canonical.href = new URL(to.pathname, canonical.href);
+			if (inList) return void view.list.follow(); // a post unfolds or folds up
+			try {
+				const next = await ready(to.pathname);
+				if (next.list && to.pathname !== '/blog/') await load(to.pathname); // one of its posts
+				if (e.signal.aborted) return; // gone elsewhere in the meantime
+				await swap(next);
+				if (back) scrollTo({ top: e.destination.getState(), behavior: 'instant' }); // at once, where you were
+				else comeIn();
+				for (const job of onPage) job();
+			} catch {
+				if (!e.signal.aborted) location.reload(); // the address is right, so let the browser open it
+			}
+		},
+	});
+});
+addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; }); // for reloading, and coming back from another site
+async function swap(next) {
+	if (next !== view) {
+		await view.list?.rest();
+		view.title = document.title;
+		view.main.replaceWith(next.main);
+		view.skip.replaceWith(next.skip);
+		view = next;
+		document.title = view.title;
+		root.classList.toggle('reading', !!view.main.querySelector('article'));
+	}
+	await view.list?.follow(true);
+}
+
+root.classList.toggle('reading', !!view.main.querySelector('article'));
+dress(menu);
+dress(view.main);
+for (const job of onPage) job();
 
 /* ---------- Open the connection to GitHub as soon as you point at a link to it ---------- */
 addEventListener('pointerover', function warm(e) {

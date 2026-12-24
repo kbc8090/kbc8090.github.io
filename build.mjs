@@ -16,11 +16,8 @@ const stop = (why) => {
 /* ---------- What the blog shares with the home page, taken from there so the two always match ---------- */
 const home = readFileSync('index.html', 'utf8');
 const take = (pattern) => home.match(pattern)?.[0] ?? stop(`build.mjs could not find ${pattern} in index.html`);
-const fromBlog = (html) => html
-	.replace(/(<a [^>]*href=")#top"/g, '$1/"')
-	.replace(/(<a [^>]*href=")#/g, '$1/#')
-	.replace(/(<a [^>]*href=")(?![/#]|\w+:)/g, '$1/');
-const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/) + readFileSync('blog.css', 'utf8');
+const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/);
+const blogStyles = readFileSync('blog.css', 'utf8');
 const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
 const grid = take(/\/\* -{10} Background grid[^]*?(?=\/\* -{10} Floating menu)/); // how the light and the snakes look
 const pickFont = take(/<script>try [^]*?<\/script>/);
@@ -30,8 +27,8 @@ const parts = readFileSync('main.js', 'utf8').split(/\n(?=\/\* -{10} )/);
 const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${title}`)) ?? stop(`build.mjs could not find the part "${title}" in main.js`);
 const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
-const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
-const footer = fromBlog(take(/<footer>[^]*?<\/footer>\n<script>[^]*?<\/script>/)); // with the script that lets the page come in
+const menu = take(/<header class="menu">[^]*?<\/header>/).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
+const footer = take(/<footer>[^]*?<\/footer>/);
 
 const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
@@ -53,10 +50,12 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
 ${pickFont}
 <style>${styles}</style>
+<!-- main.js also puts these two in the home page, on the way from there to the blog -->
+<style data-blog>
+${blogStyles}</style>
 <script src="/${script}" defer></script>
-<script src="/${blogScript}" defer></script>
-<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
-<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
+<script data-blog src="/${blogScript}" defer></script>
+${take(/<!--[^\n]*-->\n<script type="speculationrules">[^\n]*/)}
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
@@ -216,7 +215,7 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 <a class="btn" href="/">Go to the home page</a>
 <script>
 ${background.trim()}
-wake();
+for (const job of onPage) job();
 </script>
 </body>
 </html>

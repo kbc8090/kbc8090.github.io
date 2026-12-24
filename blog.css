@@ -1,8 +1,8 @@
 
 /* ---------- The blog. build.mjs adds this to the home page's styles above. ---------- */
 /* A short page still fills the window, with the footer at the bottom */
-body { display: flex; flex-direction: column; min-height: 100svh; }
-footer { width: 100%; margin-top: 40px; }
+body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
+.blog ~ footer { width: 100%; margin-top: 40px; }
 .blog { flex: 1; width: 100%; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --name: oklch(var(--title) calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }

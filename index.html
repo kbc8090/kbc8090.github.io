@@ -17,7 +17,7 @@
      from the HTML alone. The font starts loading before the text asks for it. -->
 <link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="dns-prefetch" href="https://github.com">
-<link rel="icon" href="favicon.png" type="image/png">
+<link rel="icon" href="/favicon.png" type="image/png">
 <!-- The brightness, the font and the random colors that were picked, if any, before anything is drawn -->
 <script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
 <style>
@@ -111,7 +111,7 @@
 	text-size-adjust: 100%;
 	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
 	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
-	scroll-behavior: smooth;
+	scroll-behavior: smooth; /* for the links within the page */
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
 	scroll-padding-top: 50px;
 }
@@ -215,11 +215,6 @@ a { color: inherit; }
 	animation: glow 1s ease-out;
 }
 @keyframes glow { from { opacity: 0; } }
-.arrived body::before { animation: none; } /* it was already there on the page before */
-/* On its way in after a click in the menu, until the script at the end of the page starts the animation.
-   Should that go wrong, everything shows up after a second anyway. */
-.coming main, .coming footer { animation: hold 1s step-end; }
-@keyframes hold { from { opacity: 0; } }
 
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
@@ -260,7 +255,7 @@ a { color: inherit; }
 .menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 /* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
 .brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
-.brand.on span, .brand.landed span {
+.brand.on span {
 	color: var(--lit);
 	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
 	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
@@ -355,11 +350,9 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
 /* Not on touch screens, where a tapped link would stay filled */
 @media (hover: hover) {
-	.flood:hover, .flood.landed { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
-	.flood:hover::before, .flood.landed::before { transform: translate(-50%, -50%) scale(1); }
+	.flood:hover { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before { transform: translate(-50%, -50%) scale(1); }
 }
-/* The page opened with the pointer already on it, so it is full from the start (see main.js) */
-.landed, .flood.landed, .flood.landed::before, .brand.landed span { transition: none; }
 .flood:focus-visible { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 /* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
@@ -552,11 +545,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="main.js?v=27" defer></script>
-<!-- Loads the blog or the old site in the background when someone is about to click it -->
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/blog/*","/old/*"]},"eagerness":"moderate"}]}</script>
+<script src="/main.js?v=29" defer></script>
+<!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
-<body id="top">
+<body>
 <a class="skip" href="#projects">Skip to projects</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
@@ -564,10 +557,10 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 
 <header class="menu">
 	<nav aria-label="Main">
-		<a class="brand" href="#top" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
-		<a class="flood" style="--i:1" href="#projects">Projects</a>
-		<a class="flood" style="--i:4" href="#linux">Linux</a>
-		<a class="flood" style="--i:7" href="blog/">Blog</a>
+		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
+		<a class="flood" style="--i:1" href="/#projects">Projects</a>
+		<a class="flood" style="--i:4" href="/#linux">Linux</a>
+		<a class="flood" style="--i:7" href="/blog/">Blog</a>
 		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090?tab=repositories"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
 		<fieldset class="modes" aria-label="Brightness">
 			<label><input type="radio" name="mode" value="dark" aria-label="Dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7 7 0 0 1 7.9 3.4a7 7 0 1 0 8.7 8.7Z"/></svg><span class="tip" aria-hidden="true">Dark</span></label>
@@ -579,51 +572,6 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 			<span class="tip" aria-hidden="true">Generate random colors</span>
 		</button>
 	</nav>
-	<script>
-	/* Did a click on one of these links on another page lead here? Then it goes on just as it was there. This
-	   is up here, and not in main.js, because Firefox draws the page once before it runs main.js. */
-	function growWave(wave, since = 0) {
-		wave.animate({ transform: ["scale(0.08)", "none"] }, { duration: 450, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)" }).currentTime = since;
-	}
-	function fadeWave(wave, since = 0) {
-		const fading = wave.animate({ opacity: [1, 0] }, { duration: 380, easing: "ease-out", fill: "forwards" });
-		fading.onfinish = () => wave.remove();
-		fading.currentTime = since;
-	}
-	let landing; // for main.js, which leaves the note and takes over from here
-	function carryOn() {
-		try {
-			const note = JSON.parse(sessionStorage.landing);
-			sessionStorage.removeItem("landing");
-			if (Date.now() - note.up > 5000) return;
-			const link = document.querySelectorAll(".menu a")[note.link];
-			link.classList.add("landed");
-			document.documentElement.classList.add("glow", "arrived");
-			landing = { link, x: note.x, y: note.y };
-			if (!note.wave) return;
-			link.style.cssText = note.fill;
-			const wave = link.appendChild(document.createElement("i"));
-			wave.className = "wave";
-			wave.style.cssText = note.wave;
-			// From where the old page stopped drawing it
-			const { activationStart, responseStart } = performance.getEntriesByType("navigation")[0];
-			const left = performance.timeOrigin + (activationStart || responseStart);
-			growWave(wave, Math.max(left - note.down, 0));
-			fadeWave(wave, Math.max(left - note.up, 0));
-		} catch {} // no note, or storage is blocked
-	}
-	function fromMenu() { // did a click in the menu lead here? The script at the end of the page leaves the note
-		try {
-			const time = sessionStorage.coming;
-			sessionStorage.removeItem("coming");
-			return Date.now() - time < 5000;
-		} catch {}
-	}
-	if (!document.prerendering) {
-		carryOn();
-		if (fromMenu()) document.documentElement.classList.add("coming");
-	}
-	</script>
 </header>
 
 <main>
@@ -636,8 +584,8 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 
 		<div class="hero">
 			<picture>
-				<source type="image/avif" srcset="img/player-640.avif 640w, img/player-994.avif 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px">
-				<img fetchpriority="high" src="img/player-994.webp" srcset="img/player-640.webp 640w, img/player-994.webp 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px" width="994" height="771" alt="Rust Media Player playing a song, with the circle visualizer around the album cover">
+				<source type="image/avif" srcset="/img/player-640.avif 640w, /img/player-994.avif 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px">
+				<img fetchpriority="high" src="/img/player-994.webp" srcset="/img/player-640.webp 640w, /img/player-994.webp 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px" width="994" height="771" alt="Rust Media Player playing a song, with the circle visualizer around the album cover">
 			</picture>
 		</div>
 
@@ -654,16 +602,16 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 		<div class="cards">
 			<a class="card" href="https://github.com/kbc8090/rust-wallpaper-engine">
 				<span class="pic"><picture>
-				<source type="image/avif" srcset="img/wallpaper-560.avif 560w, img/wallpaper-858.avif 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px">
-				<img loading="lazy" decoding="async" src="img/wallpaper-858.webp" srcset="img/wallpaper-560.webp 560w, img/wallpaper-858.webp 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px" width="858" height="620" alt="">
+				<source type="image/avif" srcset="/img/wallpaper-560.avif 560w, /img/wallpaper-858.avif 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px">
+				<img loading="lazy" decoding="async" src="/img/wallpaper-858.webp" srcset="/img/wallpaper-560.webp 560w, /img/wallpaper-858.webp 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px" width="858" height="620" alt="">
 			</picture></span>
 				<h3>Rusty Wallpaper Engine</h3>
 				<p>Any video as your wallpaper, looping silently behind the icons on every screen.</p>
 			</a>
 			<a class="card" href="https://github.com/kbc8090/AHK-Trumpet">
 				<span class="pic"><picture>
-				<source type="image/avif" srcset="img/trumpet-380.avif 380w" sizes="290px">
-				<img class="tall" loading="lazy" decoding="async" src="img/trumpet-380.webp" srcset="img/trumpet-380.webp 380w" sizes="290px" width="380" height="367" alt="">
+				<source type="image/avif" srcset="/img/trumpet-380.avif 380w" sizes="290px">
+				<img class="tall" loading="lazy" decoding="async" src="/img/trumpet-380.webp" srcset="/img/trumpet-380.webp 380w" sizes="290px" width="380" height="367" alt="">
 			</picture></span>
 				<h3>AHK-Trumpet</h3>
 				<p>A tray volume icon that gives every app its own slider and output device.</p>
@@ -729,46 +677,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 			<label data-font="ibm-plex-sans"><input type="radio" name="font" value="ibm-plex-sans">IBM Plex Sans</label>
 		</fieldset>
 	</details>
-	<a href="old/">The old site</a>
+	<a href="/old/">The old site</a>
 </footer>
-<script>
-/* After a click in the menu, what you see comes in out of a blur, row by row. Like the link, this is not in
-   main.js, because Firefox draws the page once before it runs main.js. */
-function comeIn() {
-	document.documentElement.classList.remove("coming");
-	document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		for (const el of document.querySelectorAll("main, footer")) el.animate({ opacity: [0, 1] }, 200);
-		return;
-	}
-	const places = [...document.querySelectorAll("main h1:not(.unseen), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .go, footer")]
-		.filter((el) => !el.matches(".boxed .go")) // comes in with its box
-		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
-		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
-		.sort((a, b) => a.top - b.top);
-	let row = -1, last = -Infinity;
-	for (const { el, top } of places) {
-		if (top - last > 12) {
-			row++;
-			last = top;
-		}
-		const how = { delay: Math.min(row, 4) * 39, fill: "backwards" };
-		el.animate({ opacity: [0, 1], filter: ["blur(10px)", "blur(0)"] }, { ...how, duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-		if (el.tagName === "FOOTER") continue; // below its place it would make the page longer
-		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
-		el.animate({ transform: ["translateY(28px) scale(0.985)", "none"] }, { ...how, duration: 243, easing: "cubic-bezier(0.297, 0.665, 0.526, 0.91)" });
-		// While something moves, Chrome rounds it to whole pixels in another way. This keeps it at that, or text and edges shift at the end.
-		el.style.willChange = "transform";
-	}
-}
-addEventListener("click", (e) => {
-	const link = e.target.closest(".menu a");
-	if (!link || link.origin !== location.origin || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-	if (link.hash && link.pathname === location.pathname) requestAnimationFrame(comeIn); // the browser is on its way there
-	else try { sessionStorage.coming = Date.now(); } catch {}
-});
-if (document.prerendering) document.addEventListener("prerenderingchange", () => { if (fromMenu()) comeIn(); }, { once: true });
-else if (document.documentElement.classList.contains("coming")) comeIn();
-</script>
 </body>
 </html>
