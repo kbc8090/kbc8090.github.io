@@ -11,14 +11,15 @@
 
 /* ---------- The desktop: a small dwm (see linux.js) ----------
    It keeps the colors of the real one, whatever the page's own are */
-.linux .hero { max-width: none; margin-top: clamp(18px, 2vw, 24px); }
+.linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: clamp(18px, 2vw, 24px); }
 .linux .hero::before { inset: -16% -22%; }
 .linux .hero img { border-radius: 0; box-shadow: none; }
 .desk {
 	--bar: 26px;
+	--grow: 27px; /* the button at the end of the bar */
 	--wall: url("data:image/webp;base64,UklGRowBAABXRUJQVlA4IIABAABwCACdASowABoAPqlEm0mmI6KhNVgMAMAVCWwAsR92xggP1KfM3HatVVUhyGjodyLEKzmPZwcLdKW/BuHHr+ttMYxpb0E9mHS9VNIAAP75RH5jKlRgZFmj+0XaF6A3SJFJIamTy8ZeKwaLat1+PlKHwYNLesp/rQWiVNuVGnVOUW373JjY6YNwDumBCqzungH2orEoJAo8G6uzMP4WqbIYyt+IVOIqpB6gddgFmMf95XrILzDVvQbv/WEf9upV/ctd+qBFmFwkY76w4KsRMiPFgse3TvUMXyZOU921KbnN+5mlP6fSas3DEKQhQOzWSXfVLgT9mAgmwnCOBd+MKPSsTyn3zSZK35J0+BNZE9JoxU3kgzpb+YLHTS4EpkMQbsgiAet9YFNCzFP3XpFofb0AVyTEbUsy/7xq4SYa/d6eU1+pLNDS0FEL6DzDbmVFs3fCUJLhhnoAA2EhFcfK1c3XUgEnQxIsKjJk4a9sUc7X42cvRcZ/4sqt+sXCtxoAAAA="); /* the wallpaper, tiny. Stretched, it is a blurred one for behind the windows. */
 	position: relative;
-	height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px)));
+	height: 100%;
 	overflow: hidden;
 	border-radius: 12px;
 	background: var(--wall) 50% / cover #16323c;
@@ -31,6 +32,7 @@
 	cursor: default;
 	transition: box-shadow 0.25s;
 }
+.desk.whole { --grow: 58px; }
 /* Lit while it takes your keys */
 .desk:focus-within { box-shadow: 0 0 0 1.5px var(--c1), 0 0 26px color-mix(in srgb, var(--c1) 30%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 .desk:focus-visible { outline: none; border-radius: 12px; } /* the glow says it already, and does not change once you press a key */
@@ -39,8 +41,18 @@
 .desk svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
 .desk i { font-style: normal; }
 
+/* The full view: it covers the page. Shown as a popover, so nothing of the page can be on top of it. */
+.desk.whole { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.covered { overflow: hidden; }
+.desk .grow { position: absolute; z-index: 3; top: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--grow); height: calc(var(--bar) - 1px); padding: 0 6px; background: #2a2a37; color: #c8c093; font: 700 14px/1 "Bar", ui-monospace, Consolas, monospace; }
+.desk .grow:hover { color: #ffa066; }
+.whole .grow svg:first-child, .desk:not(.whole) .grow :not(:first-child) { display: none; }
+.bare:not(.whole) .grow { display: none; }
+.bare .grow { height: 25px; border-radius: 0 0 0 8px; opacity: 0.6; } /* there is no bar then, but there should be a way out */
+.bare .grow:hover { opacity: 1; }
+
 /* The bar: tags, layout, window titles, status */
-.bar { position: relative; z-index: 1; display: flex; height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
+.bar { position: relative; z-index: 1; display: flex; padding-right: var(--grow); height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
 .tags { display: flex; }
 .tags button { position: relative; width: 25px; text-align: center; }
 .tags .taken { color: #ffa066; }
@@ -188,7 +200,10 @@
 .tools a { font-weight: 650; }
 .tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 
-@media (hover: none) { .keys kbd, .keyed { display: none; } } /* no keyboard there */
+@media (hover: none) { /* no keyboard there */
+	.keys kbd, .keyed, .grow span { display: none; }
+	.desk.whole { --grow: 34px; }
+}
 @media (max-width: 1080px) { .status .kernel { display: none; } }
 @media (max-width: 940px) {
 	.status .weather, .status .updates { display: none; }
@@ -200,7 +215,8 @@
 }
 /* On a phone the main window goes on top, as two next to each other would be too narrow to read */
 @media (max-width: 600px) {
-	.desk { --bar: 34px; height: min(540px, 100svh - 120px); }
+	.linux .hero { height: min(540px, 100svh - 120px); }
+	.desk { --bar: 34px; --grow: 34px; }
 	.tags button { width: 29px; }
 	.bar .symbol { min-width: 38px; }
 	.status { display: none; }

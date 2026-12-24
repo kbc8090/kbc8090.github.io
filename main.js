@@ -354,11 +354,12 @@ brand.addEventListener('blur', () => { if (!brand.matches(':hover')) point(false
 
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, when there is a post to read, and when nobody has touched the page for a while. */
+   It stops when the tab is hidden, when there is a post to read, when the desktop on the
+   Linux page covers everything, and when nobody has touched the page for a while. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
-const still = () => calm.matches || document.hidden || root.classList.contains('reading');
+const still = () => calm.matches || document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {

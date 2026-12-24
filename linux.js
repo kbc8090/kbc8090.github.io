@@ -237,6 +237,7 @@ function startDesk(main) {
 		0: () => view(ALL),
 		'S-0': () => tag(ALL),
 		reboot: () => boot(),
+		whole: () => stretch(!covering),
 	};
 	tags.forEach((el, i) => {
 		jobs[i + 1] = () => view(1 << i);
@@ -458,6 +459,83 @@ function startDesk(main) {
 		if (!dmenu.contains(e.target)) closeDmenu();
 		if (!jgmenu.contains(e.target)) closeJgmenu();
 	});
+
+	/* ---------- The full view: the desktop gets the whole page ---------- */
+	const frame = desk.parentElement; // keeps its place on the page
+	const button = part('grow');
+	let growing;  // the way there or back
+	let covering; // ends everything that is only for the full view
+	async function glide(from, to) {
+		if (calm.matches) return;
+		const step = ({ left, top, width, height }, borderRadius) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius });
+		desk.classList.add('sizing'); // the windows keep up with it
+		const mine = growing = desk.animate([step(from, covering ? '12px' : '0px'), step(to, covering ? '0px' : '12px')], { duration: 280, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' });
+		await mine.finished;
+		mine.cancel();
+		desk.classList.remove('sizing');
+	}
+	const label = (text) => {
+		button.title = text;
+		button.setAttribute('aria-label', text);
+	};
+	// Back into the page, at once
+	function settle() {
+		uncover();
+		growing?.cancel();
+		if (desk.isConnected && desk.popover) desk.hidePopover();
+		desk.removeAttribute('popover');
+		desk.classList.remove('whole', 'sizing');
+	}
+	function uncover() {
+		covering?.abort();
+		covering = undefined;
+		root.classList.remove('covered');
+		label('Full view');
+		wake(); // the background, in main.js
+	}
+	async function stretch(on) {
+		if (on === !!covering) return;
+		try {
+			if (!on) {
+				const box = desk.getBoundingClientRect();
+				growing?.cancel();
+				uncover(); // the page has its scrollbar again before you see it
+				await glide(box, frame.getBoundingClientRect());
+				settle();
+				return;
+			}
+			covering = new AbortController();
+			const { signal } = covering;
+			const box = desk.getBoundingClientRect();
+			growing?.cancel();
+			if (!desk.popover) desk.popover = 'manual';
+			if (!desk.matches(':popover-open')) desk.showPopover();
+			desk.focus({ preventScroll: true });
+			label('Leave the full view');
+			// The page behind it is out of reach
+			for (let el = desk; el !== document.body; el = el.parentElement) for (const other of el.parentElement.children) {
+				if (other === el || other.inert || other === said) continue;
+				other.inert = true;
+				signal.addEventListener('abort', () => { other.inert = false; });
+			}
+			addEventListener('keydown', (e) => {
+				if (e.key !== 'Escape' || e.defaultPrevented) return;
+				e.preventDefault();
+				stretch(false);
+			}, { signal });
+			window.navigation?.addEventListener('navigate', settle, { signal }); // Back leads to another page
+			if (window.CloseWatcher) { // Android: swiping back only leaves the full view
+				const watcher = new CloseWatcher();
+				watcher.onclose = () => stretch(false);
+				signal.addEventListener('abort', () => watcher.destroy());
+			}
+			for (const el of area.querySelectorAll('picture:first-child > *')) el.sizes = 'max(100vw, 181vh)'; // a sharper wallpaper
+			desk.classList.add('whole');
+			await glide(box, { left: 0, top: 0, width: innerWidth, height: innerHeight });
+			if (!signal.aborted) root.classList.add('covered'); // only now that you do not see the page move
+		} catch { /* you changed your mind on the way */ }
+	}
+	if (!desk.showPopover) for (const el of main.querySelectorAll('[data-key="whole"]')) el.remove(); // older browsers
 
 	/* ---------- The clock in the bar: the real time ---------- */
 	let ticks;

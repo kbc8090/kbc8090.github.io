@@ -344,6 +344,7 @@ const chips = [
 	['d', 'D', 'Launcher'],
 	['q', 'Q', 'Close'],
 	['reboot', '', 'Start over'],
+	['whole', '', 'Full view'],
 ];
 
 export const linux = {
@@ -370,6 +371,7 @@ export const linux = {
 			<i class="split" hidden></i>
 			<div class="jgmenu" hidden></div>
 				</div>
+				<button class="grow" type="button" tabindex="-1" data-key="whole" title="Full view" aria-label="Full view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9.5 6.5M2 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Esc</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6.5H9.5V2M2 9.5h4.5V14M9.5 6.5 14 2M6.5 9.5 2 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 			</div>
 		</div>
 		<div class="keys">${chips.map(([key, cap, does]) => `<button type="button" data-key="${key}">${cap && `<kbd>${cap}</kbd>`}${does}</button>`).join('')}</div>
