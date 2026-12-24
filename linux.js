@@ -226,8 +226,8 @@ function startDesk(main) {
 		d: () => openDmenu(),
 		n: () => spawn('nitrogen'),
 		'S-n': () => {
-			const others = walls.filter((name) => name !== shown);
-			preview(others[Math.floor(Math.random() * others.length)]);
+			if (!lucky || lucky === shown) lucky = draw();
+			preview(lucky).then(() => { fetchWall(lucky = draw()); }); // the next one is there before you ask
 			if (selected()?.name === 'nitrogen') return;
 			apply();
 			peeking = true;
@@ -285,13 +285,22 @@ function startDesk(main) {
 	let applied = restore(desk);
 	let shown = applied; // or on its way
 	let peeking = false; // the windows make way for a moment
+	let back; // when they return
+	let lucky; // the next random one
+	const draw = () => {
+		const others = walls.filter((name) => name !== shown);
+		return others[Math.floor(Math.random() * others.length)];
+	};
+	function fetchWall(name) {
+		const picture = papers()[0].cloneNode(true);
+		hang(picture, name);
+		return [picture, Object.assign(new Image(), { src: `/img/walls/${name}.webp` })];
+	}
 	async function preview(name) {
 		if (name === shown) return;
 		const before = shown;
 		shown = name;
-		const picture = papers()[0].cloneNode(true);
-		hang(picture, name);
-		const tiny = Object.assign(new Image(), { src: `/img/walls/${name}.webp` });
+		const [picture, tiny] = fetchWall(name);
 		try {
 			await Promise.all([picture.querySelector('img').decode(), tiny.decode()]);
 		} catch { // no connection: it stays as it was
@@ -307,7 +316,8 @@ function startDesk(main) {
 		if (peeking) {
 			peeking = false;
 			desk.classList.add('peek');
-			setTimeout(() => desk.classList.remove('peek'), 900);
+			clearTimeout(back);
+			back = setTimeout(() => desk.classList.remove('peek'), 900);
 		}
 		await picture.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' }).finished;
 		while (picture.previousElementSibling) picture.previousElementSibling.remove();
@@ -330,6 +340,13 @@ function startDesk(main) {
 	area.addEventListener('click', ({ target }) => {
 		const { wall } = target.closest('[data-wall]')?.dataset ?? {};
 		if (wall && !dragged) act(() => preview(wall));
+	});
+	const pointed = new Set(); // on their way already, so that a click shows them at once
+	area.addEventListener('pointerover', ({ target }) => {
+		const { wall } = target.closest('[data-wall]')?.dataset ?? {};
+		if (!wall || pointed.has(wall)) return;
+		pointed.add(wall);
+		fetchWall(wall);
 	});
 	// With the keyboard: arrows to go through them, Enter to apply
 	function pickByKey(key) {
