@@ -31,7 +31,7 @@ const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${ti
 const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
-const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
+const footer = fromBlog(take(/<footer>[^]*?<\/footer>\n<script>[^]*?<\/script>/)); // with the script that lets the page come in
 
 const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dim">

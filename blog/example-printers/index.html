@@ -213,6 +213,10 @@ a { color: inherit; }
 }
 @keyframes glow { from { opacity: 0; } }
 .arrived body::before { animation: none; } /* it was already there on the page before */
+/* On its way in after a click in the menu, until the script at the end of the page starts the animation.
+   Should that go wrong, everything shows up after a second anyway. */
+.coming main, .coming footer { animation: hold 1s step-end; }
+@keyframes hold { from { opacity: 0; } }
 
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
@@ -687,7 +691,17 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 			fadeWave(wave, Math.max(left - note.up, 0));
 		} catch {} // no note, or storage is blocked
 	}
-	if (!document.prerendering) carryOn();
+	function fromMenu() { // did a click in the menu lead here? The script at the end of the page leaves the note
+		try {
+			const time = sessionStorage.coming;
+			sessionStorage.removeItem("coming");
+			return Date.now() - time < 5000;
+		} catch {}
+	}
+	if (!document.prerendering) {
+		carryOn();
+		if (fromMenu()) document.documentElement.classList.add("coming");
+	}
 	</script>
 </header>
 <main class="blog post" id="start">
@@ -738,5 +752,44 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 	</details>
 	<a href="/old/">The old site</a>
 </footer>
+<script>
+/* After a click in the menu, what you see comes in out of a blur, row by row. Like the link, this is not in
+   main.js, because Firefox draws the page once before it runs main.js. */
+function comeIn() {
+	document.documentElement.classList.remove("coming");
+	document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+	if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		for (const el of document.querySelectorAll("main, footer")) el.animate({ opacity: [0, 1] }, 200);
+		return;
+	}
+	const places = [...document.querySelectorAll("main h1:not(.unseen), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .go, footer")]
+		.filter((el) => !el.matches(".boxed .go")) // comes in with its box
+		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
+		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
+		.sort((a, b) => a.top - b.top);
+	let row = -1, last = -Infinity;
+	for (const { el, top } of places) {
+		if (top - last > 12) {
+			row++;
+			last = top;
+		}
+		const how = { delay: Math.min(row, 4) * 39, fill: "backwards" };
+		el.animate({ opacity: [0, 1], filter: ["blur(10px)", "blur(0)"] }, { ...how, duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+		if (el.tagName === "FOOTER") continue; // below its place it would make the page longer
+		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
+		el.animate({ transform: ["translateY(28px) scale(0.985)", "none"] }, { ...how, duration: 243, easing: "cubic-bezier(0.297, 0.665, 0.526, 0.91)" });
+		// While something moves, Chrome rounds it to whole pixels in another way. This keeps it at that, or text and edges shift at the end.
+		el.style.willChange = "transform";
+	}
+}
+addEventListener("click", (e) => {
+	const link = e.target.closest(".menu a");
+	if (!link || link.origin !== location.origin || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+	if (link.hash && link.pathname === location.pathname) requestAnimationFrame(comeIn); // the browser is on its way there
+	else try { sessionStorage.coming = Date.now(); } catch {}
+});
+if (document.prerendering) document.addEventListener("prerenderingchange", () => { if (fromMenu()) comeIn(); }, { once: true });
+else if (document.documentElement.classList.contains("coming")) comeIn();
+</script>
 </body>
 </html>
