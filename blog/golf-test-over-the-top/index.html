@@ -530,16 +530,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.colors { width: 34px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-	:root { scroll-behavior: auto; }
-	*, *::before, *::after { transition: none !important; animation: none !important; }
-	.track, .snakes { display: none; }
-}
 @media (prefers-reduced-transparency: reduce) {
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="/main.js?v=31" defer></script>
+<script src="/main.js?v=32" defer></script>
 <style data-for="blog">
 
 /* ---------- The blog. build.mjs adds this to the home page's styles above. ---------- */
@@ -627,7 +622,7 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script data-for="blog" src="/blog.js?v=1c78b83a" defer></script>
+<script data-for="blog" src="/blog.js?v=d45b67d3" defer></script>
 <style data-golf>/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
 .golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
 .golf .stage { position: relative; }

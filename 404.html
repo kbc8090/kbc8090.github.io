@@ -219,7 +219,6 @@ a:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
 <script>
 // build.mjs also puts the parts about the background, by their titles, into the 404 page
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
@@ -295,7 +294,7 @@ if (matchMedia('(any-hover: hover)').matches) {
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
-const still = () => calm.matches || document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
+const still = () => document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {
@@ -317,7 +316,6 @@ function wake() {
 }
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
-calm.addEventListener('change', wake);
 onPage.push(wake);
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
@@ -427,7 +425,7 @@ onPage.push(wake);
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .keys button, .changes, .shots a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .boxed, .card, .keys button, .changes, .shots a, summary')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places

@@ -1,5 +1,7 @@
 // What is on the Linux page. build.mjs puts it between the menu and the footer in linux/index.html.
 // The code in the windows, their colors and the little drawings all come from the real configs on GitHub.
+import { readFileSync } from 'node:fs';
+
 const esc = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const GITHUB = 'https://github.com/kbc8090';
 
@@ -25,6 +27,8 @@ const file = (first, text, language, on = 0) => text.replace(/^\n|\n$/g, '').spl
 const keys = [
 	['enter', '', 'Return', 'spawn', '{.v = termcmd }'],
 	['d', '', 'd', 'spawn', '{.v = dmenucmd }'],
+	['n', '', 'n', 'spawn', 'SHCMD("nitrogen")'],
+	['S-n', 'S', 'n', 'spawn', 'SHCMD("nitrogen --set-zoom-fill --random")'],
 	['q', '', 'q', 'killclient', '{0}'],
 	['b', '', 'b', 'togglebar', '{0}'],
 	['j', '', 'j', 'focusstackvis', '{.i = +1 }'],
@@ -241,7 +245,15 @@ const windows = [
 	win(3, 'xmobar', 'xmobarrc - NVIM', text(file(4, xmobar, 'haskell', 4))),
 	win(4, 'viewnior', 'ss2.png - Viewnior', picture('dwm', [560, 1120, 1920], 1080, '(max-width: 760px) 320px, 690px', 'The real thing: a terminal and the right-click menu on my dwm desktop', ' loading="lazy" decoding="async" draggable="false"'), 'float'),
 ].join('\n\t\t\t');
+// Not open at the start, so the small pictures are only fetched once you open it
 const blank = win(1, 'st', 'kbc@artix: ~', text(prompt('~'), 'term'));
+const walls = ['aurora', 'drape', 'facets', 'fractal', 'hexagons', 'ice', 'mesh', 'mountains', 'nebula', 'petals', 'planet']; // in img/walls
+const button = (key, label) => `<button type="button" tabindex="-1" data-key="${key}">${label}</button>`;
+const nitrogen = win(0, 'nitrogen', 'Nitrogen', `<div class="papers">${walls.map((name) => `<button type="button" tabindex="-1" data-wall="${name}" title="${name}" aria-label="${name}"><picture><source type="image/avif" srcset="/img/walls/${name}-280.avif"><img src="/img/walls/${name}-280.webp" width="280" height="154" alt="" draggable="false"></picture></button>`).join('')}</div>
+			<div class="picked">${button('S-n', 'Random')}<span></span>${button('apply', 'Apply')}</div>
+			<div class="unsaved" role="alertdialog" aria-label="Not applied yet"><p>You previewed an image without applying it, apply?</p>${button('stay', 'Cancel')}${button('no', 'No')}${button('yes', 'Yes')}</div>`, 'float');
+// The part of linux.js that brings back the wallpaper you applied. In the page itself it runs before another one is drawn.
+const [restore] = readFileSync('linux.js', 'utf8').match(/^function hang[^]*?^}\nfunction restore[^]*?^}\n/m);
 
 /* ---------- The bar ---------- */
 const icon = (inside, box = 16) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${inside}</svg>`;
@@ -342,9 +354,18 @@ const chips = [
 	['S-=', 'Shift =', 'Gaps'],
 	['enter', 'Enter', 'Terminal'],
 	['d', 'D', 'Launcher'],
+	['n', 'N', 'Wallpaper'],
 	['q', 'Q', 'Close'],
 	['reboot', '', 'Start over'],
 	['whole', '', 'Full view'],
+];
+
+// What the mouse does, by where it is
+const mouse = [
+	['titles', 'Window titles', [['Click', 'to go to it, again to hide it'], ['Middle-click', 'to close it'], ['Scroll', 'to go through them'], ['Right-click', 'for the menu']]],
+	['tags', 'Tags', [['Click', 'to go there'], ['Right-click', 'to see both at once'], ['Scroll', 'for the next one'], ['Shift-click', 'to send the window there']]],
+	['windows', 'Windows', [['Drag', 'to give it another place'], ['Right-drag', 'to resize it'], ['Middle-click', 'to let it float'], ['Drag the gap', 'to share out the room']]],
+	['other', 'Layout icon and wallpaper', [['Click', 'the icon for the next layout'], ['Right-click', 'it for the one before'], ['Right-click', 'the wallpaper for the menu']]],
 ];
 
 export const linux = {
@@ -356,7 +377,7 @@ export const linux = {
 		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine: click around in it<span class="keyed">, or use the keys from its config.h</span>.</p>
 		<div class="hero">
 			<div class="desk" tabindex="0" role="application" aria-label="A small working copy of my dwm desktop. Press J for the next window, T, U or M for a layout and 1 to 7 for a tag.">
-				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
+				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-nitrogen" viewBox="0 0 16 16"><g fill="#4a7fc1"><circle cx="8" cy="4.6" r="4.6"/><circle cx="8" cy="11.4" r="4.6"/><circle cx="4.6" cy="8" r="4.6"/><circle cx="11.4" cy="8" r="4.6"/></g><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" stroke="#f3f7fb" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
 				<div class="bar">
 					<div class="tags">${[1, 2, 3, 4, 5, 6, 7].map(tag).join('')}</div>
 					<button class="symbol" type="button" tabindex="-1" data-layout="0" aria-label="Next layout">${symbols}<span></span></button>
@@ -365,16 +386,19 @@ export const linux = {
 					<div class="dmenu" hidden><input type="text" aria-label="Run a program" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"><div class="found"></div></div>
 				</div>
 				<div class="area">
-			${picture('desktop', [720, 1120, 1920], 1058, '(max-width: 760px) 480px, (max-width: 1160px) 96vw, 1112px', '', ' class="wall" draggable="false"')}
+			${picture('walls/planet', [720, 1120, 1920], 1058, '(max-width: 760px) 480px, (max-width: 1160px) 96vw, 1112px', '', ' class="wall" draggable="false"')}
+			<template>${blank}${nitrogen}</template>
+			<script>${restore}restore(document.querySelector('.desk'));</script>
 			${windows}
-			<template>${blank}</template>
 			<i class="split" hidden></i>
 			<div class="jgmenu" hidden></div>
 				</div>
 				<button class="grow" type="button" tabindex="-1" data-key="whole" title="Full view" aria-label="Full view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9.5 6.5M2 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Esc</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6.5H9.5V2M2 9.5h4.5V14M9.5 6.5 14 2M6.5 9.5 2 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 			</div>
+			<button class="hint" type="button" tabindex="-1" data-key="whole" aria-hidden="true"><span>Full view</span><svg viewBox="0 0 26 24"><path d="M2 3c9-1 15 4 16 17M12 15l6 6 6-7"/></svg></button>
 		</div>
 		<div class="keys">${chips.map(([key, cap, does]) => `<button type="button" data-key="${key}">${cap && `<kbd>${cap}</kbd>`}${does}</button>`).join('')}</div>
+		<dl class="mouse">${mouse.map(([place, name, actions]) => `<div data-on="${place}"><dt>${name}</dt>${actions.map(([what, does]) => `<dd><b>${what}</b> ${does}</dd>`).join('')}</div>`).join('')}</dl>
 		<p class="unseen said" aria-live="polite"></p>
 	</section>
 

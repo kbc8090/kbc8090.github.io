@@ -32,7 +32,7 @@ function startList({ main, title: name }) {
 			if (golf) page.golfer = (await import(golf.src)).viewer;
 			await (turn = turn.then(async () => {
 				if (card === opened || location.pathname !== pathname || !main.isConnected) return; // gone elsewhere in the meantime
-				if (opened) await fold(arriving || calm.matches);
+				if (opened) await fold(arriving);
 				if (card) await unfold(card, page, arriving);
 			}));
 		} catch { location.reload(); } // whatever went wrong, the address is right, so let the browser open it
@@ -119,7 +119,7 @@ function startList({ main, title: name }) {
 			golfers = [...reader.querySelectorAll('.golf')].map((box) => page.golfer(box, after));
 		}
 
-		if (!arriving && !calm.matches) {
+		if (!arriving) {
 			// The list stays where it was while it fades
 			list.classList.add('leaving');
 			hide(card, true);

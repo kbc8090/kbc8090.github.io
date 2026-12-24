@@ -1,6 +1,5 @@
 // build.mjs also puts the parts about the background, by their titles, into the 404 page
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
@@ -101,7 +100,7 @@ function fillFrom(el, e) {
 }
 // Pressing one sends out a wave of light, which fades when you let go
 const press = (el) => el.addEventListener('pointerdown', (e) => {
-	if (e.button || calm.matches) return;
+	if (e.button) return;
 	const { x, y, reach } = spotIn(el, e);
 	const wave = document.createElement('i');
 	wave.className = 'wave';
@@ -177,7 +176,7 @@ function setMode(choice) {
 modes.addEventListener('change', ({ target }) => {
 	try { localStorage.mode = target.value; } catch {} // blocked: it lasts until the next page
 	modes.classList.add('picked');
-	if (!document.startViewTransition || calm.matches) return setMode(target);
+	if (!document.startViewTransition) return setMode(target);
 	slideTo(target); // right away, while the browser still gets the melting ready
 	root.classList.add('switching');
 	const melt = document.startViewTransition(() => setMode(target));
@@ -344,7 +343,7 @@ function hop() {
 function point(on) {
 	if (on === pointed) return;
 	pointed = on;
-	if (on && !hopping && !calm.matches) hop();
+	if (on && !hopping) hop();
 	light();
 }
 brand.addEventListener('pointerenter', () => point(true));
@@ -359,7 +358,7 @@ brand.addEventListener('blur', () => { if (!brand.matches(':hover')) point(false
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
-const still = () => calm.matches || document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
+const still = () => document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {
@@ -381,7 +380,6 @@ function wake() {
 }
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
-calm.addEventListener('change', wake);
 onPage.push(wake);
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
@@ -491,7 +489,7 @@ onPage.push(wake);
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .keys button, .changes, .shots a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .boxed, .card, .keys button, .changes, .shots a, summary')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places
@@ -609,11 +607,7 @@ function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });
 	else scrollTo({ top: 0, behavior: 'instant' });
-	if (calm.matches) {
-		for (const el of document.querySelectorAll('main, footer')) el.animate({ opacity: [0, 1] }, 200);
-		return;
-	}
-	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .posts li, .sheet, .blog .go, .keys, .lead, .changes, footer')]
+	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .posts li, .sheet, .blog .go, .keys, .mouse, .lead, .changes, footer')]
 		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
 		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
 		.sort((a, b) => a.top - b.top);
@@ -678,9 +672,9 @@ function bringExtras(page) {
 }
 async function make(path) {
 	const page = await load(path);
+	await bringExtras(page); // first, or the browser already fetches pictures that linux.js replaces
 	const [main, skip] = ['main', '.skip'].map((part) => document.importNode(page.querySelector(part), true));
 	const made = { main, skip, title: page.title };
-	await bringExtras(page);
 	dress(main);
 	if (main.querySelector('.list')) made.list = startList(made); // in blog.js
 	if (main.matches('.linux')) startDesk(main); // in linux.js

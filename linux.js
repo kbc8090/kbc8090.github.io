@@ -1,3 +1,19 @@
+/* The wallpaper you applied, like "nitrogen --restore". linux.mjs also puts this part in the page itself. */
+function hang(picture, name) {
+	for (const el of picture.children) for (const from of ['srcset', 'src']) {
+		const next = el[from]?.replace(/walls\/\w+-/g, `walls/${name}-`);
+		if (next && next !== el[from]) el[from] = next;
+	}
+}
+function restore(desk) {
+	let name;
+	try { name = localStorage.wallpaper; } catch {}
+	if (![...desk.querySelector('template').content.querySelectorAll('[data-wall]')].some((el) => el.dataset.wall === name)) return 'planet';
+	hang(desk.querySelector('picture'), name);
+	desk.style.setProperty('--wall', `url("/img/walls/${name}.webp")`);
+	return name;
+}
+
 /* ---------- The desktop on the Linux page: a small dwm ----------
    Windows get their places from the same sums as in dwm.c, and keys and clicks do what config.h says they do.
    The names are from there too. Loaded by build.mjs on the page itself, and by main.js on the way to it. */
@@ -16,7 +32,10 @@ function startDesk(main) {
 
 	/* ---------- Windows ---------- */
 	// Copies of how they all start out, to open them again
-	const programs = new Map([...area.querySelectorAll('.win'), area.querySelector('template').content.firstElementChild].map((el) => [el.dataset.name, el.cloneNode(true)]));
+	const byName = (list) => [...list].map((el) => [el.dataset.name, el.cloneNode(true)]);
+	const started = new Map(byName(area.querySelectorAll('.win')));
+	const programs = new Map([...started, ...byName(area.querySelector('template').content.children)]);
+	const ICONS = { viewnior: 'viewer', nitrogen: 'nitrogen' };
 	const owners = new WeakMap(); // the window that a piece of the page belongs to
 	let clients; // all windows, the big one of each tag first
 	let recent;  // the same, the one you used last first
@@ -27,7 +46,7 @@ function startDesk(main) {
 		const tab = document.createElement('button');
 		tab.type = 'button';
 		tab.tabIndex = -1;
-		tab.innerHTML = `<svg aria-hidden="true"><use href="#in-${el.classList.contains('float') ? 'viewer' : 'terminal'}"/></svg><span></span>`;
+		tab.innerHTML = `<svg aria-hidden="true"><use href="#in-${ICONS[el.dataset.name] ?? 'terminal'}"/></svg><span></span>`;
 		tab.lastChild.textContent = el.dataset.title;
 		const client = { el, tab, name: el.dataset.name, title: el.dataset.title, on, floating: el.classList.contains('float'), hidden: false, full: false, plain: false, x: 0, y: 0 };
 		owners.set(el, client);
@@ -38,6 +57,7 @@ function startDesk(main) {
 	const showing = () => clients.filter((c) => seen(c) && !c.hidden);
 	const tiled = () => showing().filter((c) => !c.floating);
 	const selected = () => recent.find((c) => seen(c) && !c.hidden);
+	const opened = (name) => clients.find((c) => c.name === name);
 	const own = () => pertag[now === ALL ? 0 : 32 - Math.clz32(now & -now)];
 
 	function focus(c) {
@@ -101,6 +121,8 @@ function startDesk(main) {
 		split.hidden = !shared;
 		split.classList.toggle('flat', p.layout === BSTACK);
 		const middle = `calc(${p.mfact * 100}${p.layout === BSTACK ? 'cqh' : `cqw + ${how.g / 2}px`} - 7px)`;
+		desk.classList.toggle('picking', sel?.name === 'nitrogen');
+		showPicked();
 		split.style.cssText = p.layout === BSTACK ? `left:0;right:0;height:14px;top:${middle}` : `top:0;bottom:0;width:14px;left:${middle}`;
 		drawbar(p, row, sel);
 	}
@@ -120,7 +142,7 @@ function startDesk(main) {
 			c.tab.classList.toggle('away', c.hidden);
 		}
 		titles.replaceChildren(...all.map((c) => c.tab));
-		said.textContent = sel ? `${sel.title}. ${all.length} window${all.length > 1 ? 's' : ''}, ${NAMES[p.layout]}.` : 'No windows here.';
+		said.textContent = sel?.name === 'nitrogen' ? `Nitrogen. ${shown}${shown === applied ? '' : ', not applied yet'}.` : sel ? `${sel.title}. ${all.length} window${all.length > 1 ? 's' : ''}, ${NAMES[p.layout]}.` : 'No windows here.';
 	}
 
 	/* ---------- What the keys do, by the names in config.h ---------- */
@@ -172,6 +194,7 @@ function startDesk(main) {
 	}
 	function killclient(c) {
 		if (!c) return;
+		if (c.name === 'nitrogen' && shown !== applied) return c.el.classList.add('asking');
 		clients = clients.filter((other) => other !== c);
 		recent = recent.filter((other) => other !== c);
 		c.el.remove();
@@ -185,7 +208,7 @@ function startDesk(main) {
 	};
 	// Every file is only open once, so asking for it again goes there. Terminals can be opened as often as you like.
 	function spawn(name) {
-		const open = name !== 'st' && clients.find((c) => c.name === name);
+		const open = name !== 'st' && opened(name);
 		if (open) {
 			open.hidden = false;
 			if (!seen(open)) view(open.on);
@@ -196,11 +219,19 @@ function startDesk(main) {
 		area.append(c.el);
 		first(c);
 		focus(c);
-		if (!calm.matches) c.el.animate({ opacity: [0, 1], scale: [0.96, 1] }, { duration: 170, easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)' });
+		c.el.animate({ opacity: [0, 1], scale: [0.96, 1] }, { duration: 170, easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)' });
 	}
 	const jobs = {
 		enter: () => spawn('st'),
 		d: () => openDmenu(),
+		n: () => spawn('nitrogen'),
+		'S-n': () => {
+			const others = walls.filter((name) => name !== shown);
+			preview(others[Math.floor(Math.random() * others.length)]);
+			if (selected()?.name === 'nitrogen') return;
+			apply();
+			peeking = true;
+		},
 		q: () => killclient(selected()),
 		'S-x': () => { for (const c of showing()) if (c !== selected()) killclient(c); },
 		b: () => { own().bar = !own().bar; },
@@ -236,6 +267,10 @@ function startDesk(main) {
 		'S-s': () => { for (const c of clients.filter(seen)) c.hidden = false; },
 		0: () => view(ALL),
 		'S-0': () => tag(ALL),
+		apply: () => closeNitrogen(apply),
+		yes: () => closeNitrogen(apply),
+		no: () => closeNitrogen(() => preview(applied)),
+		stay: () => opened('nitrogen')?.el.classList.remove('asking'),
 		reboot: () => boot(),
 		whole: () => stretch(!covering),
 	};
@@ -243,6 +278,70 @@ function startDesk(main) {
 		jobs[i + 1] = () => view(1 << i);
 		jobs[`S-${i + 1}`] = () => tag(1 << i);
 	});
+
+	/* ---------- Nitrogen: a click shows a wallpaper, Apply keeps it for the next time ---------- */
+	const walls = [...programs.get('nitrogen').querySelectorAll('[data-wall]')].map((el) => el.dataset.wall);
+	const papers = () => area.querySelectorAll(':scope > picture');
+	let applied = restore(desk);
+	let shown = applied; // or on its way
+	let peeking = false; // the windows make way for a moment
+	async function preview(name) {
+		if (name === shown) return;
+		const before = shown;
+		shown = name;
+		const picture = papers()[0].cloneNode(true);
+		hang(picture, name);
+		const tiny = Object.assign(new Image(), { src: `/img/walls/${name}.webp` });
+		try {
+			await Promise.all([picture.querySelector('img').decode(), tiny.decode()]);
+		} catch { // no connection: it stays as it was
+			if (shown !== name) return;
+			shown = before;
+			if (applied === name) apply();
+			return arrange();
+		}
+		if (shown !== name) return; // you were quicker
+		[...papers()].at(-1).after(picture);
+		if (covering) sharpen();
+		desk.style.setProperty('--wall', `url("${tiny.src}")`);
+		if (peeking) {
+			peeking = false;
+			desk.classList.add('peek');
+			setTimeout(() => desk.classList.remove('peek'), 900);
+		}
+		await picture.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' }).finished;
+		while (picture.previousElementSibling) picture.previousElementSibling.remove();
+	}
+	function apply() {
+		applied = shown;
+		try { localStorage.wallpaper = applied; } catch {} // blocked: it lasts until you leave
+	}
+	function closeNitrogen(first) {
+		first();
+		killclient(opened('nitrogen'));
+	}
+	function showPicked() {
+		const el = opened('nitrogen')?.el;
+		if (!el) return;
+		for (const one of el.querySelectorAll('[data-wall]')) one.setAttribute('aria-pressed', one.dataset.wall === shown);
+		el.querySelector('.picked span').textContent = shown;
+		if (shown === applied) el.classList.remove('asking');
+	}
+	area.addEventListener('click', ({ target }) => {
+		const { wall } = target.closest('[data-wall]')?.dataset ?? {};
+		if (wall && !dragged) act(() => preview(wall));
+	});
+	// With the keyboard: arrows to go through them, Enter to apply
+	function pickByKey(key) {
+		const { el } = selected();
+		if (key === 'Enter') return act(jobs[el.contains(document.activeElement) && document.activeElement.dataset.key || 'apply']);
+		const all = [...el.querySelectorAll('[data-wall]')];
+		const row = all.filter((one) => one.offsetTop === all[0].offsetTop).length;
+		const to = walls.indexOf(shown) + { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[key];
+		if (!all[to]) return;
+		act(() => preview(walls[to]));
+		all[to].scrollIntoView({ block: 'nearest' });
+	}
 
 	// In config.h, the line of the key you pressed becomes the one you are on
 	async function mark(key) {
@@ -274,6 +373,10 @@ function startDesk(main) {
 	const SAME = { _: '-', '+': '=', ':': ';' }; // what Shift makes of them
 	desk.addEventListener('keydown', (e) => {
 		if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('.dmenu, .jgmenu')) return;
+		if (selected()?.name === 'nitrogen' && !e.shiftKey && /^(Enter|Arrow\w+)$/.test(e.key)) {
+			e.preventDefault();
+			return pickByKey(e.key);
+		}
 		const plain = e.code.startsWith('Digit') ? e.code.at(-1) : SAME[e.key] ?? e.key.toLowerCase();
 		const key = `${e.shiftKey ? 'S-' : ''}${plain}`;
 		if (!Object.hasOwn(jobs, key)) return;
@@ -299,11 +402,19 @@ function startDesk(main) {
 	}, { passive: false });
 	let turned = 0;
 	const tagsPart = part('tags');
-	tagsPart.addEventListener('click', ({ target }) => tags.includes(target) && act(jobs[target.dataset.tag], target.dataset.tag));
+	const mod = (e) => e.shiftKey || e.altKey || e.metaKey; // any of these stands in for Mod here
+	tagsPart.addEventListener('click', (e) => {
+		if (!tags.includes(e.target)) return;
+		const key = `${mod(e) ? 'S-' : ''}${e.target.dataset.tag}`; // go there, or send the window there
+		act(jobs[key], key);
+	});
 	tagsPart.addEventListener('contextmenu', (e) => {
 		e.preventDefault();
 		const bit = 1 << tags.indexOf(e.target);
-		if (tags.includes(e.target) && now !== bit) act(() => view(now ^ bit)); // see that tag as well, or no longer
+		if (!tags.includes(e.target)) return;
+		const sel = selected();
+		if (mod(e)) act(() => { if (sel && sel.on !== bit) sel.on ^= bit; }); // the window is on that tag as well, or no longer
+		else if (now !== bit) act(() => view(now ^ bit)); // the same for what you see
 	});
 	wheel(tagsPart, viewadjacent);
 	const cyclelayout = (by) => act(() => setlayout((own().layout + by + 3) % 3));
@@ -319,7 +430,7 @@ function startDesk(main) {
 		if (e.detail && !e.target.closest('.dmenu, .jgmenu, [data-key]')) desk.focus({ preventScroll: true });
 	});
 
-	/* ---------- The mouse in the windows: click to focus, drag to move ---------- */
+	/* ---------- The mouse in the windows: click to focus, drag to move, drag with the right button to resize ---------- */
 	let dragged = false;
 	const inside = (c, x, y) => {
 		const [left, top, width, height] = c.box.map(([of, px], i) => of * (i % 2 ? area.clientHeight : area.clientWidth) + px);
@@ -330,19 +441,36 @@ function startDesk(main) {
 		const c = owners.get(e.target.closest('.win'));
 		if (!c) return;
 		if (c !== selected() && !e.target.closest('[data-key]')) act(() => focus(c)); // but a line of config.h is about the window you are in
-		if (e.button || e.pointerType === 'touch' || c.full) return;
+		const right = e.button === 2;
+		if (right && mod(e) && !split.hidden) return divide(e);
+		if ((e.button && !right) || e.pointerType === 'touch' || c.full) return;
 		const [startX, startY, wasX, wasY] = [e.clientX, e.clientY, c.x, c.y];
+		const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = c.el;
 		const held = new AbortController();
+		const over = new AbortController();
 		const stop = () => {
 			held.abort();
-			desk.classList.remove('dragging');
+			desk.classList.remove('dragging', 'pulling');
+			setTimeout(() => over.abort(), 50); // on Windows the menu comes when you let go, wherever that is
 		};
+		if (right) addEventListener('contextmenu', (menu) => {
+			menu.preventDefault();
+			menu.stopPropagation();
+		}, { capture: true, signal: over.signal });
 		addEventListener('pointermove', ({ clientX: x, clientY: y }) => {
 			if (!dragged) {
 				if (Math.hypot(x - startX, y - startY) < 6) return;
 				dragged = true;
-				act(() => focus(c));
-				desk.classList.add('dragging');
+				act(() => {
+					focus(c);
+					if (right) c.floating = true; // like in dwm, a tile you resize leaves its row
+				});
+				desk.classList.add(right ? 'pulling' : 'dragging');
+			}
+			if (right) {
+				const [across, down] = [area.clientWidth, area.clientHeight];
+				c.box = [[offsetLeft / across, 0], [offsetTop / down, 0], [Math.max(offsetWidth + x - startX, 120) / across, 0], [Math.max(offsetHeight + y - startY, 60) / down, 0]];
+				return put(c, c.box);
 			}
 			if (c.floating) {
 				[c.x, c.y] = [wasX + x - startX, wasY + y - startY];
@@ -360,11 +488,23 @@ function startDesk(main) {
 		}, { signal: held.signal });
 		for (const type of ['pointerup', 'pointercancel']) addEventListener(type, stop, { signal: held.signal });
 	});
-	split.addEventListener('pointerdown', (e) => {
-		if (e.button) return;
+	area.addEventListener('contextmenu', (e) => e.target.closest('.win') && e.preventDefault()); // elsewhere it comes when you press
+	// The middle button lets a window float, or puts it back in its row
+	area.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault()); // or Windows starts to scroll
+	area.addEventListener('auxclick', (e) => {
+		const c = owners.get(e.target.closest('.win'));
+		if (e.button !== 1 || !c) return;
+		act(() => {
+			focus(c);
+			jobs['S- ']();
+		});
+		desk.focus({ preventScroll: true });
+	});
+	function divide(e) {
 		desk.classList.add('run', 'sizing');
 		split.setPointerCapture(e.pointerId);
-	});
+	}
+	split.addEventListener('pointerdown', (e) => !e.button && divide(e));
 	split.addEventListener('pointermove', (e) => {
 		if (!split.hasPointerCapture(e.pointerId)) return;
 		const p = own();
@@ -422,7 +562,7 @@ function startDesk(main) {
 	found.addEventListener('click', (e) => e.target.closest('button') && run(e.target));
 
 	/* ---------- jgmenu: a right click on the wallpaper or on a title ---------- */
-	const entries = [['Terminal', 'st'], ['Screenshot', 'viewnior'], [], ['dwm', 'dwm'], ['xmonad', 'xmonad'], ['Qtile', 'qtile'], ['awesome', 'awesome'], ['spectrwm', 'spectrwm'], ['Neovim', 'nvim'], [], ['Reboot', '']];
+	const entries = [['Terminal', 'st'], ['Screenshot', 'viewnior'], ['Wallpaper', 'nitrogen'], [], ['dwm', 'dwm'], ['xmonad', 'xmonad'], ['Qtile', 'qtile'], ['awesome', 'awesome'], ['spectrwm', 'spectrwm'], ['Neovim', 'nvim'], [], ['Reboot', '']];
 	jgmenu.append(...entries.map(([name]) => (name ? Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, textContent: name }) : document.createElement('hr'))));
 	function openJgmenu(e) {
 		e.preventDefault();
@@ -463,10 +603,10 @@ function startDesk(main) {
 	/* ---------- The full view: the desktop gets the whole page ---------- */
 	const frame = desk.parentElement; // keeps its place on the page
 	const button = part('grow');
+	frame.querySelector('.hint').addEventListener('mousedown', (e) => e.preventDefault()); // or it is gone before you let go
 	let growing;  // the way there or back
 	let covering; // ends everything that is only for the full view
 	async function glide(from, to) {
-		if (calm.matches) return;
 		const step = ({ left, top, width, height }, borderRadius) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius });
 		desk.classList.add('sizing'); // the windows keep up with it
 		const mine = growing = desk.animate([step(from, covering ? '12px' : '0px'), step(to, covering ? '0px' : '12px')], { duration: 280, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' });
@@ -474,6 +614,7 @@ function startDesk(main) {
 		mine.cancel();
 		desk.classList.remove('sizing');
 	}
+	const sharpen = () => { for (const el of area.querySelectorAll(':scope > picture > *')) el.sizes = 'max(100vw, 181vh)'; }; // the wallpaper
 	const label = (text) => {
 		button.title = text;
 		button.setAttribute('aria-label', text);
@@ -505,6 +646,7 @@ function startDesk(main) {
 				return;
 			}
 			covering = new AbortController();
+			desk.classList.add('known'); // the arrow to its button has done its work
 			const { signal } = covering;
 			const box = desk.getBoundingClientRect();
 			growing?.cancel();
@@ -529,7 +671,7 @@ function startDesk(main) {
 				watcher.onclose = () => stretch(false);
 				signal.addEventListener('abort', () => watcher.destroy());
 			}
-			for (const el of area.querySelectorAll('picture:first-child > *')) el.sizes = 'max(100vw, 181vh)'; // a sharper wallpaper
+			sharpen();
 			desk.classList.add('whole');
 			await glide(box, { left: 0, top: 0, width: innerWidth, height: innerHeight });
 			if (!signal.aborted) root.classList.add('covered'); // only now that you do not see the page move
@@ -555,7 +697,8 @@ function startDesk(main) {
 	function boot() {
 		if (clients) {
 			for (const { el } of clients) el.remove();
-			area.append(...[...programs.values()].filter((el) => el.dataset.name !== 'st').map((el) => el.cloneNode(true)));
+			area.append(...[...started.values()].map((el) => el.cloneNode(true)));
+			preview(applied);
 		}
 		clients = [...area.querySelectorAll('.win')].map((el) => manage(el, 1 << (el.dataset.tag - 1)));
 		recent = [...clients];
