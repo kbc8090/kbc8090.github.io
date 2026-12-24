@@ -38,6 +38,8 @@ const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = fromBlog(take(/<header class="menu">[^]*?<\/header>/)).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
 const footer = fromBlog(take(/<footer>[^]*?<\/footer>/));
 
+const trial = take(/<!-- try -->[^]*?<!-- \/try -->/); // only on the preview
+
 const page = ({ title, about, path, type, main, draft }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>
@@ -69,6 +71,7 @@ ${logo}
 ${menu}
 ${main}
 ${footer}
+${trial}
 </body>
 </html>
 `;
