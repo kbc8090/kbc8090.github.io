@@ -109,7 +109,7 @@
 	text-size-adjust: 100%;
 	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
 	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
-	scroll-behavior: smooth;
+	scroll-behavior: smooth; /* for the links within the page */
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
 	scroll-padding-top: 50px;
 }
@@ -213,11 +213,6 @@ a { color: inherit; }
 	animation: glow 1s ease-out;
 }
 @keyframes glow { from { opacity: 0; } }
-.arrived body::before { animation: none; } /* it was already there on the page before */
-/* On its way in after a click in the menu, until the script at the end of the page starts the animation.
-   Should that go wrong, everything shows up after a second anyway. */
-.coming main, .coming footer { animation: hold 1s step-end; }
-@keyframes hold { from { opacity: 0; } }
 
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
@@ -258,7 +253,7 @@ a { color: inherit; }
 .menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 /* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
 .brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
-.brand.on span, .brand.landed span {
+.brand.on span {
 	color: var(--lit);
 	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
 	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
@@ -353,11 +348,9 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
 /* Not on touch screens, where a tapped link would stay filled */
 @media (hover: hover) {
-	.flood:hover, .flood.landed { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
-	.flood:hover::before, .flood.landed::before { transform: translate(-50%, -50%) scale(1); }
+	.flood:hover { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before { transform: translate(-50%, -50%) scale(1); }
 }
-/* The page opened with the pointer already on it, so it is full from the start (see main.js) */
-.landed, .flood.landed, .flood.landed::before, .brand.landed span { transition: none; }
 .flood:focus-visible { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
 .flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
 /* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
@@ -548,11 +541,14 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 @media (prefers-reduced-transparency: reduce) {
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+</style>
+<!-- main.js also puts these two in the home page, on the way from there to the blog -->
+<style data-blog>
 
 /* ---------- The blog. build.mjs adds this to the home page's styles above. ---------- */
 /* A short page still fills the window, with the footer at the bottom */
-body { display: flex; flex-direction: column; min-height: 100svh; }
-footer { width: 100%; margin-top: 40px; }
+body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
+.blog ~ footer { width: 100%; margin-top: 40px; }
 .blog { flex: 1; width: 100%; padding-top: 28px; font-size: 1rem; line-height: 1.5; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --name: oklch(var(--title) calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
@@ -634,8 +630,8 @@ article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line
 article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
-<script src="/main.js?v=27" defer></script>
-<script src="/blog.js?v=86edcd01" defer></script>
+<script src="/main.js?v=28" defer></script>
+<script data-blog src="/blog.js?v=1c78b83a" defer></script>
 <style data-golf>/* ---------- The 3D golfer. build.mjs adds this to posts that have one. ---------- */
 .golf { --stage: clamp(350px, 48vw, 480px); min-height: calc(var(--stage) + 150px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(56% 300px at 50% 210px, color-mix(in srgb, var(--mid) 9%, transparent), transparent), #06070aa6; }
 .golf .stage { position: relative; }
@@ -679,8 +675,8 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 }
 </style>
 <script type="module" src="/golf/golf.js?v=98b0dc73"></script>
-<!-- Loads a page in the background when someone is about to click its link. Not for what blog.js opens. -->
-<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/blog/feed.xml"}},{"not":{"selector_matches":".list .card, .reading [href='/blog/']"}}]},"eagerness":"moderate"}]}</script>
+<!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
@@ -702,51 +698,6 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 			<span class="tip" aria-hidden="true">Generate random colors</span>
 		</button>
 	</nav>
-	<script>
-	/* Did a click on one of these links on another page lead here? Then it goes on just as it was there. This
-	   is up here, and not in main.js, because Firefox draws the page once before it runs main.js. */
-	function growWave(wave, since = 0) {
-		wave.animate({ transform: ["scale(0.08)", "none"] }, { duration: 450, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)" }).currentTime = since;
-	}
-	function fadeWave(wave, since = 0) {
-		const fading = wave.animate({ opacity: [1, 0] }, { duration: 380, easing: "ease-out", fill: "forwards" });
-		fading.onfinish = () => wave.remove();
-		fading.currentTime = since;
-	}
-	let landing; // for main.js, which leaves the note and takes over from here
-	function carryOn() {
-		try {
-			const note = JSON.parse(sessionStorage.landing);
-			sessionStorage.removeItem("landing");
-			if (Date.now() - note.up > 5000) return;
-			const link = document.querySelectorAll(".menu a")[note.link];
-			link.classList.add("landed");
-			document.documentElement.classList.add("glow", "arrived");
-			landing = { link, x: note.x, y: note.y };
-			if (!note.wave) return;
-			link.style.cssText = note.fill;
-			const wave = link.appendChild(document.createElement("i"));
-			wave.className = "wave";
-			wave.style.cssText = note.wave;
-			// From where the old page stopped drawing it
-			const { activationStart, responseStart } = performance.getEntriesByType("navigation")[0];
-			const left = performance.timeOrigin + (activationStart || responseStart);
-			growWave(wave, Math.max(left - note.down, 0));
-			fadeWave(wave, Math.max(left - note.up, 0));
-		} catch {} // no note, or storage is blocked
-	}
-	function fromMenu() { // did a click in the menu lead here? The script at the end of the page leaves the note
-		try {
-			const time = sessionStorage.coming;
-			sessionStorage.removeItem("coming");
-			return Date.now() - time < 5000;
-		} catch {}
-	}
-	if (!document.prerendering) {
-		carryOn();
-		if (fromMenu()) document.documentElement.classList.add("coming");
-	}
-	</script>
 </header>
 <main class="blog post" id="start">
 	<div class="sheet">
@@ -789,44 +740,5 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 	</details>
 	<a href="/old/">The old site</a>
 </footer>
-<script>
-/* After a click in the menu, what you see comes in out of a blur, row by row. Like the link, this is not in
-   main.js, because Firefox draws the page once before it runs main.js. */
-function comeIn() {
-	document.documentElement.classList.remove("coming");
-	document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		for (const el of document.querySelectorAll("main, footer")) el.animate({ opacity: [0, 1] }, 200);
-		return;
-	}
-	const places = [...document.querySelectorAll("main h1:not(.unseen), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .go, footer")]
-		.filter((el) => !el.matches(".boxed .go")) // comes in with its box
-		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
-		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
-		.sort((a, b) => a.top - b.top);
-	let row = -1, last = -Infinity;
-	for (const { el, top } of places) {
-		if (top - last > 12) {
-			row++;
-			last = top;
-		}
-		const how = { delay: Math.min(row, 4) * 39, fill: "backwards" };
-		el.animate({ opacity: [0, 1], filter: ["blur(10px)", "blur(0)"] }, { ...how, duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-		if (el.tagName === "FOOTER") continue; // below its place it would make the page longer
-		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
-		el.animate({ transform: ["translateY(28px) scale(0.985)", "none"] }, { ...how, duration: 243, easing: "cubic-bezier(0.297, 0.665, 0.526, 0.91)" });
-		// While something moves, Chrome rounds it to whole pixels in another way. This keeps it at that, or text and edges shift at the end.
-		el.style.willChange = "transform";
-	}
-}
-addEventListener("click", (e) => {
-	const link = e.target.closest(".menu a");
-	if (!link || link.origin !== location.origin || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-	if (link.hash && link.pathname === location.pathname) requestAnimationFrame(comeIn); // the browser is on its way there
-	else try { sessionStorage.coming = Date.now(); } catch {}
-});
-if (document.prerendering) document.addEventListener("prerenderingchange", () => { if (fromMenu()) comeIn(); }, { once: true });
-else if (document.documentElement.classList.contains("coming")) comeIn();
-</script>
 </body>
 </html>

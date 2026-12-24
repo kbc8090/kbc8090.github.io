@@ -1,85 +1,41 @@
-/* The blog without page loads. A click on a post in the list fetches it, unfolds its box to the full
-   width and puts the post's own address in the address bar. Every post is a normal page as well, so
-   links to it, reloading and opening it in a new tab all work. Loaded after main.js. */
-const list = document.querySelector('.list');
-const home = location.pathname;
+/* The list of posts. A click on one fetches it and unfolds its box to the full width, and leaving it folds it up
+   again. The address says which one is open, if any: main.js calls follow() whenever that has changed.
+   main.js also loads this file, once someone is on the way to the blog. */
+const LIST = '/blog/';
 // Escape closes a post, unless the font box is open: then it is for that. It listens before the box does.
-const onEscape = (close) => addEventListener('keydown', (e) => {
-	if (e.key !== 'Escape' || fonts.open || (list && location.pathname === home)) return;
+addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || fonts.open || !location.pathname.startsWith(LIST) || location.pathname === LIST) return;
 	e.preventDefault(); // or the browser takes it as "stop loading"
-	if (!e.repeat) close();
+	if (!e.repeat) location.href = LIST;
 }, true);
 
-if (!list) {
-	// The page of a post. After reloading one that was unfolded from the list, "back" only changes the address.
-	history.scrollRestoration = 'auto';
-	addEventListener('popstate', () => { if (location.pathname !== home) location.reload(); });
-	onEscape(() => document.querySelector('.close').click());
-} else {
+function startList({ main, title: name }) {
 	const OPEN = 340, CLOSE = 260; // milliseconds
 	const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-	const main = list.parentElement;
+	const list = main.querySelector('.list');
 	const cards = [...list.querySelectorAll('.card')];
-	const name = document.title;
 	let opened = null; // the card of the post you are reading
 	let reader;        // the element it is in
 	let scrolled = 0;  // where the list was
 	let golfers = [];  // how to stop the 3D golfers in the post, if it has any
 
-	/* ---------- Fetching: one post at a time, from the moment you point at it ---------- */
-	const pages = new Map();
-	function load({ href }) {
-		if (!pages.has(href)) {
-			const page = fetch(href).then(async (answer) => {
-				if (!answer.ok) throw new Error(answer.status);
-				const post = new DOMParser().parseFromString(await answer.text(), 'text/html');
-				// Cloudflare scrambles email addresses, and only puts them right on a page that loads normally
-				if (post.querySelector('main :is([data-cfemail], [href*="/cdn-cgi/l/email-protection"])')) throw new Error('email');
-				// A post with the 3D golfer needs its script as well
-				const script = post.querySelector('script[src^="/golf/"]');
-				if (script) post.golfer = (await import(script.src)).viewer;
-				return post;
-			});
-			page.catch(() => pages.delete(href)); // so the next try starts over
-			pages.set(href, page);
-		}
-		return pages.get(href);
-	}
-	for (const card of cards) {
-		let soon;
-		card.addEventListener('pointerenter', () => { soon = setTimeout(load, 60, card); }); // not for every box you pass
-		card.addEventListener('pointerleave', () => clearTimeout(soon));
-		card.addEventListener('pointerdown', () => load(card));
-	}
-
-	/* ---------- The address says what should be open. Everything follows from it. ---------- */
-	const plain = (e) => !(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-	document.addEventListener('click', (e) => {
-		const link = e.target.closest('a');
-		if (!link || !plain(e) || link.origin !== location.origin || link.hash) return;
-		// A post in the list, or a link back to the list while reading
-		if (!cards.includes(link) && !(link.pathname === home && location.pathname !== home)) return;
-		e.preventDefault();
-		if (link.pathname !== location.pathname) go(link.href);
-	});
-	onEscape(() => go(home));
-	function go(address) {
-		history.scrollRestoration = 'manual'; // the list and the post each have their own place
-		history.pushState(null, '', address);
-		follow();
-	}
-	addEventListener('popstate', () => follow());
-
 	let turn = Promise.resolve();
 	let moving; // the animation of the box
-	function follow() {
+	async function follow(arriving) { // arriving from another page: at once, without the animation
 		moving?.finish(); // in a hurry: do not wait for the last one
-		turn = turn.then(async () => {
-			const card = cards.find(({ pathname }) => pathname === location.pathname) ?? null;
-			if (card === opened) return;
-			if (opened) await fold();
-			if (card) await unfold(card);
-		}).catch(() => location.reload()); // whatever went wrong, the address is right, so let the browser open it
+		const { pathname } = location;
+		const card = cards.find((one) => one.pathname === pathname) ?? null;
+		try {
+			const page = card && await load(pathname);
+			// A post with the 3D golfer needs its script as well
+			const golf = page?.querySelector('script[src^="/golf/"]');
+			if (golf) page.golfer = (await import(golf.src)).viewer;
+			await (turn = turn.then(async () => {
+				if (card === opened || location.pathname !== pathname || !main.isConnected) return; // gone elsewhere in the meantime
+				if (opened) await fold(arriving || calm.matches);
+				if (card) await unfold(card, page, arriving);
+			}));
+		} catch { location.reload(); } // whatever went wrong, the address is right, so let the browser open it
 	}
 
 	/* ---------- The animation ---------- */
@@ -145,17 +101,15 @@ if (!list) {
 		moving = null;
 	}
 
-	async function unfold(card) {
-		const page = await load(card);
-		if (location.pathname !== card.pathname) return; // gone back in the meantime
+	async function unfold(card, page, arriving) {
 		const from = card.getBoundingClientRect();
 		const before = list.getBoundingClientRect();
-		scrolled = scrollY;
+		scrolled = arriving ? 0 : scrollY;
 		opened = card;
 		document.title = page.title;
 		reader = document.createElement('div');
 		reader.append(...document.importNode(page.querySelector('main'), true).children);
-		flood(reader.querySelector('.close'));
+		dress(reader);
 		main.append(reader);
 		root.classList.add('reading');
 		let arrived;
@@ -165,7 +119,7 @@ if (!list) {
 			golfers = [...reader.querySelectorAll('.golf')].map((box) => page.golfer(box, after));
 		}
 
-		if (!calm.matches) {
+		if (!arriving && !calm.matches) {
 			// The list stays where it was while it fades
 			list.classList.add('leaving');
 			hide(card, true);
@@ -196,7 +150,7 @@ if (!list) {
 		arrived?.();
 	}
 
-	async function fold() {
+	async function fold(atOnce) {
 		const card = opened;
 		const sheet = reader.querySelector('.sheet');
 		const { left, top, width, bottom } = sheet.getBoundingClientRect();
@@ -206,7 +160,7 @@ if (!list) {
 		list.hidden = false;
 		reader.style.height = 0; // the list decides how long the page is again
 		scrollTo({ top: scrolled, behavior: 'instant' });
-		if (!calm.matches) {
+		if (!atOnce) {
 			hide(card, true);
 			fade(list, true, { duration: CLOSE * 0.77 });
 			// A whole number of pixels to go again, but this time the box in the list is what has to match
@@ -220,7 +174,7 @@ if (!list) {
 		reader.remove();
 		for (const stop of golfers.splice(0)) stop?.();
 		root.classList.remove('reading');
-		history.scrollRestoration = 'auto';
+		wake();
 		if (inside) card.focus({ preventScroll: true });
 	}
 
@@ -231,4 +185,15 @@ if (!list) {
 		sheet.querySelector('h1').removeAttribute('style');
 		for (const el of [sheet, ...sheet.children]) for (const animation of el.getAnimations()) animation.cancel();
 	}
+
+	return {
+		follow,
+		knows: (path) => path === LIST || cards.some(({ pathname }) => pathname === path),
+		rest: () => { // when you go to another page while a box is still on its way
+			if (!moving) return;
+			moving.finish();
+			return turn;
+		},
+	};
 }
+if (view.main.querySelector('.list')) view.list = startList(view); // this page itself, if it is the list

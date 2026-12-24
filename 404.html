@@ -110,7 +110,7 @@ addEventListener("pageshow", (e) => {
 	text-size-adjust: 100%;
 	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
 	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
-	scroll-behavior: smooth;
+	scroll-behavior: smooth; /* for the links within the page */
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
 	scroll-padding-top: 50px;
 }
@@ -223,6 +223,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
+const onPage = []; // what to do each time a page has come in, also the first one
 
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
@@ -289,13 +290,14 @@ if (matchMedia('(any-hover: hover)').matches) {
 
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, and when nobody has touched the page for a while. */
+   It stops when the tab is hidden, when there is a post to read, and when nobody has touched the page for a while. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
+const still = () => calm.matches || document.hidden || root.classList.contains('reading');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
-	if (calm.matches || document.hidden || now - touched > REST * 1000) {
+	if (still() || now - touched > REST * 1000) {
 		ticking = false;
 		return;
 	}
@@ -307,7 +309,7 @@ function tick(now) {
 }
 function wake() {
 	touched = performance.now();
-	if (ticking || !steps.length || calm.matches || document.hidden) return;
+	if (ticking || still()) return;
 	ticking = true;
 	before = touched;
 	requestAnimationFrame(tick);
@@ -315,9 +317,10 @@ function wake() {
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
 calm.addEventListener('change', wake);
+onPage.push(wake);
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
-if (!document.querySelector('article')) {
+{
 	const FAINT = 0.18;      // brightness at the head; lower is fainter
 	const SPEED = [70, 130]; // pixels per second, slowest and fastest
 	const LENGTH = [280, 620]; // pixels, shortest and longest
@@ -329,7 +332,7 @@ if (!document.querySelector('article')) {
 	document.body.append(layer);
 	const floats = [...document.querySelectorAll('.menu, .fonts fieldset')]; // what lies on top of the page
 	const tips = [...document.querySelectorAll('.tip')];
-	const blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')]; // what hides the snakes
+	let blocks = []; // what hides the snakes
 	const lines = []; // the elements, reused from step to step
 	let cols, rows, covers = [], snakes = [];
 
@@ -393,7 +396,6 @@ if (!document.querySelector('article')) {
 	};
 
 	steps.push((now, dt) => {
-		if (root.classList.contains('reading')) return; // a post was opened from the list
 		const hidden = covers
 			.map(([left, top, right, bottom]) => [left, top - scrollY, right, bottom - scrollY])
 			.filter(([, top, , bottom]) => bottom > 0 && top < innerHeight);
@@ -421,10 +423,16 @@ if (!document.querySelector('article')) {
 		}
 		for (let i = used; i < lines.length; i++) if (lines[i].css) lines[i].style.cssText = lines[i].css = '';
 	});
-	const sizes = new ResizeObserver(measure); // also runs once at the start
-	for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
+	const sizes = new ResizeObserver(measure); // also runs once for everything new
+	onPage.push(async () => {
+		sizes.disconnect();
+		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')];
+		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
+		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
+		measure(); // again, now that they have come in and are in their places
+	});
 }
-wake();
+for (const job of onPage) job();
 </script>
 </body>
 </html>
