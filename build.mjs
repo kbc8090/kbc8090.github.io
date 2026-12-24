@@ -1,10 +1,11 @@
 // Turns every text file in posts/ into a finished page in blog/, plus the list of posts and the RSS feed.
-// Also writes 404.html, the page for addresses that do not exist.
+// Also writes the Linux page, from linux.mjs, and 404.html, the page for addresses that do not exist.
 // Cloudflare runs this on each push. To try it here: npm install, then npm run build.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { imageSize } from 'image-size';
 import { Marked } from 'marked';
+import { linux } from './linux.mjs';
 
 const SITE = 'https://zerix.net';
 const esc = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -13,18 +14,22 @@ const stop = (why) => {
 	process.exit(1);
 };
 
-/* ---------- What the blog shares with the home page, taken from there so the two always match ---------- */
+/* ---------- What the other pages share with the home page, taken from there so they always match ---------- */
 const home = readFileSync('index.html', 'utf8');
 const take = (pattern) => home.match(pattern)?.[0] ?? stop(`build.mjs could not find ${pattern} in index.html`);
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/);
-const blogStyles = readFileSync('blog.css', 'utf8');
 const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
 const grid = take(/\/\* -{10} Background grid[^]*?(?=\/\* -{10} Floating menu)/); // how the light and the snakes look
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
-const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
-// The 3D golfer, only for posts that have one: its parts in golf/src put together as one script
 const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
+// What only these pages have: their styles, and a script with a new address whenever the file changes.
+// main.js also puts them in the page you come from, on the way there.
+const extra = (name) => `<style data-for="${name}">
+${readFileSync(`${name}.css`, 'utf8')}</style>
+<script data-for="${name}" src="/${name}.js?v=${version(readFileSync(`${name}.js`))}" defer></script>`;
+const extras = { blog: extra('blog'), linux: extra('linux') };
+// The 3D golfer, only for posts that have one: its parts in golf/src put together as one script
 const golf = `/* Made by build.mjs from golf/src */\nconst GOLFER = '/golf/golfer.bin?v=${version(readFileSync('golf/golfer.bin'))}';\n${readdirSync('golf/src').sort().map((file) => readFileSync(`golf/src/${file}`, 'utf8')).join('\n')}`;
 writeFileSync('golf/golf.js', golf);
 const golfHead = `<style data-golf>${readFileSync('golf/golf.css', 'utf8')}</style>\n<script type="module" src="/golf/golf.js?v=${version(golf)}"></script>\n`;
@@ -32,10 +37,10 @@ const parts = readFileSync('main.js', 'utf8').split(/\n(?=\/\* -{10} )/);
 const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${title}`)) ?? stop(`build.mjs could not find the part "${title}" in main.js`);
 const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
-const menu = take(/<header class="menu">[^]*?<\/header>/).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
+const menu = take(/<header class="menu">[^]*?<\/header>/);
 const footer = take(/<footer>[^]*?<\/footer>/);
 
-const page = ({ title, about, path, type, main, draft }) => `<!DOCTYPE html>
+const page = ({ title, about, path, type, main, draft, kind = 'blog' }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>
 <meta charset="utf-8">
@@ -55,17 +60,14 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
 ${pickFont}
 <style>${styles}</style>
-<!-- main.js also puts these two in the home page, on the way from there to the blog -->
-<style data-blog>
-${blogStyles}</style>
 <script src="/${script}" defer></script>
-<script data-blog src="/${blogScript}" defer></script>
+${extras[kind]}
 ${main.includes('class="golf"') ? golfHead : ''}${take(/<!--[^\n]*-->\n<script type="speculationrules">[^\n]*/)}
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
 ${logo}
-${menu}
+${menu.replace(` href="/${kind}/"`, ` href="/${kind}/" aria-current="page"`)}
 ${main}
 ${footer}
 </body>
@@ -179,6 +181,9 @@ ${listed.map(({ title, path, day, html }) => `<item>
 `).join('')}</channel>
 </rss>
 `);
+rmSync('linux', { recursive: true, force: true });
+mkdirSync('linux');
+writeFileSync('linux/index.html', page({ ...linux, path: '/linux/', type: 'website', kind: 'linux' }));
 writeFileSync('404.html', `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>

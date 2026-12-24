@@ -1,3 +1,4 @@
 node_modules/
-# Made by build.mjs from the files in posts/
+# Made by build.mjs
 /blog/
+/linux/

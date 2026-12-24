@@ -262,7 +262,7 @@ document.addEventListener('prerenderingchange', savedFont);
 const menu = document.querySelector('.menu');
 const menuLinks = [...menu.querySelectorAll('a[href^="/"]')];
 let current = menu.querySelector('[aria-current]');
-let here;  // the link of the whole page, on the blog
+let here;  // the link of the whole page, on the others than the home page
 let parts; // the links to parts of this page, with those parts
 
 function whereAmI() {
@@ -490,7 +490,7 @@ onPage.push(wake);
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .keys button, .changes, .shots a, summary')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places
@@ -612,7 +612,7 @@ function comeIn() {
 		for (const el of document.querySelectorAll('main, footer')) el.animate({ opacity: [0, 1] }, 200);
 		return;
 	}
-	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .sheet, .blog .go, footer')]
+	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .posts li, .sheet, .blog .go, .keys, .lead, .changes, footer')]
 		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
 		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
 		.sort((a, b) => a.top - b.top);
@@ -641,7 +641,7 @@ menu.addEventListener('click', (e) => {
    The menu, the footer and the background stay. Only what is between them is fetched, and takes the place of what
    was there. That stays in memory, so going back to it takes no time at all. Every page is a real one as well:
    links, reloading and new tabs work as ever, and a browser without the Navigation API simply loads them. */
-const isPage = ({ origin, pathname }) => origin === location.origin && /^\/(blog\/([^/.]+\/)?)?$/.test(pathname);
+const isPage = ({ origin, pathname }) => origin === location.origin && /^\/(linux\/|blog\/([^/.]+\/)?)?$/.test(pathname);
 const mainScript = (page) => page.querySelector('script[src*="main.js"]').getAttribute('src');
 const canonical = document.querySelector('[rel="canonical"]');
 let view = { main: document.querySelector('main'), skip: document.querySelector('.skip'), title: document.title }; // the page you are on
@@ -663,19 +663,26 @@ function load(path) {
 	}
 	return files.get(path);
 }
-let blogParts;
-const bringBlog = (page) => blogParts ??= new Promise((done, failed) => {
-	if (document.querySelector('[data-blog]')) return done();
-	const [styles, { src }] = page.querySelectorAll('[data-blog]');
-	document.head.append(document.importNode(styles, true), Object.assign(document.createElement('script'), { src, onload: done, onerror: failed }));
-});
+// The blog and the Linux page have styles and a script of their own. They are put in this page once, on the way there.
+const extras = new Map();
+function bringExtras(page) {
+	const own = page.querySelectorAll('[data-for]');
+	if (!own.length) return;
+	const [styles, { src }] = own;
+	const { for: name } = styles.dataset;
+	if (!extras.has(name)) extras.set(name, document.querySelector(`[data-for="${name}"]`) ? Promise.resolve() : new Promise((done, failed) => {
+		document.head.append(document.importNode(styles, true), Object.assign(document.createElement('script'), { src, onload: done, onerror: failed }));
+	}));
+	return extras.get(name);
+}
 async function make(path) {
 	const page = await load(path);
 	const [main, skip] = ['main', '.skip'].map((part) => document.importNode(page.querySelector(part), true));
 	const made = { main, skip, title: page.title };
-	if (main.matches('.blog')) await bringBlog(page);
+	await bringExtras(page);
 	dress(main);
-	if (main.querySelector('.list')) made.list = startList(made);
+	if (main.querySelector('.list')) made.list = startList(made); // in blog.js
+	if (main.matches('.linux')) startDesk(main); // in linux.js
 	return made;
 }
 const listWith = (path) => [...views.values()].find(({ list }) => list?.knows(path)); // the list also shows its posts
@@ -691,8 +698,7 @@ function ready(path) {
 // Once a page is there and all is quiet, the other pages in the menu are fetched too, so even the first tap is instant
 if (window.navigation && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
 	for (const { pathname } of menuLinks) try {
-		const page = !viewOf(pathname) && await load(pathname);
-		if (page && page.querySelector('.blog')) await bringBlog(page);
+		if (!viewOf(pathname)) await bringExtras(await load(pathname));
 	} catch {} // the click will find out
 }, 1500));
 // Everything is fetched again after you were elsewhere for a moment. Perhaps there is a new post by now.

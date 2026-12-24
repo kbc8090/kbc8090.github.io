@@ -1,0 +1,491 @@
+/* ---------- The desktop on the Linux page: a small dwm ----------
+   Windows get their places from the same sums as in dwm.c, and keys and clicks do what config.h says they do.
+   The names are from there too. Loaded by build.mjs on the page itself, and by main.js on the way to it. */
+function startDesk(main) {
+	const desk = main.querySelector('.desk');
+	const part = (name) => desk.querySelector(`.${name}`);
+	const [area, titles, symbol, clock, dmenu, jgmenu, split] = ['area', 'titles', 'symbol', 'clock', 'dmenu', 'jgmenu', 'split'].map(part);
+	const tags = [...desk.querySelectorAll('.tags button')];
+	const said = main.querySelector('.said');
+	const narrow = matchMedia('(max-width: 600px)');
+	const [TILE, MONOCLE, BSTACK] = [0, 1, 2];
+	const NAMES = ['side by side', 'one at a time', 'main window on top'];
+	const ALL = 2 ** tags.length - 1; // tags are bits, so that you can look at several at once
+	const GAP = 8;
+	const MOST = 24; // windows
+
+	/* ---------- Windows ---------- */
+	// Copies of how they all start out, to open them again
+	const programs = new Map([...area.querySelectorAll('.win'), area.querySelector('template').content.firstElementChild].map((el) => [el.dataset.name, el.cloneNode(true)]));
+	const owners = new WeakMap(); // the window that a piece of the page belongs to
+	let clients; // all windows, the big one of each tag first
+	let recent;  // the same, the one you used last first
+	let now;     // the tags you see
+	let pertag;  // each tag has its own layout, gaps and so on
+
+	function manage(el, on) {
+		const tab = document.createElement('button');
+		tab.type = 'button';
+		tab.tabIndex = -1;
+		tab.innerHTML = `<svg aria-hidden="true"><use href="#in-${el.classList.contains('float') ? 'viewer' : 'terminal'}"/></svg><span></span>`;
+		tab.lastChild.textContent = el.dataset.title;
+		const client = { el, tab, name: el.dataset.name, title: el.dataset.title, on, floating: el.classList.contains('float'), hidden: false, full: false, plain: false, x: 0, y: 0 };
+		owners.set(el, client);
+		owners.set(tab, client);
+		return client;
+	}
+	const seen = (c) => c.on & now;
+	const showing = () => clients.filter((c) => seen(c) && !c.hidden);
+	const tiled = () => showing().filter((c) => !c.floating);
+	const selected = () => recent.find((c) => seen(c) && !c.hidden);
+	const own = () => pertag[now === ALL ? 0 : 32 - Math.clz32(now & -now)];
+
+	function focus(c) {
+		if (!c) return;
+		recent = [c, ...recent.filter((other) => other !== c)];
+	}
+	const next = (list, c, by) => list[(list.indexOf(c) + by + list.length) % list.length];
+	function first(c) { // to the front of the row, into the big place
+		clients = [c, ...clients.filter((other) => other !== c)];
+	}
+
+	/* ---------- Layouts ----------
+	   Every size is a part of the screen and a number of pixels, like [0.5, -8], so CSS keeps it right at any size */
+	// Number i of so many in a row, with gaps: where it starts and how long it is
+	const share = (i, of, g) => [[i / of, g - (i * g) / of], [1 / of, -g / of - g]];
+	const layouts = {
+		[TILE](i, n, { nmaster, mfact, g }) {
+			const masters = Math.min(n, nmaster);
+			const f = n > masters ? masters && mfact : 1;
+			if (i < masters) {
+				const [top, height] = share(i, masters, g);
+				return [[0, g], top, [f, f < 1 ? -g : -2 * g], height];
+			}
+			const [top, height] = share(i - masters, n - masters, g);
+			return [[f, g], top, [1 - f, -2 * g], height];
+		},
+		[MONOCLE]: () => [[0, 0], [0, 0], [1, 0], [1, 0]],
+		[BSTACK](i, n, { nmaster, mfact, g }) {
+			const masters = Math.min(n, nmaster);
+			const f = n > masters ? masters && mfact : 1;
+			if (i < masters) {
+				const [left, width] = share(i, masters, g);
+				return [left, [0, g], width, [f, f < 1 ? -1.5 * g : -2 * g]];
+			}
+			const [left, width] = share(i - masters, n - masters, g);
+			return masters ? [left, [f, g / 2], width, [1 - f, -1.5 * g]] : [left, [0, g], width, [1, -2 * g]];
+		},
+	};
+	const SIDES = ['left', 'top', 'width', 'height'];
+	const put = (c, box) => SIDES.forEach((side, i) => {
+		if (box) c.el.style.setProperty(`--${side}`, `calc(${box[i][0] * 100}${i % 2 ? 'cqh' : 'cqw'} + ${box[i][1]}px)`);
+		else c.el.style.removeProperty(`--${side}`); // the size it has in linux.css
+	});
+	const FULL = [[0, 0], [0, 0], [1, 0], [1, 0]];
+
+	function arrange() {
+		const p = own();
+		const [here, row, sel] = [showing(), tiled(), selected()];
+		const how = { ...p, g: p.gaps ? p.gap : 0 };
+		row.forEach((c, i) => { c.box = layouts[p.layout](i, row.length, how); });
+		desk.classList.toggle('single', p.layout === MONOCLE);
+		desk.classList.toggle('bare', !p.bar || !!sel?.full);
+		for (const c of clients) {
+			c.el.hidden = !here.includes(c);
+			for (const [name, on] of Object.entries({ on: c === sel, float: c.floating, full: c.full, plain: c.plain })) c.el.classList.toggle(name, on);
+			c.el.style.translate = c.floating && !c.full ? `${c.x}px ${c.y}px` : '';
+			put(c, c.full ? FULL : c.box);
+		}
+		// The handle between the main window and the others
+		const shared = p.layout !== MONOCLE && p.nmaster && row.length > p.nmaster && !sel?.full;
+		split.hidden = !shared;
+		split.classList.toggle('flat', p.layout === BSTACK);
+		const middle = `calc(${p.mfact * 100}${p.layout === BSTACK ? 'cqh' : `cqw + ${how.g / 2}px`} - 7px)`;
+		split.style.cssText = p.layout === BSTACK ? `left:0;right:0;height:14px;top:${middle}` : `top:0;bottom:0;width:14px;left:${middle}`;
+		drawbar(p, row, sel);
+	}
+	function drawbar(p, row, sel) {
+		tags.forEach((el, i) => {
+			const bit = 1 << i;
+			el.classList.toggle('on', !!(now & bit));
+			el.classList.toggle('taken', clients.some((c) => c.on & bit));
+			el.classList.toggle('here', !!sel && !!(sel.on & bit));
+			el.setAttribute('aria-pressed', !!(now & bit));
+		});
+		symbol.dataset.layout = p.layout;
+		symbol.lastChild.textContent = p.layout === MONOCLE && row.length ? row.length : '';
+		const all = clients.filter(seen);
+		for (const c of all) {
+			c.tab.classList.toggle('on', c === sel);
+			c.tab.classList.toggle('away', c.hidden);
+		}
+		titles.replaceChildren(...all.map((c) => c.tab));
+		said.textContent = sel ? `${sel.title}. ${all.length} window${all.length > 1 ? 's' : ''}, ${NAMES[p.layout]}.` : 'No windows here.';
+	}
+
+	/* ---------- What the keys do, by the names in config.h ---------- */
+	function view(which) {
+		now = which;
+	}
+	function tag(which) {
+		const sel = selected();
+		if (sel) sel.on = which;
+	}
+	function viewadjacent(by) {
+		const at = 31 - Math.clz32(now & -now);
+		view(1 << ((at + by + tags.length) % tags.length));
+	}
+	function setlayout(layout) {
+		const p = own();
+		if (layout === p.layout) return;
+		[p.layout, p.last] = [layout, p.layout];
+	}
+	function focusstack(by) {
+		const sel = selected();
+		if (sel && !sel.full) focus(next(showing(), sel, by));
+	}
+	function rotatestack(by) {
+		const row = tiled();
+		if (!row.length) return;
+		if (by > 0) return first(row.at(-1));
+		clients = [...clients.filter((c) => c !== row[0]), row[0]];
+	}
+	function zoom() {
+		const [sel, row] = [selected(), tiled()];
+		const c = sel === row[0] ? row[1] : sel;
+		if (!c || c.floating) return;
+		first(c);
+		focus(c);
+	}
+	function setgaps(by) {
+		const p = own();
+		p.gap = Math.max(p.gap + by, 0);
+		p.gaps = true;
+	}
+	function setmfact(by) {
+		const p = own();
+		p.mfact = Math.min(Math.max(p.mfact + by, 0.05), 0.95);
+	}
+	function incnmaster(by) {
+		const p = own();
+		p.nmaster = Math.max(p.nmaster + by, 0);
+	}
+	function killclient(c) {
+		if (!c) return;
+		clients = clients.filter((other) => other !== c);
+		recent = recent.filter((other) => other !== c);
+		c.el.remove();
+	}
+	const togglewin = (c) => {
+		if (c === selected()) c.hidden = true;
+		else {
+			c.hidden = false;
+			focus(c);
+		}
+	};
+	// Every file is only open once, so asking for it again goes there. Terminals can be opened as often as you like.
+	function spawn(name) {
+		const open = name !== 'st' && clients.find((c) => c.name === name);
+		if (open) {
+			open.hidden = false;
+			if (!seen(open)) view(open.on);
+			return focus(open);
+		}
+		if (clients.length >= MOST) return;
+		const c = manage(programs.get(name).cloneNode(true), now);
+		area.append(c.el);
+		first(c);
+		focus(c);
+		if (!calm.matches) c.el.animate({ opacity: [0, 1], scale: [0.96, 1] }, { duration: 170, easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)' });
+	}
+	const jobs = {
+		enter: () => spawn('st'),
+		d: () => openDmenu(),
+		q: () => killclient(selected()),
+		'S-x': () => { for (const c of showing()) if (c !== selected()) killclient(c); },
+		b: () => { own().bar = !own().bar; },
+		'S-b': () => { const sel = selected(); if (sel) sel.plain = !sel.plain; },
+		j: () => focusstack(1),
+		k: () => focusstack(-1),
+		'S-j': () => rotatestack(1),
+		'S-k': () => rotatestack(-1),
+		i: () => incnmaster(1),
+		'S-i': () => incnmaster(-1),
+		h: () => setmfact(-0.025),
+		';': () => setmfact(0.025),
+		v: zoom,
+		t: () => setlayout(TILE),
+		m: () => setlayout(MONOCLE),
+		u: () => setlayout(BSTACK),
+		' ': () => setlayout(own().last),
+		'S- ': () => {
+			const sel = selected();
+			if (!sel || sel.full) return;
+			sel.floating = !sel.floating;
+			sel.x = sel.y = 0;
+		},
+		f: () => { const sel = selected(); if (sel) sel.full = !sel.full; },
+		'-': () => setgaps(-3),
+		'=': () => setgaps(3),
+		'S--': () => Object.assign(own(), { gap: GAP, gaps: true }),
+		'S-=': () => { own().gaps = !own().gaps; },
+		'S-h': () => viewadjacent(-1),
+		'S-;': () => viewadjacent(1),
+		y: () => { const sel = selected(); if (sel) sel.hidden = true; },
+		s: () => { const c = recent.find((other) => seen(other) && other.hidden); if (c) togglewin(c); },
+		'S-s': () => { for (const c of clients.filter(seen)) c.hidden = false; },
+		0: () => view(ALL),
+		'S-0': () => tag(ALL),
+		reboot: () => boot(),
+	};
+	tags.forEach((el, i) => {
+		jobs[i + 1] = () => view(1 << i);
+		jobs[`S-${i + 1}`] = () => tag(1 << i);
+	});
+
+	// In config.h, the line of the key you pressed becomes the one you are on
+	async function mark(key) {
+		const file = area.querySelector('[data-name="dwm"]');
+		const line = file?.querySelector(`[data-key="${key}"]`) ?? file?.querySelector(`[data-key="${key.replace('S-', '')}"]`);
+		if (!line) return;
+		const lines = [...file.querySelectorAll('.line')];
+		const at = lines.indexOf(line);
+		const top = 136; // the number of the first one in the real file
+		lines.forEach((el, i) => {
+			el.classList.toggle('now', i === at);
+			el.firstChild.textContent = i === at ? top + i : Math.abs(i - at);
+		});
+		await Promise.allSettled(file.getAnimations().map((animation) => animation.finished)); // until it has its new size
+		const page = line.parentElement;
+		if (line.offsetTop < page.scrollTop) page.scrollTop = line.offsetTop;
+		else if (line.offsetTop + line.offsetHeight > page.scrollTop + page.clientHeight) page.scrollTop = line.offsetTop + line.offsetHeight - page.clientHeight;
+	}
+	// Everything you do goes through here
+	function act(job, key) {
+		desk.classList.add('run');
+		closeJgmenu();
+		job();
+		arrange();
+		if (key) mark(key);
+	}
+
+	/* ---------- Keys, without having to hold Mod: browsers and Windows keep that one for themselves ---------- */
+	const SAME = { _: '-', '+': '=', ':': ';' }; // what Shift makes of them
+	desk.addEventListener('keydown', (e) => {
+		if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('.dmenu, .jgmenu')) return;
+		const plain = e.code.startsWith('Digit') ? e.code.at(-1) : SAME[e.key] ?? e.key.toLowerCase();
+		const key = `${e.shiftKey ? 'S-' : ''}${plain}`;
+		if (!Object.hasOwn(jobs, key)) return;
+		e.preventDefault();
+		act(jobs[key], key);
+	});
+	main.addEventListener('click', (e) => {
+		const el = e.target.closest('[data-key]');
+		if (!el || dragged) return;
+		const { key } = el.dataset;
+		act(jobs[key], key);
+		if (e.detail && key !== 'd') desk.focus({ preventScroll: true }); // from here on, the keys work as well
+	});
+
+	/* ---------- The mouse in the bar ---------- */
+	const used = () => desk.contains(document.activeElement);
+	const wheel = (el, job) => el.addEventListener('wheel', (e) => {
+		if (!used() || !e.deltaY) return; // you are only scrolling the page
+		e.preventDefault();
+		if (e.timeStamp - turned < 90) return;
+		turned = e.timeStamp;
+		act(() => job(e.deltaY < 0 ? 1 : -1));
+	}, { passive: false });
+	let turned = 0;
+	const tagsPart = part('tags');
+	tagsPart.addEventListener('click', ({ target }) => tags.includes(target) && act(jobs[target.dataset.tag], target.dataset.tag));
+	tagsPart.addEventListener('contextmenu', (e) => {
+		e.preventDefault();
+		const bit = 1 << tags.indexOf(e.target);
+		if (tags.includes(e.target) && now !== bit) act(() => view(now ^ bit)); // see that tag as well, or no longer
+	});
+	wheel(tagsPart, viewadjacent);
+	const cyclelayout = (by) => act(() => setlayout((own().layout + by + 3) % 3));
+	symbol.addEventListener('click', () => cyclelayout(1));
+	symbol.addEventListener('contextmenu', (e) => { e.preventDefault(); cyclelayout(-1); });
+	const tabOf = (e) => owners.get(e.target.closest('.titles button'));
+	titles.addEventListener('click', (e) => tabOf(e) && act(() => togglewin(tabOf(e))));
+	titles.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault()); // or Windows starts to scroll
+	titles.addEventListener('auxclick', (e) => e.button === 1 && tabOf(e) && act(() => killclient(tabOf(e))));
+	wheel(titles, focusstack);
+	desk.addEventListener('click', (e) => {
+		// The keys go to the desktop as a whole, not to the button you clicked last
+		if (e.detail && !e.target.closest('.dmenu, .jgmenu, [data-key]')) desk.focus({ preventScroll: true });
+	});
+
+	/* ---------- The mouse in the windows: click to focus, drag to move ---------- */
+	let dragged = false;
+	const inside = (c, x, y) => {
+		const [left, top, width, height] = c.box.map(([of, px], i) => of * (i % 2 ? area.clientHeight : area.clientWidth) + px);
+		return x > left && x < left + width && y > top && y < top + height;
+	};
+	area.addEventListener('pointerdown', (e) => {
+		dragged = false;
+		const c = owners.get(e.target.closest('.win'));
+		if (!c) return;
+		if (c !== selected() && !e.target.closest('[data-key]')) act(() => focus(c)); // but a line of config.h is about the window you are in
+		if (e.button || e.pointerType === 'touch' || c.full) return;
+		const [startX, startY, wasX, wasY] = [e.clientX, e.clientY, c.x, c.y];
+		const held = new AbortController();
+		const stop = () => {
+			held.abort();
+			desk.classList.remove('dragging');
+		};
+		addEventListener('pointermove', ({ clientX: x, clientY: y }) => {
+			if (!dragged) {
+				if (Math.hypot(x - startX, y - startY) < 6) return;
+				dragged = true;
+				act(() => focus(c));
+				desk.classList.add('dragging');
+			}
+			if (c.floating) {
+				[c.x, c.y] = [wasX + x - startX, wasY + y - startY];
+				c.el.style.translate = `${c.x}px ${c.y}px`;
+				return;
+			}
+			// Over another tile, it takes that place. The sums count, not where things are on their way.
+			const { left, top } = area.getBoundingClientRect();
+			const to = tiled().find((other) => inside(other, x - left, y - top));
+			if (!to || to === c) return;
+			const after = clients.indexOf(to) > clients.indexOf(c);
+			clients = clients.filter((other) => other !== c);
+			clients.splice(clients.indexOf(to) + after, 0, c);
+			arrange();
+		}, { signal: held.signal });
+		for (const type of ['pointerup', 'pointercancel']) addEventListener(type, stop, { signal: held.signal });
+	});
+	split.addEventListener('pointerdown', (e) => {
+		if (e.button) return;
+		desk.classList.add('run', 'sizing');
+		split.setPointerCapture(e.pointerId);
+	});
+	split.addEventListener('pointermove', (e) => {
+		if (!split.hasPointerCapture(e.pointerId)) return;
+		const p = own();
+		const box = area.getBoundingClientRect();
+		p.mfact = p.layout === BSTACK ? (e.clientY - box.top) / box.height : (e.clientX - box.left - (p.gaps ? p.gap / 2 : 0)) / box.width;
+		setmfact(0); // within its limits
+		arrange();
+	});
+	split.addEventListener('lostpointercapture', () => desk.classList.remove('sizing'));
+
+	/* ---------- dmenu: type a few letters, Enter runs it ---------- */
+	const input = dmenu.querySelector('input');
+	const found = dmenu.querySelector('.found');
+	const pick = (el) => {
+		found.querySelector('.on')?.classList.remove('on');
+		el?.classList.add('on');
+		if (el) found.scrollLeft = Math.max(el.offsetLeft + el.offsetWidth - found.clientWidth, 0);
+	};
+	function filter() {
+		const letters = input.value.toLowerCase().replace(/\s/g, '');
+		const fits = (name) => { // the letters in that order, with anything in between
+			let at = -1;
+			return [...letters].every((letter) => (at = name.indexOf(letter, at + 1)) >= 0);
+		};
+		const names = [...programs.keys()].filter(fits).sort((a, b) => b.startsWith(letters) - a.startsWith(letters) || a.localeCompare(b));
+		found.replaceChildren(...names.map((name) => Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, textContent: name })));
+		pick(found.firstChild);
+	}
+	function openDmenu() {
+		own().bar = true;
+		dmenu.hidden = false;
+		input.value = '';
+		filter();
+		if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true }); // on a phone the keyboard would cover it all
+	}
+	function closeDmenu() {
+		if (dmenu.hidden) return;
+		dmenu.hidden = true;
+		if (used()) desk.focus({ preventScroll: true });
+	}
+	const run = (el) => {
+		closeDmenu();
+		if (el) act(() => spawn(el.textContent));
+	};
+	input.addEventListener('input', filter);
+	input.addEventListener('keydown', (e) => {
+		const on = found.querySelector('.on');
+		if (e.key === 'Enter') run(on);
+		else if (e.key === 'Escape') closeDmenu();
+		else if (e.key === 'ArrowRight' && on?.nextSibling) pick(on.nextSibling);
+		else if (e.key === 'ArrowLeft' && on?.previousSibling) pick(on.previousSibling);
+		else return;
+		e.preventDefault();
+	});
+	found.addEventListener('click', (e) => e.target.closest('button') && run(e.target));
+
+	/* ---------- jgmenu: a right click on the wallpaper or on a title ---------- */
+	const entries = [['Terminal', 'st'], ['Screenshot', 'viewnior'], [], ['dwm', 'dwm'], ['xmonad', 'xmonad'], ['Qtile', 'qtile'], ['awesome', 'awesome'], ['spectrwm', 'spectrwm'], ['Neovim', 'nvim'], [], ['Reboot', '']];
+	jgmenu.append(...entries.map(([name]) => (name ? Object.assign(document.createElement('button'), { type: 'button', tabIndex: -1, textContent: name }) : document.createElement('hr'))));
+	function openJgmenu(e) {
+		e.preventDefault();
+		closeDmenu();
+		jgmenu.hidden = false;
+		const box = area.getBoundingClientRect();
+		jgmenu.style.left = `${Math.max(Math.min(e.clientX - box.left, box.width - jgmenu.offsetWidth - 4), 0)}px`;
+		jgmenu.style.top = `${Math.max(Math.min(e.clientY - box.top, box.height - jgmenu.offsetHeight - 4), 0)}px`;
+		jgmenu.firstChild.focus({ preventScroll: true });
+	}
+	function closeJgmenu() {
+		if (jgmenu.hidden) return;
+		const inIt = jgmenu.contains(document.activeElement);
+		jgmenu.hidden = true;
+		if (inIt) desk.focus({ preventScroll: true });
+	}
+	area.addEventListener('contextmenu', (e) => { if (!e.target.closest('.win, .jgmenu')) openJgmenu(e); });
+	titles.addEventListener('contextmenu', openJgmenu);
+	jgmenu.addEventListener('click', ({ target }) => {
+		const [, name] = entries.find(([label]) => label && label === target.textContent) ?? [];
+		if (name !== undefined) act(name ? () => spawn(name) : boot);
+	});
+	jgmenu.addEventListener('keydown', (e) => {
+		const list = [...jgmenu.querySelectorAll('button')];
+		const by = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[e.key];
+		if (by) next(list, document.activeElement, by).focus({ preventScroll: true });
+		else if (e.key === 'Escape') closeJgmenu();
+		else return;
+		e.preventDefault();
+	});
+	jgmenu.addEventListener('pointerover', ({ target }) => target.matches('button') && target.focus({ preventScroll: true }));
+	// A click somewhere else closes both
+	main.addEventListener('pointerdown', (e) => {
+		if (!dmenu.contains(e.target)) closeDmenu();
+		if (!jgmenu.contains(e.target)) closeJgmenu();
+	});
+
+	/* ---------- The clock in the bar: the real time ---------- */
+	let ticks;
+	function tell() {
+		clearTimeout(ticks);
+		const time = new Date();
+		const day = time.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit' });
+		clock.textContent = `${day} ${time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(/\s/, '')}`;
+		ticks = setTimeout(tell, 60000 - (Date.now() % 60000));
+	}
+	new IntersectionObserver((entries) => { // only while you can see it. This also runs once at the start.
+		if (entries.at(-1).isIntersecting) tell();
+		else clearTimeout(ticks);
+	}).observe(desk);
+
+	/* ---------- Start: what is in the page opens on tags 1 to 4 ---------- */
+	function boot() {
+		if (clients) {
+			for (const { el } of clients) el.remove();
+			area.append(...[...programs.values()].filter((el) => el.dataset.name !== 'st').map((el) => el.cloneNode(true)));
+		}
+		clients = [...area.querySelectorAll('.win')].map((el) => manage(el, 1 << (el.dataset.tag - 1)));
+		recent = [...clients];
+		now = 1;
+		pertag = Array.from({ length: tags.length + 1 }, (_, i) => ({ layout: i === 2 || narrow.matches ? BSTACK : TILE, last: MONOCLE, mfact: 0.5, nmaster: 1, gap: GAP, gaps: true, bar: true }));
+	}
+	desk.addEventListener('animationend', (e) => { if (e.target === clients[0]?.el) desk.classList.add('run'); }); // the last one has opened
+	boot();
+	arrange();
+}
+if (view.main.matches('.linux')) startDesk(view.main); // this page itself, if it is that one
