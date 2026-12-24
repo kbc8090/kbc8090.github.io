@@ -383,7 +383,18 @@ function startDesk(main) {
 		closeJgmenu();
 		job();
 		arrange();
-		if (key) mark(key);
+		if (key) {
+			mark(key);
+			press(key);
+		}
+	}
+	// It goes down and lights up in the list next to the desktop as well
+	function press(key) {
+		frame.querySelector(`.flap [data-key="${key}"], .flap [data-lit~="${key}"]`)?.animate([
+			{ background: 'var(--c2)', borderColor: 'var(--c2)', color: 'var(--on)', translate: '0 1.5px' },
+			{ background: 'var(--c2)', borderColor: 'var(--c2)', color: 'var(--on)', translate: '0 0', offset: 0.3 },
+			{},
+		], { duration: 520, easing: 'ease-out' });
 	}
 
 	/* ---------- Keys, without having to hold Mod: browsers and Windows keep that one for themselves ---------- */
@@ -620,7 +631,7 @@ function startDesk(main) {
 	/* ---------- The full view: the desktop gets the whole page ---------- */
 	const frame = desk.parentElement; // keeps its place on the page
 	const button = part('grow');
-	frame.querySelector('.hint').addEventListener('mousedown', (e) => e.preventDefault()); // or it is gone before you let go
+	for (const el of frame.querySelectorAll('.hint, .flap')) el.addEventListener('mousedown', (e) => e.preventDefault()); // the desktop keeps the keys
 	let growing;  // the way there or back
 	let covering; // ends everything that is only for the full view
 	async function glide(from, to) {
@@ -727,3 +738,10 @@ function startDesk(main) {
 	arrange();
 }
 if (view.main.matches('.linux')) startDesk(view.main); // this page itself, if it is that one
+// The lists on both sides are out from when you click the desktop until you click or go somewhere else
+for (const type of ['pointerdown', 'focusin']) {
+	addEventListener(type, ({ target }) => {
+		if (target.closest?.('.linux .hero')) target.closest('.hero').classList.add('out');
+		else if (!target.closest?.('.keys')) document.querySelector('.hero.out')?.classList.remove('out'); // those work it, too
+	});
+}

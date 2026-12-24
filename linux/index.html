@@ -533,7 +533,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="/main.js?v=32" defer></script>
+<script src="/main.js?v=33" defer></script>
 <style data-for="linux">
 /* ---------- The Linux page. build.mjs adds this to the home page's styles. ---------- */
 /* The fonts of the real bar and terminal, only the letters that are used here */
@@ -595,6 +595,30 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.3s ease-in-out 4; }
 .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
 @keyframes here { 50% { translate: 0 -5px; } }
+
+/* What the keys and the mouse do: two lists that wait behind the desktop and come out on both sides
+   once you click it. Only where there is room for them. The outer element keeps its place, for the snakes. */
+.flap { display: none; }
+@media (min-width: 1520px) and (hover: hover) {
+	.flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+	.flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
+	.out .flap { width: var(--wide); /* what the snakes keep out of */ visibility: visible; transition: none; }
+	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+	.flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
+	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+}
+.flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+.flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.flap div > div + div { margin-top: 1.7cqh; }
+.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
+.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+.flap span { margin-right: auto; }
+.flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
+.flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+.flap b { cursor: default; }
+.flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
+.flap p:has(button:only-of-type):hover { color: var(--ink); }
+.flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
 
 /* The bar: tags, layout, window titles, status */
 .bar { position: relative; z-index: 1; display: flex; padding-right: var(--grow); height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
@@ -752,9 +776,9 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 .mouse dt { color: var(--ink); font-weight: 650; }
 .mouse dd { margin: 2px 0 0; color: var(--soft); }
 .mouse b { color: var(--c1); font-weight: 650; }
-.hero:has(~ .mouse [data-on="titles"]:hover) .titles, .hero:has(~ .mouse [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
-.hero:has(~ .mouse [data-on="windows"]:hover) .win { border-color: #ffa066; }
-.hero:has(~ .mouse [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
+.hero:has(~ .mouse [data-on="titles"]:hover, [data-on="titles"]:hover) .titles, .hero:has(~ .mouse [data-on="tags"]:hover, [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
+.hero:has(~ .mouse [data-on="windows"]:hover, [data-on="windows"]:hover) .win { border-color: #ffa066; }
+.hero:has(~ .mouse [data-on="other"]:hover, [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
 
 /* ---------- The rest of the page ---------- */
 .changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
@@ -814,7 +838,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.shots, .linux .cards, .tools { grid-template-columns: 1fr; }
 }
 </style>
-<script data-for="linux" src="/linux.js?v=4aaf23fa" defer></script>
+<script data-for="linux" src="/linux.js?v=4e16abee" defer></script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -844,6 +868,8 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 		<h1>dwm, the way I like it</h1>
 		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine: click around in it<span class="keyed">, or use the keys from its config.h</span>.</p>
 		<div class="hero">
+			<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="1.500" y="5" width="21" height="14" rx="3"/><path d="M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M6 14.500h.01M10 14.500h4M18 14.500h.01"/></svg>Keyboard actions</h3><div><p><span>Next, previous</span><button type="button" tabindex="-1" data-key="j">J</button><button type="button" tabindex="-1" data-key="k">K</button></p><p><span>Move along</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-j">J</button><button type="button" tabindex="-1" data-key="S-k">K</button></p><p><span>Main spot</span><button type="button" tabindex="-1" data-key="v">V</button></p><p><span>Float</span><i>Shift</i><button type="button" tabindex="-1" data-key="S- ">Space</button></p><p><span>Fill the screen</span><button type="button" tabindex="-1" data-key="f">F</button></p><p><span>Hide, show</span><button type="button" tabindex="-1" data-key="y">Y</button><button type="button" tabindex="-1" data-key="s">S</button></p><p><span>Close</span><button type="button" tabindex="-1" data-key="q">Q</button></p></div><div><p><span>Side by side</span><button type="button" tabindex="-1" data-key="t">T</button></p><p><span>Main on top</span><button type="button" tabindex="-1" data-key="u">U</button></p><p><span>One at a time</span><button type="button" tabindex="-1" data-key="m">M</button></p><p><span>Move split</span><button type="button" tabindex="-1" data-key="h">H</button><button type="button" tabindex="-1" data-key=";">;</button></p><p><span>Main windows</span><button type="button" tabindex="-1" data-key="i">I</button><i>Shift</i><button type="button" tabindex="-1" data-key="S-i">I</button></p><p><span>Gap size</span><button type="button" tabindex="-1" data-key="-">−</button><button type="button" tabindex="-1" data-key="=">=</button></p><p><span>Gaps on, off</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-=">=</button></p></div><div><p><span>Go to a tag</span><b data-lit="1 2 3 4 5 6 7">1–7</b></p><p><span>Send window</span><i>Shift</i><b data-lit="S-1 S-2 S-3 S-4 S-5 S-6 S-7">1–7</b></p></div><div><p><span>Terminal</span><button type="button" tabindex="-1" data-key="enter">Enter</button></p><p><span>Launcher</span><button type="button" tabindex="-1" data-key="d">D</button></p><p><span>Wallpaper</span><button type="button" tabindex="-1" data-key="n">N</button></p><p><span>Random one</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-n">N</button></p><p><span>Bar on, off</span><button type="button" tabindex="-1" data-key="b">B</button></p></div></div></div>
+			<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="5.500" y="2" width="13" height="20" rx="6.500"/><path d="M12 6.500v3.500"/></svg>Mouse actions</h3><div data-on="titles"><h4>Window titles</h4><p><span>Go to it, or hide it</span><em>Click</em></p><p><span>Close it</span><em>Middle-click</em></p><p><span>Go through them</span><em>Scroll</em></p><p><span>Menu</span><em>Right-click</em></p></div><div data-on="tags"><h4>Tags</h4><p><span>Go there</span><em>Click</em></p><p><span>See both</span><em>Right-click</em></p><p><span>Next one</span><em>Scroll</em></p><p><span>Send window</span><em>Shift-click</em></p></div><div data-on="windows"><h4>Windows</h4><p><span>Move</span><em>Drag</em></p><p><span>Resize</span><em>Right-drag</em></p><p><span>Float</span><em>Middle-click</em></p><p><span>Move split</span><em>Drag the gap</em></p></div><div data-on="other"><h4>Layout icon</h4><p><span>Next one</span><em>Click</em></p><p><span>One before</span><em>Right-click</em></p></div><div data-on="wall"><h4>Wallpaper</h4><p><span>Menu</span><em>Right-click</em></p></div></div></div>
 			<div class="desk" tabindex="0" role="application" aria-label="A small working copy of my dwm desktop. Press J for the next window, T, U or M for a layout and 1 to 7 for a tag.">
 				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-nitrogen" viewBox="0 0 16 16"><g fill="#4a7fc1"><circle cx="8" cy="4.6" r="4.6"/><circle cx="8" cy="11.4" r="4.6"/><circle cx="4.6" cy="8" r="4.6"/><circle cx="11.4" cy="8" r="4.6"/></g><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" stroke="#f3f7fb" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
 				<div class="bar">

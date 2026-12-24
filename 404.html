@@ -425,7 +425,7 @@ onPage.push(wake);
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .boxed, .card, .keys button, .changes, .shots a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .flap, .boxed, .card, .keys button, .changes, .shots a, summary')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places

@@ -368,6 +368,32 @@ const mouse = [
 	['other', 'Layout icon and wallpaper', [['Click', 'the icon for the next layout'], ['Right-click', 'it for the one before'], ['Right-click', 'the wallpaper for the menu']]],
 ];
 
+// Both once more, short, on the two sides of the desktop while you use it. Here with every key;
+// a dash is a range, and those are not buttons.
+const flapKeys = [
+	[['Next, previous', 'j', 'k'], ['Move along', 'S-j', 'S-k'], ['Main spot', 'v'], ['Float', 'S- '], ['Fill the screen', 'f'], ['Hide, show', 'y', 's'], ['Close', 'q']],
+	[['Side by side', 't'], ['Main on top', 'u'], ['One at a time', 'm'], ['Move split', 'h', ';'], ['Main windows', 'i', 'S-i'], ['Gap size', '-', '='], ['Gaps on, off', 'S-=']],
+	[['Go to a tag', '1-7'], ['Send window', 'S-1-7']],
+	[['Terminal', 'enter'], ['Launcher', 'd'], ['Wallpaper', 'n'], ['Random one', 'S-n'], ['Bar on, off', 'b']],
+];
+const flapMouse = [
+	['titles', 'Window titles', [['Go to it, or hide it', 'Click'], ['Close it', 'Middle-click'], ['Go through them', 'Scroll'], ['Menu', 'Right-click']]],
+	['tags', 'Tags', [['Go there', 'Click'], ['See both', 'Right-click'], ['Next one', 'Scroll'], ['Send window', 'Shift-click']]],
+	['windows', 'Windows', [['Move', 'Drag'], ['Resize', 'Right-drag'], ['Float', 'Middle-click'], ['Move split', 'Drag the gap']]],
+	['other', 'Layout icon', [['Next one', 'Click'], ['One before', 'Right-click']]],
+	['wall', 'Wallpaper', [['Menu', 'Right-click']]],
+];
+const capOf = (key) => {
+	const plain = key.replace('S-', '');
+	const range = plain.length === 3 && plain[1] === '-';
+	const cap = { ' ': 'Space', enter: 'Enter', '-': '\u2212' }[plain] ?? (range ? plain.replace('-', '\u2013') : plain.toUpperCase());
+	const lit = range && Array.from({ length: plain[2] - plain[0] + 1 }, (_, i) => `${key.startsWith('S-') ? 'S-' : ''}${+plain[0] + i}`).join(' ');
+	return range ? `<b data-lit="${lit}">${cap}</b>` : `<button type="button" tabindex="-1" data-key="${key}">${cap}</button>`;
+};
+const flapRow = ([does, ...on]) => `<p><span>${does}</span>${on.map((key, i) => `${key.startsWith('S-') && !on[i - 1]?.startsWith('S-') ? '<i>Shift</i>' : ''}${capOf(key)}`).join('')}</p>`;
+const flaps = `<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="1.500" y="5" width="21" height="14" rx="3"/><path d="M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M6 14.500h.01M10 14.500h4M18 14.500h.01"/></svg>Keyboard actions</h3>${flapKeys.map((group) => `<div>${group.map(flapRow).join('')}</div>`).join('')}</div></div>
+			<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="5.500" y="2" width="13" height="20" rx="6.500"/><path d="M12 6.500v3.500"/></svg>Mouse actions</h3>${flapMouse.map(([place, name, actions]) => `<div data-on="${place}"><h4>${name}</h4>${actions.map(([does, what]) => `<p><span>${does}</span><em>${what}</em></p>`).join('')}</div>`).join('')}</div></div>`;
+
 export const linux = {
 	title: 'Linux',
 	about: 'My dwm as a small working copy to try in the browser, plus configs for xmonad, Qtile, awesome, spectrwm and Neovim.',
@@ -376,6 +402,7 @@ export const linux = {
 		<h1>dwm, the way I like it</h1>
 		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine: click around in it<span class="keyed">, or use the keys from its config.h</span>.</p>
 		<div class="hero">
+			${flaps}
 			<div class="desk" tabindex="0" role="application" aria-label="A small working copy of my dwm desktop. Press J for the next window, T, U or M for a layout and 1 to 7 for a tag.">
 				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-nitrogen" viewBox="0 0 16 16"><g fill="#4a7fc1"><circle cx="8" cy="4.6" r="4.6"/><circle cx="8" cy="11.4" r="4.6"/><circle cx="4.6" cy="8" r="4.6"/><circle cx="11.4" cy="8" r="4.6"/></g><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" stroke="#f3f7fb" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
 				<div class="bar">

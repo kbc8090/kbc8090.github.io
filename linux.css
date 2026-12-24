@@ -59,6 +59,30 @@
 .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
 @keyframes here { 50% { translate: 0 -5px; } }
 
+/* What the keys and the mouse do: two lists that wait behind the desktop and come out on both sides
+   once you click it. Only where there is room for them. The outer element keeps its place, for the snakes. */
+.flap { display: none; }
+@media (min-width: 1520px) and (hover: hover) {
+	.flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+	.flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
+	.out .flap { width: var(--wide); /* what the snakes keep out of */ visibility: visible; transition: none; }
+	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+	.flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
+	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+}
+.flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+.flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.flap div > div + div { margin-top: 1.7cqh; }
+.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
+.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+.flap span { margin-right: auto; }
+.flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
+.flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+.flap b { cursor: default; }
+.flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
+.flap p:has(button:only-of-type):hover { color: var(--ink); }
+.flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
+
 /* The bar: tags, layout, window titles, status */
 .bar { position: relative; z-index: 1; display: flex; padding-right: var(--grow); height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
 .tags { display: flex; }
@@ -215,9 +239,9 @@
 .mouse dt { color: var(--ink); font-weight: 650; }
 .mouse dd { margin: 2px 0 0; color: var(--soft); }
 .mouse b { color: var(--c1); font-weight: 650; }
-.hero:has(~ .mouse [data-on="titles"]:hover) .titles, .hero:has(~ .mouse [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
-.hero:has(~ .mouse [data-on="windows"]:hover) .win { border-color: #ffa066; }
-.hero:has(~ .mouse [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
+.hero:has(~ .mouse [data-on="titles"]:hover, [data-on="titles"]:hover) .titles, .hero:has(~ .mouse [data-on="tags"]:hover, [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
+.hero:has(~ .mouse [data-on="windows"]:hover, [data-on="windows"]:hover) .win { border-color: #ffa066; }
+.hero:has(~ .mouse [data-on="other"]:hover, [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
 
 /* ---------- The rest of the page ---------- */
 .changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
