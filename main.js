@@ -688,7 +688,20 @@ function ready(path) {
 	return making;
 }
 
-// From the moment you point at a link, but not for every one you pass
+// Once a page is there and all is quiet, the other pages in the menu are fetched too, so even the first tap is instant
+if (window.navigation && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
+	for (const { pathname } of menuLinks) try {
+		const page = !viewOf(pathname) && await load(pathname);
+		if (page && page.querySelector('.blog')) await bringBlog(page);
+	} catch {} // the click will find out
+}, 1500));
+// Everything is fetched again after you were elsewhere for a moment. Perhaps there is a new post by now.
+document.addEventListener('visibilitychange', () => {
+	if (!document.hidden) return;
+	files.clear();
+	for (const [path, kept] of views) if (kept !== view) views.delete(path);
+});
+// The rest from the moment you point at a link, but not for every one you pass
 let soon;
 for (const type of ['pointerover', 'pointerdown', 'focusin']) addEventListener(type, (e) => {
 	clearTimeout(soon);
@@ -696,7 +709,7 @@ for (const type of ['pointerover', 'pointerdown', 'focusin']) addEventListener(t
 	if (!window.navigation || !link || !isPage(link)) return;
 	const { pathname: path } = link;
 	soon = setTimeout(async () => {
-		try { await (listWith(path) && path !== '/blog/' ? load(path) : ready(path)); } catch {} // the click will find out
+		try { await (listWith(path) && path !== '/blog/' ? load(path) : ready(path)); } catch {}
 	}, type === 'pointerdown' ? 0 : 60);
 }, { passive: true });
 
