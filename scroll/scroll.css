@@ -1,0 +1,100 @@
+/* Only for the preview: effects that follow the scrollbar. No script, see /scroll/ */
+main > h1 { margin: 34px 0 0; font-size: clamp(1.8rem, 3.4vw, 2.3rem); }
+.lead-in { max-width: 62ch; margin: 10px 0 0; color: var(--soft); }
+.old { display: none; margin: 16px 0 0; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--boxed) padding-box; }
+@supports not (animation-timeline: view()) { .old { display: block; } }
+.fx { margin-top: 120px; }
+.fx > h2 { font-size: 1.5rem; }
+.fx > p { max-width: 62ch; margin-top: 6px; color: var(--soft); }
+.fx img { display: block; }
+
+@supports (animation-timeline: view()) {
+/* Fuse: how far down the page you are */
+.wick { position: fixed; z-index: 11; top: 72px; left: 50%; width: calc(min(90%, 45% + 556px) - 40px); margin-left: calc((min(90%, 45% + 556px) - 40px) / -2); height: 2px; pointer-events: none; }
+.wick i { position: absolute; inset: 0; animation: linear both; animation-timeline: scroll(root); }
+.wick .line { border-radius: 1px; background: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); transform-origin: 0 50%; animation-name: burn; }
+.wick .tip { animation-name: run; }
+.wick .tip::before { content: ""; position: absolute; right: -8px; top: -7px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, var(--spark, #fff) 14%, color-mix(in srgb, var(--c2) 60%, transparent) 30%, color-mix(in srgb, var(--c2) 18%, transparent) 60%, transparent); }
+[data-mode="light"] .wick { --spark: var(--c2); }
+@keyframes burn { from { transform: scaleX(0); } }
+@keyframes run { from { transform: translateX(-100%); } }
+
+/* Words */
+.words { view-timeline: --words; }
+.words span { animation: lit linear both; animation-timeline: --words; animation-range: cover calc(36% + var(--p) * 32%) cover calc(42% + var(--p) * 32%); }
+@keyframes lit { from { opacity: 0.16; } }
+
+/* Tilt */
+.stage { perspective: 1200px; }
+.stage img { transform-origin: 50% 100%; animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
+@keyframes rise { from { transform: rotateX(48deg) scale(0.8); opacity: 0.35; } }
+
+/* Snake */
+.trip { view-timeline: --trip; }
+.trip path:not(.rail) { stroke-dashoffset: 0; animation: draw linear both; animation-timeline: --trip; animation-range: cover 28% cover 72%; }
+.trip .head { animation-name: head; }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes head { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.stop::after { content: ""; position: absolute; inset: -1px; border: 1px solid var(--mid); border-radius: inherit; box-shadow: 0 0 26px -6px var(--mid), inset 0 0 26px -12px var(--mid); animation: arrive linear both; animation-timeline: --trip; animation-range: cover var(--at) cover calc(var(--at) + 4%); }
+@keyframes arrive { from { opacity: 0; } }
+
+/* Pile */
+.pile { view-timeline: --pile; }
+.pile li { position: sticky; top: calc(92px + var(--n) * 12px); }
+.pile .sheet-card { transform-origin: 50% 0; animation: under linear both; animation-timeline: --pile; animation-range: exit-crossing calc(var(--n) * 25%) exit-crossing calc(var(--n) * 25% + 25%); }
+.pile li:last-child .sheet-card { animation: none; }
+.pile .sheet-card::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--bg); animation: dusk linear both; animation-timeline: --pile; animation-range: inherit; }
+.pile li:last-child .sheet-card::after { content: none; }
+@keyframes under { to { transform: scale(0.94); } }
+@keyframes dusk { from { opacity: 0; } to { opacity: 0.6; } }
+
+/* Cover flow and wallpapers: the part that stays put while the page goes by */
+.long { height: 330vh; view-timeline: --long; }
+.stay { position: sticky; top: 84px; height: calc(100vh - 104px); }
+.flow { overflow: clip; perspective: 1300px; container-type: inline-size; }
+.flow div { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; }
+.flow img { grid-area: 1 / 1; animation: flow linear both; animation-timeline: --long; animation-range: contain calc((var(--n) - 4) / 6 * 100%) contain calc((var(--n) + 4) / 6 * 100%); }
+@keyframes flow {
+	0% { transform: translate3d(118%, 0, -30cqw) rotateY(-64deg); opacity: 0; }
+	12.5% { opacity: 1; }
+	37.5% { transform: translate3d(64%, 0, -20cqw) rotateY(-64deg); }
+	47%, 53% { transform: none; }
+	62.5% { transform: translate3d(-64%, 0, -20cqw) rotateY(64deg); }
+	87.5% { opacity: 1; }
+	100% { transform: translate3d(-118%, 0, -30cqw) rotateY(64deg); opacity: 0; }
+}
+.papers-view img:not(:first-child) { animation: open linear both; animation-timeline: --long; animation-range: contain calc(var(--n) * 30% - 26%) contain calc(var(--n) * 30%); }
+@keyframes open { from { clip-path: circle(0% at var(--from)); } to { clip-path: circle(150% at var(--from)); } }
+}
+
+.words { margin-top: 26px; max-width: 24em; font-size: clamp(1.4rem, 2.7vw, 2.1rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; color: var(--ink) !important; }
+.stage { margin-top: 26px; }
+.stage img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+
+.trip { position: relative; height: 640px; margin-top: 26px; }
+.trip svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trip path { fill: none; stroke: url(#beam); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 100; }
+.trip .rail { stroke: var(--line); stroke-dasharray: none; }
+.trip .head { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.01 200; }
+.stop { position: absolute; width: 38%; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--boxed) padding-box; }
+.stop h3, .sheet-card h3 { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
+.stop p, .sheet-card p { margin-top: 4px; color: var(--soft); }
+
+.pile { margin-top: 26px; padding: 0; list-style: none; }
+.pile li { height: 380px; margin-bottom: 40px; }
+.sheet-card { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; box-sizing: border-box; height: 100%; padding: 24px 32px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(var(--boxed) 0 0), var(--bg); }
+.sheet-card img { justify-self: center; max-width: 100%; width: auto; height: auto; max-height: 320px; border-radius: 10px; }
+
+.stay { margin-top: 26px; }
+.flow img { width: min(56cqw, 560px); height: auto; border-radius: 12px; }
+.papers-view { overflow: clip; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.papers-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 760px) {
+	.wick { top: 68px !important; }
+	.fx { margin-top: 90px; }
+	.stop { width: 62%; padding: 14px 16px; }
+	.sheet-card { grid-template-columns: 1fr; align-content: center; gap: 14px; padding: 18px 20px; }
+	.sheet-card img { max-height: 190px; }
+	.flow img { width: 74cqw; }
+}
