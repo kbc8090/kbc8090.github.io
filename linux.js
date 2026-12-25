@@ -631,7 +631,8 @@ function startDesk(main) {
 	/* ---------- The full view: the desktop gets the whole page ---------- */
 	const frame = desk.parentElement; // keeps its place on the page
 	const button = part('grow');
-	for (const el of frame.querySelectorAll('.hint, .flap')) el.addEventListener('mousedown', (e) => e.preventDefault()); // the desktop keeps the keys
+	for (const el of frame.querySelectorAll('.demo, .hint, .flap')) el.addEventListener('mousedown', (e) => e.preventDefault()); // the desktop keeps the keys
+	frame.querySelector('.demo').addEventListener('click', () => desk.focus({ preventScroll: true }));
 	let growing;  // the way there or back
 	let covering; // ends everything that is only for the full view
 	async function glide(from, to) {
@@ -741,7 +742,7 @@ if (view.main.matches('.linux')) startDesk(view.main); // this page itself, if i
 // The lists on both sides are out from when you click the desktop until you click or go somewhere else
 for (const type of ['pointerdown', 'focusin']) {
 	addEventListener(type, ({ target }) => {
-		if (target.closest?.('.linux .hero')) target.closest('.hero').classList.add('out');
+		if (target.closest?.('.linux .hero')) target.closest('.hero').classList.add('out', 'used');
 		else if (!target.closest?.('.keys')) document.querySelector('.hero.out')?.classList.remove('out'); // those work it, too
 	});
 }

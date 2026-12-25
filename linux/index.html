@@ -318,7 +318,7 @@ a { color: inherit; }
 
 /* ---------- Intro ---------- */
 main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
-.intro { padding-top: clamp(32px, 3.6vw, 48px); text-align: center; }
+.intro { padding-top: clamp(22px, 2.4vw, 32px); text-align: center; }
 h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
 .intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
 .buttons { position: relative; z-index: 1; /* above the shadow of the picture below */ display: flex; justify-content: center; margin-top: 20px; }
@@ -539,12 +539,12 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 @font-face { font-family: "Bar"; src: url("/fonts/ubuntu-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Terminal"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 .linux h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
-.linux .intro > p { max-width: 660px; margin-inline: auto; font-size: 1.0625rem; }
+.linux .intro > p { font-size: 1.0625rem; }
 .linux > section + section { padding-top: clamp(48px, 5vw, 64px); }
 .linux h2 { font-size: 1.625rem; }
 :where(.linux) .lead { margin-top: 6px; color: var(--soft); }
 :where(.linux) .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: clamp(18px, 2vw, 24px); }
+.linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: 46px; }
 .linux .hero::before { inset: -16% -22%; }
 .linux .hero img { border-radius: 0; box-shadow: none; }
 :where(.linux) .desk {
@@ -580,10 +580,17 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .bare:not(.whole) .grow { display: none; }
 :where(.linux) .bare .grow { height: 25px; border-radius: 0 0 0 8px; opacity: 0.6; }
 :where(.linux) .bare .grow:hover { opacity: 1; }
+:where(.linux) .demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); cursor: pointer; transition: opacity 0.35s; }
+:where(.linux) .demo svg, :where(.linux) .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
+:where(.linux) .demo svg { margin-right: -33px;  animation: here 1.2s 1.2s ease-in-out 16; }
+:where(.linux) .used .demo svg { animation: none; }
+:where(.linux) .out .demo { opacity: 0.35; }
+:where(.linux) .desk:hover:not(:focus-within, .whole) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 20%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+@media (scripting: none) {
+:where(.linux) .demo { display: none; } }
 :where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
-:where(.linux) .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
-:where(.linux) .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; }
-:where(.linux) .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.3s ease-in-out 4; }
+:where(.linux) .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; }
+:where(.linux) .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
 :where(.linux) .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
 @keyframes here { 50% { translate: 0 -5px; } }
 :where(.linux) .flap { display: none; }
@@ -594,6 +601,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
 :where(.linux) .flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
 :where(.linux) .out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+:where(.linux) .hero ~ :is(.keys, .mouse) { display: none; } 
 }
 :where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
 :where(.linux) .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
@@ -763,7 +771,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .tools a { font-weight: 650; }
 :where(.linux) .tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 @media (hover: none) {
-:where(.linux) .keys kbd, :where(.linux) .keyed, :where(.linux) .grow span, :where(.linux) .mouse { display: none; }
+:where(.linux) .keys kbd, :where(.linux) .grow span, :where(.linux) .mouse { display: none; }
 :where(.linux) .desk.whole { --grow: 34px; }
 }
 @media (max-width: 1080px) {
@@ -801,7 +809,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .shots, .linux .cards, :where(.linux) .tools { grid-template-columns: 1fr; }
 }
 </style>
-<script data-for="linux" src="/linux.js?v=383853dc" defer></script>
+<script data-for="linux" src="/linux.js?v=c16df9cc" defer></script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -829,10 +837,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 <main class="linux" id="start">
 	<section class="intro">
 		<h1>dwm, the way I like it</h1>
-		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine: click around in it<span class="keyed">, or use the keys from its config.h</span>.</p>
+		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine.</p>
 		<div class="hero">
-			<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="1.500" y="5" width="21" height="14" rx="3"/><path d="M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M6 14.500h.01M10 14.500h4M18 14.500h.01"/></svg>Keyboard actions</h3><div><p><span>Next, previous</span><button type="button" tabindex="-1" data-key="j">J</button><button type="button" tabindex="-1" data-key="k">K</button></p><p><span>Move along</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-j">J</button><button type="button" tabindex="-1" data-key="S-k">K</button></p><p><span>Main spot</span><button type="button" tabindex="-1" data-key="v">V</button></p><p><span>Float</span><i>Shift</i><button type="button" tabindex="-1" data-key="S- ">Space</button></p><p><span>Fill the screen</span><button type="button" tabindex="-1" data-key="f">F</button></p><p><span>Hide, show</span><button type="button" tabindex="-1" data-key="y">Y</button><button type="button" tabindex="-1" data-key="s">S</button></p><p><span>Close</span><button type="button" tabindex="-1" data-key="q">Q</button></p></div><div><p><span>Side by side</span><button type="button" tabindex="-1" data-key="t">T</button></p><p><span>Main on top</span><button type="button" tabindex="-1" data-key="u">U</button></p><p><span>One at a time</span><button type="button" tabindex="-1" data-key="m">M</button></p><p><span>Move split</span><button type="button" tabindex="-1" data-key="h">H</button><button type="button" tabindex="-1" data-key=";">;</button></p><p><span>Main windows</span><button type="button" tabindex="-1" data-key="i">I</button><i>Shift</i><button type="button" tabindex="-1" data-key="S-i">I</button></p><p><span>Gap size</span><button type="button" tabindex="-1" data-key="-">−</button><button type="button" tabindex="-1" data-key="=">=</button></p><p><span>Gaps on, off</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-=">=</button></p></div><div><p><span>Go to a tag</span><b data-lit="1 2 3 4 5 6 7">1–7</b></p><p><span>Send window</span><i>Shift</i><b data-lit="S-1 S-2 S-3 S-4 S-5 S-6 S-7">1–7</b></p></div><div><p><span>Terminal</span><button type="button" tabindex="-1" data-key="enter">Enter</button></p><p><span>Launcher</span><button type="button" tabindex="-1" data-key="d">D</button></p><p><span>Wallpaper</span><button type="button" tabindex="-1" data-key="n">N</button></p><p><span>Random one</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-n">N</button></p><p><span>Bar on, off</span><button type="button" tabindex="-1" data-key="b">B</button></p></div></div></div>
-			<div class="flap" aria-hidden="true"><div><h3><svg viewBox="0 0 24 24"><rect x="5.500" y="2" width="13" height="20" rx="6.500"/><path d="M12 6.500v3.500"/></svg>Mouse actions</h3><div data-on="titles"><h4>Window titles</h4><p><span>Go to it, or hide it</span><em>Click</em></p><p><span>Close it</span><em>Middle-click</em></p><p><span>Go through them</span><em>Scroll</em></p><p><span>Menu</span><em>Right-click</em></p></div><div data-on="tags"><h4>Tags</h4><p><span>Go there</span><em>Click</em></p><p><span>See both</span><em>Right-click</em></p><p><span>Next one</span><em>Scroll</em></p><p><span>Send window</span><em>Shift-click</em></p></div><div data-on="windows"><h4>Windows</h4><p><span>Move</span><em>Drag</em></p><p><span>Resize</span><em>Right-drag</em></p><p><span>Float</span><em>Middle-click</em></p><p><span>Move split</span><em>Drag the gap</em></p></div><div data-on="other"><h4>Layout icon</h4><p><span>Next one</span><em>Click</em></p><p><span>One before</span><em>Right-click</em></p></div><div data-on="wall"><h4>Wallpaper</h4><p><span>Menu</span><em>Right-click</em></p></div></div></div>
+			<button class="demo" type="button" tabindex="-1" aria-hidden="true">Interactive demo<svg viewBox="0 0 26 24"><path d="M2 3c9-1 15 4 16 17M12 15l6 6 6-7"/></svg></button>
+			<div class="flap"><div><h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1.500" y="5" width="21" height="14" rx="3"/><path d="M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M6 14.500h.01M10 14.500h4M18 14.500h.01"/></svg>Keyboard actions</h3><div><p><span>Next, previous</span><button type="button" tabindex="-1" data-key="j">J</button><button type="button" tabindex="-1" data-key="k">K</button></p><p><span>Move along</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-j">J</button><button type="button" tabindex="-1" data-key="S-k">K</button></p><p><span>Main spot</span><button type="button" tabindex="-1" data-key="v">V</button></p><p><span>Float</span><i>Shift</i><button type="button" tabindex="-1" data-key="S- ">Space</button></p><p><span>Fill the screen</span><button type="button" tabindex="-1" data-key="f">F</button></p><p><span>Hide, show</span><button type="button" tabindex="-1" data-key="y">Y</button><button type="button" tabindex="-1" data-key="s">S</button></p><p><span>Close</span><button type="button" tabindex="-1" data-key="q">Q</button></p></div><div><p><span>Side by side</span><button type="button" tabindex="-1" data-key="t">T</button></p><p><span>Main on top</span><button type="button" tabindex="-1" data-key="u">U</button></p><p><span>One at a time</span><button type="button" tabindex="-1" data-key="m">M</button></p><p><span>Move split</span><button type="button" tabindex="-1" data-key="h">H</button><button type="button" tabindex="-1" data-key=";">;</button></p><p><span>Main windows</span><button type="button" tabindex="-1" data-key="i">I</button><i>Shift</i><button type="button" tabindex="-1" data-key="S-i">I</button></p><p><span>Gap size</span><button type="button" tabindex="-1" data-key="-">−</button><button type="button" tabindex="-1" data-key="=">=</button></p><p><span>Gaps on, off</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-=">=</button></p></div><div><p><span>Go to a tag</span><b data-lit="1 2 3 4 5 6 7">1–7</b></p><p><span>Send window</span><i>Shift</i><b data-lit="S-1 S-2 S-3 S-4 S-5 S-6 S-7">1–7</b></p></div><div><p><span>Terminal</span><button type="button" tabindex="-1" data-key="enter">Enter</button></p><p><span>Launcher</span><button type="button" tabindex="-1" data-key="d">D</button></p><p><span>Wallpaper</span><button type="button" tabindex="-1" data-key="n">N</button></p><p><span>Random one</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-n">N</button></p><p><span>Bar on, off</span><button type="button" tabindex="-1" data-key="b">B</button></p></div></div></div>
+			<div class="flap"><div><h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.500" y="2" width="13" height="20" rx="6.500"/><path d="M12 6.500v3.500"/></svg>Mouse actions</h3><div data-on="titles"><h4>Window titles</h4><p><span>Go to it, or hide it</span><em>Click</em></p><p><span>Close it</span><em>Middle-click</em></p><p><span>Go through them</span><em>Scroll</em></p><p><span>Menu</span><em>Right-click</em></p></div><div data-on="tags"><h4>Tags</h4><p><span>Go there</span><em>Click</em></p><p><span>See both</span><em>Right-click</em></p><p><span>Next one</span><em>Scroll</em></p><p><span>Send window</span><em>Shift-click</em></p></div><div data-on="windows"><h4>Windows</h4><p><span>Move</span><em>Drag</em></p><p><span>Resize</span><em>Right-drag</em></p><p><span>Float</span><em>Middle-click</em></p><p><span>Move split</span><em>Drag the gap</em></p></div><div data-on="other"><h4>Layout icon</h4><p><span>Next one</span><em>Click</em></p><p><span>One before</span><em>Right-click</em></p></div><div data-on="wall"><h4>Wallpaper</h4><p><span>Menu</span><em>Right-click</em></p></div></div></div>
 			<div class="desk" tabindex="0" role="application" aria-label="A small working copy of my dwm desktop. Press J for the next window, T, U or M for a layout and 1 to 7 for a tag.">
 				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-nitrogen" viewBox="0 0 16 16"><g fill="#4a7fc1"><circle cx="8" cy="4.6" r="4.6"/><circle cx="8" cy="11.4" r="4.6"/><circle cx="4.6" cy="8" r="4.6"/><circle cx="11.4" cy="8" r="4.6"/></g><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" stroke="#f3f7fb" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
 				<div class="bar">
