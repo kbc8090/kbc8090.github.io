@@ -233,6 +233,10 @@ const onPage = []; // what to do each time a page has come in, also the first on
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
    lines stay where they are while it moves over them, and most pointer moves cost nothing. */
+const chromium = !('mozInnerScreenX' in window || 'GestureEvent' in window); // Chrome, Edge and so on, not Firefox or Safari
+// How canvases are drawn. The first time Chromium has the graphics card draw one, the whole picture can stop for a moment, just
+// when you scroll there. This makes the processor do it instead, which is quick for such small ones.
+const DRAWN = { willReadFrequently: chromium };
 let shine = () => {};
 if (matchMedia('(any-hover: hover)').matches) {
 	const LINES = 0.15;  // brightness in the middle, of the grid lines
@@ -249,7 +253,7 @@ if (matchMedia('(any-hover: hover)').matches) {
 	const draw = (left, top) => {
 		spot.width = spot.height = Math.round(SIZE * ratio);
 		spot.style.width = `${spot.width / ratio}px`;
-		const pen = spot.getContext('2d');
+		const pen = spot.getContext('2d', DRAWN);
 		pen.fillStyle = `rgb(255 255 255/${FILL})`;
 		pen.fillRect(0, 0, spot.width, spot.width);
 		pen.fillStyle = `rgb(255 255 255/${LINES})`;
