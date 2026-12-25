@@ -287,6 +287,7 @@ function startDesk(main) {
 	let peeking = false; // the windows make way for a moment
 	let back; // when they return
 	let lucky; // the next random one
+	let large = false; // they come in the size for the full view
 	const draw = () => {
 		const others = walls.filter((name) => name !== shown);
 		return others[Math.floor(Math.random() * others.length)];
@@ -294,6 +295,7 @@ function startDesk(main) {
 	function fetchWall(name) {
 		const picture = papers()[0].cloneNode(true);
 		hang(picture, name);
+		if (large) for (const el of picture.children) el.sizes = 'max(100vw, 181vh)';
 		return [picture, Object.assign(new Image(), { src: `/img/walls/${name}.webp` })];
 	}
 	async function preview(name) {
@@ -310,8 +312,7 @@ function startDesk(main) {
 			return arrange();
 		}
 		if (shown !== name) return; // you were quicker
-		[...papers()].at(-1).after(picture);
-		if (covering) sharpen();
+		const there = lay(picture);
 		desk.style.setProperty('--wall', `url("${tiny.src}")`);
 		if (peeking) {
 			peeking = false;
@@ -319,9 +320,30 @@ function startDesk(main) {
 			clearTimeout(back);
 			back = setTimeout(() => desk.classList.remove('peek'), 900);
 		}
+		await there;
+	}
+	async function lay(picture) {
+		[...papers()].at(-1).after(picture);
 		await picture.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' }).finished;
 		while (picture.previousElementSibling) picture.previousElementSibling.remove();
 	}
+	// The full view needs a larger wallpaper. It is there before you click, as another picture on the way made it stutter.
+	async function sharpen() {
+		if (large) return;
+		large = true;
+		const name = shown;
+		const [picture] = fetchWall(name);
+		try {
+			await picture.querySelector('img').decode();
+		} catch { // no connection: maybe the next time
+			large = false;
+			return;
+		}
+		while (desk.matches('.sizing')) await new Promise((next) => requestAnimationFrame(next)); // you were quicker: once it is there
+		if (shown === name) lay(picture);
+	}
+	desk.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType !== 'touch') sharpen(); });
+	desk.addEventListener('focusin', sharpen);
 	function apply() {
 		applied = shown;
 		try { localStorage.wallpaper = applied; } catch {} // blocked: it lasts until you leave
@@ -643,7 +665,6 @@ function startDesk(main) {
 		mine.cancel();
 		desk.classList.remove('sizing');
 	}
-	const sharpen = () => { for (const el of area.querySelectorAll(':scope > picture > *')) el.sizes = 'max(100vw, 181vh)'; }; // the wallpaper
 	const label = (text) => {
 		button.title = text;
 		button.setAttribute('aria-label', text);
@@ -700,10 +721,11 @@ function startDesk(main) {
 				watcher.onclose = () => stretch(false);
 				signal.addEventListener('abort', () => watcher.destroy());
 			}
-			sharpen();
 			desk.classList.add('whole');
 			await glide(box, { left: 0, top: 0, width: innerWidth, height: innerHeight });
-			if (!signal.aborted) root.classList.add('covered'); // only now that you do not see the page move
+			if (signal.aborted) return;
+			root.classList.add('covered'); // only now that you do not see the page move
+			frame.classList.add('out', 'used'); // nor the lists, if you came here straight away
 		} catch { /* you changed your mind on the way */ }
 	}
 	if (!desk.showPopover) for (const el of main.querySelectorAll('[data-key="whole"]')) el.remove(); // older browsers
@@ -742,7 +764,9 @@ if (view.main.matches('.linux')) startDesk(view.main); // this page itself, if i
 // The lists on both sides are out from when you click the desktop until you click or go somewhere else
 for (const type of ['pointerdown', 'focusin']) {
 	addEventListener(type, ({ target }) => {
-		if (target.closest?.('.linux .hero')) target.closest('.hero').classList.add('out', 'used');
-		else if (!target.closest?.('.keys')) document.querySelector('.hero.out')?.classList.remove('out'); // those work it, too
+		const hero = target.closest?.('.linux .hero');
+		if (hero) {
+			if (!target.closest('.grow') && !hero.querySelector('.desk[popover]')) hero.classList.add('out', 'used'); // the full view does that itself
+		} else if (!target.closest?.('.keys')) document.querySelector('.hero.out')?.classList.remove('out'); // those work it, too
 	});
 }

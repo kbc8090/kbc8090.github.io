@@ -602,7 +602,10 @@ function runAround(track) {
 	new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; }).observe(box); // the newest is last
 }
 
-/* ---------- What you see comes in out of a blur, row by row, after a click in the menu ---------- */
+/* ---------- What you see comes in row by row, out of a blur, after a click in the menu ---------- */
+// Only Firefox and Safari get the blur. In Chrome, Edge and other Chromium browsers one that changes its strength can stop
+// the whole picture for up to a third of a second, again and again, so there things just fade and slide in.
+const blurs = 'mozInnerScreenX' in window || 'GestureEvent' in window;
 function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });
@@ -618,7 +621,7 @@ function comeIn() {
 			last = top;
 		}
 		const how = { delay: Math.min(row, 4) * 39, fill: 'backwards' };
-		el.animate({ opacity: [0, 1], filter: ['blur(10px)', 'blur(0)'] }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+		el.animate({ opacity: [0, 1], ...(blurs && { filter: ['blur(10px)', 'blur(0)'] }) }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 		if (el.tagName === 'FOOTER') continue; // below its place it would make the page longer
 		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
 		el.animate({ transform: ['translateY(28px) scale(0.985)', 'none'] }, { ...how, duration: 243, easing: 'cubic-bezier(0.297, 0.665, 0.526, 0.91)' });
