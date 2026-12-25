@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dim">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>zerix.net</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Small, fast apps for Windows, plus Firefox themes and Linux configs, by zerix.">
+<meta name="theme-color" content="#1b1f28">
+<meta property="og:title" content="zerix.net">
+<meta property="og:description" content="Small, fast apps for Windows, plus Firefox themes and Linux configs.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://zerix.net/">
+<meta property="og:url" content="https://zerix.net/">
+<meta property="og:image" content="https://zerix.net/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Built to arrive in one trip: the styles live in this file, so the page can paint
+     from the HTML alone. The font starts loading before the text asks for it. -->
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="dns-prefetch" href="https://github.com">
+<link rel="icon" href="/favicon.png" type="image/png">
+<!-- The brightness, the font and the random colors that were picked, if any, before anything is drawn -->
+<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
+<style>
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("/fonts/bricolage-v2.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+/* The other fonts in the picker. Each is only fetched once someone picks it or opens the list, and is
+   scaled to run as wide as the first, so nothing moves about much and the menu always fits. */
+@font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
+@font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "Rubik"; src: url("/fonts/rubik.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Saira"; src: url("/fonts/saira.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 101%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Onest"; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "Varela Round"; src: url("/fonts/varela-round.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+/* Arial, stretched to take up the same room, for the instant before the font arrives */
+@font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
+
+/* Registered so the browser can glide from one hue to the next */
+@property --h1 { syntax: "<number>"; inherits: true; initial-value: 184; }
+@property --h2 { syntax: "<number>"; inherits: true; initial-value: 298; }
+@property --l1 { syntax: "<number>"; inherits: true; initial-value: 0.82; }
+@property --l2 { syntax: "<number>"; inherits: true; initial-value: 0.65; }
+@property --k1 { syntax: "<number>"; inherits: true; initial-value: 0.15; }
+@property --k2 { syntax: "<number>"; inherits: true; initial-value: 0.21; }
+
+:root {
+	color-scheme: dark;
+	/* Dark. Dim, which a first visit starts with, and light set the same things below. */
+	--at: 0; /* the place in the switch */
+	--bg: #08090c;
+	--panel: #10131a;
+	--pane: #10131ad0; /* the panel color, slightly see-through */
+	--glass: #1c223359; /* the menu: a see-through tint, */
+	--lens: blur(10px) saturate(2.2) brightness(0.68); /* what it does to the page behind it, */
+	--rim: #ffffff14; /* and the light on its edge */
+	--boxed: #0d1017e6;
+	--float: #1a1e27; /* what opens on top of the page */
+	--sheet: #171c26a6; /* blog posts, and the code in them */
+	--well: #06070a99;
+	--ink: #f1f3f7;
+	--text: #dde1ea; /* for long texts */
+	--soft: #aeb6c4;
+	--gleam: #fff; /* light lines and highlights; dark ones in light mode */
+	--cast: #000; /* shadows of boxes */
+	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
+	--small-shade: 1px 1px 3px #000; /* and everything else */
+	--haze: 1; /* strength of the background glow */
+	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lift: 1; /* how much lighter its colors are than on black */
+	--halo: 50%; /* and of the glow around dates */
+	--most: 1; /* the lightest that the two colors below can get */
+	--title: 0.89; /* lightness of the titles in the blog */
+	--track: 0.165; /* and of the scrollbar's track */
+	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
+	   The button in the menu rolls new ones. */
+	--h1: 184; --l1: 0.82; --k1: 0.15;
+	--h2: 298; --l2: 0.65; --k2: 0.21;
+	--c1: oklch(min(var(--l1), var(--most)) var(--k1) var(--h1));
+	--c2: oklch(min(var(--l2), var(--most)) var(--k2) var(--h2));
+	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
+	--on: #08090c; /* text on the two colors */
+	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
+	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
+	--mid: color-mix(in oklch, var(--c1), var(--c2));
+	--bar: color-mix(in oklab, var(--c1) 78%, #000);
+	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	transition: 0.7s ease;
+	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
+
+	--font: "Bricolage Grotesque";
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
+	scroll-behavior: smooth; /* for the links within the page */
+	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
+	scroll-padding-top: 50px;
+}
+
+[data-mode="dim"] {
+	--at: 1;
+	--bg: #1b1f28;
+	--panel: #252a35;
+	--pane: #272c38d0;
+	--glass: #2b344959;
+	--lens: blur(10px) saturate(2.1) brightness(0.74);
+	--rim: #ffffff17;
+	--boxed: #232833e6;
+	--float: #2f3543;
+	--sheet: #2b313ea6;
+	--well: #14171e99;
+	--ink: #eceff5;
+	--soft: #b7bfcd;
+	--cast: #0009;
+	--shade: 2px 2px 4px #000a;
+	--small-shade: 1px 1px 2px #000a;
+	--haze: 0.8;
+	--hero-haze: 0.8;
+	--track: 0.25;
+}
+[data-mode="light"] {
+	color-scheme: light;
+	--at: 2;
+	--bg: #f2f4f8;
+	--panel: #fff;
+	--pane: #ffffffb8;
+	--glass: #ffffff4d;
+	--lens: blur(10px) saturate(2.2) contrast(0.42) brightness(1.4); /* lifts dark pictures, so that the links stay readable on them */
+	--rim: #ffffffb3;
+	--boxed: #ffffffe6;
+	--float: #fff;
+	--sheet: #ffffffb3;
+	--well: #e6eaf199;
+	--ink: #141824;
+	--text: #262c3a;
+	--soft: #3f4757;
+	--gleam: #1d2740;
+	--cast: #2b3a5e59;
+	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
+	--small-shade: 0 1px 2px #1d274026;
+	--haze: 2.2; /* white swallows color, so there is more of it here */
+	--hero-haze: 1.25;
+	--lift: 1.2;
+	--halo: 20%;
+	--most: 0.6;
+	--title: 0.36;
+	--track: 0.93;
+}
+
+[data-font="bricolage"] { --font: "Bricolage Grotesque"; }
+[data-font="invention"] { --font: "Invention"; }
+[data-font="golos"] { --font: "Golos Text"; }
+[data-font="google-sans"] { --font: "Google Sans"; }
+[data-font="figtree"] { --font: "Figtree"; }
+[data-font="inter"] { --font: "Inter"; }
+[data-font="ubuntu"] { --font: "Ubuntu Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="recursive"] { --font: "Recursive"; }
+[data-font="rubik"] { --font: "Rubik"; }
+[data-font="saira"] { --font: "Saira"; }
+[data-font="fira-sans"] { --font: "Fira Sans"; }
+[data-font="onest"] { --font: "Onest"; }
+[data-font="varela-round"] { --font: "Varela Round"; font-synthesis: weight; /* it has no bold of its own */ }
+[data-font="poppins"] { --font: "Poppins"; }
+[data-font="ibm-plex-sans"] { --font: "IBM Plex Sans"; }
+:root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
+
+/* Older Safari does not know scrollbar-color */
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar { width: 14px; background: var(--groove); }
+	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; text-shadow: var(--small-shade); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+h1, h2, h3, .brand { text-shadow: var(--shade); }
+p { text-wrap: pretty; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; border-radius: 6px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); text-shadow: none; border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ---------- Glow: the light behind the player, carried on down the page.
+   The noise is far too faint to see; it stops dark gradients showing bands.
+   This is slow to draw, so main.js switches it on just after the first paint. ---------- */
+.glow body::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background:
+		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
+		radial-gradient(closest-side, color-mix(in srgb, var(--g1) calc(var(--haze) * 22.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--haze) * 13.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--haze) * 5.3%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--haze) * 1.3%), transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
+		radial-gradient(closest-side, color-mix(in srgb, var(--g2) calc(var(--haze) * 20.1%), transparent), color-mix(in srgb, var(--g2) calc(var(--haze) * 12.5%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--haze) * 4.8%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 1.2%), transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
+	pointer-events: none;
+	animation: glow 1s ease-out;
+}
+@keyframes glow { from { opacity: 0; } }
+
+/* ---------- Background grid ----------
+   Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
+
+/* The light that moves along it under the pointer. It lies behind the page, so cards and pictures cover it. */
+.spot { position: fixed; left: 0; top: 0; z-index: -1; image-rendering: pixelated; /* or its lines turn soft at zoom levels like 110% */ opacity: 0; transition: opacity 0.3s; will-change: transform; pointer-events: none; }
+.spot.on { opacity: 1; }
+[data-mode="light"] .spot { filter: invert(1); }
+
+/* The snakes that wander along it. They sit in front of the page and are cut away wherever
+   something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
+.snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
+.snakes i { position: absolute; }
+
+/* ---------- Floating menu ---------- */
+.menu { position: sticky; top: 14px; z-index: 10; width: min(90%, 45% + 556px); /* halfway between 90% and the cards' 1112px */ margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--cast) 60%, transparent); }
+/* The glass. Blurs weaken close to their own edge, so it reaches 32px past the bar and is cut back to size. */
+.menu::before {
+	content: "";
+	position: absolute;
+	inset: -32px;
+	z-index: -1;
+	clip-path: inset(32px round 18px);
+	background: var(--glass);
+	-webkit-backdrop-filter: var(--lens);
+	backdrop-filter: var(--lens);
+	pointer-events: none;
+}
+.menu::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; }
+.menu nav { display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
+.menu a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--text); }
+/* The links fill with color like the other boxes, but only the section you are in has a box at rest */
+.menu .flood:not([aria-current]) { background: none; }
+.menu .flood::after { content: none; }
+.menu .flood { transition: color 0.14s 0.03s, text-shadow 0.14s 0.03s, box-shadow 0.22s; }
+.menu .flood::before { transition-duration: 0.28s; }
+/* Where you are: the glow of a pressed button, all the time */
+.menu [aria-current] { color: var(--ink); box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); }
+.menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+/* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
+.brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
+.brand.on span {
+	color: var(--lit);
+	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
+	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
+}
+.brand :nth-child(1) { --lit: var(--c1); }
+.brand :nth-child(2) { --lit: color-mix(in oklch, var(--c1), var(--c2) 25%); }
+.brand :nth-child(3) { --lit: color-mix(in oklch, var(--c1), var(--c2) 50%); }
+.brand :nth-child(4) { --lit: color-mix(in oklch, var(--c1), var(--c2) 75%); }
+.brand :nth-child(5) { --lit: var(--c2); }
+.brand .dot { --lit: var(--ink); }
+.logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.logo svg { flex: none; }
+/* Dark, dim or light. The lit block slides to the one you pick. Its grey shows on any background, so it never
+   blinks while the page changes under it. */
+.modes { position: relative; display: flex; flex: none; height: 32px; margin: 0 0 0 8px; padding: 0; border: 0; border-radius: 10px; background: #868ea024; }
+.modes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 36px; border-radius: 10px; background: #868ea070; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); cursor: pointer; transition: color 0.15s; }
+.modes label:hover, .modes label:has(:checked) { color: var(--ink); }
+.modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.modes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.modes:has(:focus-visible)::before { outline: 2px solid var(--c1); outline-offset: 2px; }
+/* The page melts from one brightness into the other, while the switch itself just moves on */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+.switching .modes { view-transition-name: modes; }
+::view-transition-old(modes) { display: none; }
+::view-transition-new(modes) { animation: none; }
+.switching :not(.modes, .modes *), .switching :not(.modes)::before, .switching ::after { transition: none !important; }
+
+.colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.colors circle { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.colors circle:first-of-type { fill: var(--c1); }
+/* Without this the blend below isolates the whole menu, and its glass stops blurring the page */
+.colors svg { isolation: isolate; }
+.colors circle:last-of-type { fill: var(--c2); mix-blend-mode: screen; }
+[data-mode="light"] .colors circle:last-of-type { mix-blend-mode: multiply; }
+.colors:hover circle:first-of-type { transform: translateX(-1.5px); }
+.colors:hover circle:last-of-type { transform: translateX(1.5px); }
+.colors:active circle:first-of-type { transform: translateX(4px); }
+.colors:active circle:last-of-type { transform: translateX(-4px); }
+.tip {
+	text-shadow: var(--small-shade);
+	position: absolute;
+	top: calc(100% + 16px);
+	right: 0;
+	padding: 7px 13px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--float);
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.18s, transform 0.18s;
+	pointer-events: none;
+}
+.colors:focus-visible .tip { opacity: 1; transform: none; }
+@media (hover: hover) { .colors:hover .tip, .modes label:hover .tip { opacity: 1; transform: none; } }
+.modes .tip { top: calc(100% + 22px); right: auto; left: 50%; translate: -50%; }
+.modes.picked label .tip { opacity: 0; transition: none; } /* it has said what it had to, and would only flash */
+
+/* ---------- Intro ---------- */
+main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+.intro { padding-top: clamp(22px, 2.4vw, 32px); text-align: center; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
+.intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
+.buttons { position: relative; z-index: 1; /* above the shadow of the picture below */ display: flex; justify-content: center; margin-top: 20px; }
+.btn { padding: 12px 23px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+/* The white one: its fill is an inset shadow, so on hover it empties from the middle and leaves a
+   glowing outline (after Derek Morash, codepen.io/derekmorash/pen/XddZJY) */
+.solid { position: relative; isolation: isolate; overflow: hidden; color: var(--bg); text-shadow: none; box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 transparent; transition: 0.18s ease-in-out; transition-property: box-shadow, color, text-shadow; }
+.solid:hover, .solid:focus-visible { color: var(--ink); text-shadow: var(--small-shade); box-shadow: 0 0 10px 0 color-mix(in srgb, var(--gleam) 65%, transparent) inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px color-mix(in srgb, var(--gleam) 45%, transparent); }
+/* The dark ones: color floods in from where the pointer enters and drains out where it leaves
+   (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
+.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, text-shadow 0.2s 0.05s, box-shadow 0.35s; }
+.flood::before {
+	content: "";
+	position: absolute;
+	left: var(--x, 50%);
+	top: var(--y, 50%);
+	z-index: -1;
+	width: var(--size, 290%);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, var(--fill) 88%, transparent);
+	transform: translate(-50%, -50%) scale(0);
+	transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+/* The outline lies on top of the color, so no gap can show between them */
+.flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+/* Not on touch screens, where a tapped link would stay filled */
+@media (hover: hover) {
+	.flood:hover { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before { transform: translate(-50%, -50%) scale(1); }
+}
+.flood:focus-visible { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+.flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+/* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
+.flood:active { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); transition-duration: 0.06s; transition-delay: 0s; }
+.wave {
+	position: absolute;
+	z-index: -1;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #fff3, #fff8 72%, #fff0);
+	translate: -50% -50%;
+	pointer-events: none;
+}
+
+.hero { position: relative; max-width: 820px; margin: clamp(26px, 2.8vw, 36px) auto 0; }
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: -26% -36%;
+	z-index: -1;
+	background:
+		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 51.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 31.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 12.2%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 3.1%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 34.0%), transparent), color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 21.1%), transparent) 30%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 8.2%), transparent) 60%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 2.0%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 41.7%), transparent), color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 25.9%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 10.0%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 2.5%), transparent) 82%, transparent);
+	pointer-events: none; /* it can end up in front of the text above */
+}
+.hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+
+/* ---------- The boxed paragraph with a snake running round its border ---------- */
+.boxed {
+	position: relative;
+	z-index: 1;
+	max-width: 720px;
+	margin: 20px auto 0;
+	padding: 24px clamp(22px, 4vw, 40px);
+	border-radius: 20px;
+	background: var(--boxed);
+	background-clip: padding-box;
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px color-mix(in srgb, var(--cast) 47%, transparent);
+}
+.boxed h2 { font-size: 1.6rem; }
+.boxed p { margin-top: 10px; color: var(--soft); }
+.boxed .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 12px; color: var(--ink); font-weight: 600; }
+/* main.js draws the snake here. The canvas reaches past the box to leave room for its glow. */
+.track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
+
+/* Links in text: the underline runs in from the left and leaves to the right */
+.go a, .intro > p a, footer a {
+	padding-block: 6px;
+	text-decoration: none;
+	background:
+		linear-gradient(90deg, var(--c1), var(--mid), var(--c2)) no-repeat 100% calc(100% - 4px) / 0% 2px,
+		linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
+	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.go a:hover, .go a:focus-visible, .intro > p a:hover, .intro > p a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+
+/* ---------- Projects ---------- */
+#projects { padding-top: clamp(52px, 5.5vw, 72px); }
+h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+/* Always real CSS borders: browsers draw those smoothly round a corner, which rings cut out with a mask are not */
+.card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--pane) padding-box; text-decoration: none; transition: border-color 0.25s; }
+/* A soft pool of light that follows the pointer (main.js sets --x and --y) */
+.card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--mid) 12%, transparent), transparent);
+	opacity: 0;
+	transition: opacity 0.35s;
+	pointer-events: none;
+}
+.card:hover::after { opacity: 1; }
+.card:hover { border-color: color-mix(in srgb, var(--mid) 45%, transparent); }
+.card h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.card p { margin-top: 6px; color: var(--soft); }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin-bottom: 18px; }
+.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px color-mix(in srgb, var(--cast) 60%, transparent); }
+.pic .tall { height: 280px; }
+
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
+footer a:hover { color: var(--ink); }
+footer a:last-child { justify-self: end; }
+
+/* The font picker */
+.fonts { position: relative; z-index: 2; }
+summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, [open]:not(.closing) > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+[open]:not(.closing) > summary::after { transform: translateY(-2px) rotate(225deg); }
+.fonts fieldset {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: 50%;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	width: min(600px, 100vw - 48px);
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--float);
+	box-shadow: 0 24px 60px color-mix(in srgb, var(--cast) 73%, transparent);
+	translate: -50%;
+	transform-origin: 50% 100%;
+	transition: transform 0.2s cubic-bezier(0.3, 0.8, 0.6, 1), opacity 0.15s; /* a bounce or a slow end would make its text wobble */
+}
+/* It comes up out of the button in one piece, and goes back the same way */
+@starting-style {
+	.fonts[open] fieldset { opacity: 0; transform: translateY(12px) scale(0.92); }
+}
+.fonts.closing fieldset {
+	opacity: 0;
+	transform: translateY(12px) scale(0.92);
+	pointer-events: none;
+	transition: 0.2s cubic-bezier(0.4, 0, 0.9, 0.6);
+	transition-property: transform, opacity;
+}
+.fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
+.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; line-height: round(1.4em, 1px); /* whole pixels, or some rows would jump by one at the end */ text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts label:hover { background: color-mix(in srgb, var(--gleam) 7%, transparent); color: var(--ink); }
+.fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); }
+.fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
+.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+@media (max-width: 760px) {
+	/* No room for three, so it only shows the one that is on, and a tap brings in the next (see main.js) */
+	.modes { width: 34px; height: 34px; margin-left: 4px; background: #868ea04d; }
+	.modes::before { inset: -8px -4px; width: auto; background: none; transform: none; /* more to tap on */ }
+	.modes label { position: absolute; inset: 0; width: auto; pointer-events: none; transition: color 0.2s, opacity 0.2s, transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
+	.modes label:not(:has(:checked)) { opacity: 0; transform: translateX(14px); }
+	.modes label:has(~ label :checked) { transform: translateX(-14px); }
+	.modes .tip { display: none; }
+	.cards { grid-template-columns: minmax(0, 1fr); }
+	.pic { height: auto; }
+	.pic .tall { height: auto; max-height: 300px; }
+	.boxed { margin-top: 18px; }
+}
+@media (max-width: 600px) {
+	/* Above the two links, as there is no room between them */
+	footer { grid-template-columns: auto auto; justify-content: space-between; }
+	.fonts { order: -1; grid-column: 1 / -1; justify-self: center; }
+	.fonts fieldset { grid-template-columns: 1fr 1fr; width: min(330px, 100vw - 48px); }
+	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
+	.menu a { padding-inline: 8px; }
+	.colors { flex: none; width: 44px; margin-left: 0; }
+}
+@media (max-width: 680px) {
+	/* No room for the word here, so the logo stands in for it */
+	.menu .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 500px) {
+	.menu { width: 94%; }
+	.menu .logo { display: none; }
+	.menu nav { gap: 2px; padding: 0 4px 0 14px; }
+	.menu a { padding-inline: 7px; }
+	.colors { width: 38px; }
+}
+@media (max-width: 420px) {
+	.menu nav { gap: 0; padding-left: 13px; font-size: 0.9375rem; }
+	.menu a { padding-inline: 6px; }
+	.menu .brand { font-size: 1.125rem; }
+	.modes { width: 32px; margin-left: 2px; }
+}
+@media (max-width: 374px) {
+	.menu nav { padding-left: 11px; font-size: 0.875rem; }
+	.menu a { padding-inline: 4.5px; }
+	.menu .brand { font-size: 1rem; }
+}
+@media (max-width: 330px) {
+	.modes { display: none; } /* these are too narrow for it */
+	.colors { width: 34px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+</style>
+<!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
+<script>window.mozInnerScreenX = 0; // so main.js does not prepare the blur</script>
+<script src="/main.js?v=35" defer></script>
+<script src="/lag/lag.js" defer></script>
+<!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
+
+
+<header class="menu">
+	<nav aria-label="Main">
+		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
+		<a class="flood" style="--i:1" href="/#projects">Projects</a>
+		<a class="flood" style="--i:4" href="/linux/">Linux</a>
+		<a class="flood" style="--i:7" href="/blog/">Blog</a>
+		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090?tab=repositories"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
+		<fieldset class="modes" aria-label="Brightness">
+			<label><input type="radio" name="mode" value="dark" aria-label="Dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7 7 0 0 1 7.9 3.4a7 7 0 1 0 8.7 8.7Z"/></svg><span class="tip" aria-hidden="true">Dark</span></label>
+			<label><input type="radio" name="mode" value="dim" aria-label="Dim" checked><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15h16M5.6 14.8a4.4 4.4 0 0 1 8.8 0M10 4.2v2.2M3.4 7.8l1.6 1.5M16.6 7.8l-1.6 1.5"/></svg><span class="tip" aria-hidden="true">Dim</span></label>
+			<label><input type="radio" name="mode" value="light" aria-label="Light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3"/></svg><span class="tip" aria-hidden="true">Light</span></label>
+		</fieldset>
+		<button class="colors" type="button" aria-label="Generate random colors">
+			<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="18" cy="10" r="8"/></svg>
+			<span class="tip" aria-hidden="true">Generate random colors</span>
+		</button>
+	</nav>
+</header>
+
+<main>
+	<section class="intro">
+		<h1>Small, fast apps for Windows</h1>
+		<p>Plus Firefox themes and <a href="/linux/">a pile of Linux configs</a>.</p>
+		<div class="buttons">
+			<a class="btn solid" href="#projects">See the projects</a>
+		</div>
+
+		<div class="hero">
+			<picture>
+				<source type="image/avif" srcset="/img/player-640.avif 640w, /img/player-994.avif 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px">
+				<img fetchpriority="high" src="/img/player-994.webp" srcset="/img/player-640.webp 640w, /img/player-994.webp 994w" sizes="(max-width: 868px) calc(100vw - 48px), 820px" width="994" height="771" alt="Rust Media Player playing a song, with the circle visualizer around the album cover">
+			</picture>
+		</div>
+
+		<div class="boxed">
+			<canvas class="track" aria-hidden="true"></canvas>
+			<h2>Rust Media Player</h2>
+			<p>Videos, music and pictures in one frosted-glass app, built in Rust on mpv. It plays your files and YouTube, draws a live visualizer for music, and opens playlists straight from a zip.</p>
+			<p class="go"><a href="https://github.com/kbc8090/rust-mediaplayer/releases/download/latest/RustMediaPlayer-windows.zip">Download for Windows</a> <a href="https://github.com/kbc8090/rust-mediaplayer">View the source</a></p>
+		</div>
+	</section>
+
+	<section id="projects">
+		<h2>More projects</h2>
+		<div class="cards">
+			<a class="card" href="https://github.com/kbc8090/rust-wallpaper-engine">
+				<span class="pic"><picture>
+				<source type="image/avif" srcset="/img/wallpaper-560.avif 560w, /img/wallpaper-858.avif 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px">
+				<img loading="lazy" decoding="async" src="/img/wallpaper-858.webp" srcset="/img/wallpaper-560.webp 560w, /img/wallpaper-858.webp 858w" sizes="(max-width: 760px) calc(100vw - 98px), 429px" width="858" height="620" alt="">
+			</picture></span>
+				<h3>Rusty Wallpaper Engine</h3>
+				<p>Any video as your wallpaper, looping silently behind the icons on every screen.</p>
+			</a>
+			<a class="card" href="https://github.com/kbc8090/AHK-Trumpet">
+				<span class="pic"><picture>
+				<source type="image/avif" srcset="/img/trumpet-380.avif 380w" sizes="290px">
+				<img class="tall" loading="lazy" decoding="async" src="/img/trumpet-380.webp" srcset="/img/trumpet-380.webp 380w" sizes="290px" width="380" height="367" alt="">
+			</picture></span>
+				<h3>AHK-Trumpet</h3>
+				<p>A tray volume icon that gives every app its own slider and output device.</p>
+			</a>
+			<a class="card" href="https://github.com/kbc8090/HeliumFox-Colors">
+				<h3>HeliumFox Colors</h3>
+				<p>Pick one color and all of Firefox follows.</p>
+			</a>
+			<a class="card" href="https://github.com/kbc8090/firefox-nova">
+				<h3>Firefox Nova Tweaks</h3>
+				<p>A tuned user.js and new looks for the Nova redesign.</p>
+			</a>
+			<a class="card" href="https://github.com/kbc8090/Wiresock-AutoHotkey">
+				<h3>WireSock Tray</h3>
+				<p>Switch WireGuard profiles from the tray, with a kill switch for the apps you choose.</p>
+			</a>
+			<a class="card" href="https://github.com/kbc8090/Controls-for-Instagram">
+				<h3>Controls for Instagram</h3>
+				<p>Gives Instagram videos a timeline, a volume slider and fullscreen.</p>
+			</a>
+		</div>
+	</section>
+</main>
+
+<footer>
+	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
+	<details class="fonts">
+		<summary>Font: <span>Bricolage</span></summary>
+		<fieldset aria-label="Font">
+			<label data-font="bricolage"><input type="radio" name="font" value="bricolage">Bricolage</label>
+			<label data-font="invention"><input type="radio" name="font" value="invention">Invention</label>
+			<label data-font="golos"><input type="radio" name="font" value="golos">Golos Text</label>
+			<label data-font="google-sans"><input type="radio" name="font" value="google-sans">Google Sans</label>
+			<label data-font="figtree"><input type="radio" name="font" value="figtree">Figtree</label>
+			<label data-font="inter"><input type="radio" name="font" value="inter">Inter</label>
+			<label data-font="ubuntu"><input type="radio" name="font" value="ubuntu">Ubuntu</label>
+			<label data-font="atkinson"><input type="radio" name="font" value="atkinson">Atkinson</label>
+			<label data-font="recursive"><input type="radio" name="font" value="recursive">Recursive</label>
+			<label data-font="rubik"><input type="radio" name="font" value="rubik">Rubik</label>
+			<label data-font="saira"><input type="radio" name="font" value="saira">Saira</label>
+			<label data-font="fira-sans"><input type="radio" name="font" value="fira-sans">Fira Sans</label>
+			<label data-font="onest"><input type="radio" name="font" value="onest">Onest</label>
+			<label data-font="varela-round"><input type="radio" name="font" value="varela-round">Varela Round</label>
+			<label data-font="poppins"><input type="radio" name="font" value="poppins">Poppins</label>
+			<label data-font="ibm-plex-sans"><input type="radio" name="font" value="ibm-plex-sans">IBM Plex Sans</label>
+		</fieldset>
+	</details>
+	<a href="/old/">The old site</a>
+</footer>
+</body>
+</html>
