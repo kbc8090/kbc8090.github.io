@@ -15,6 +15,81 @@ main > h1 { margin: 34px 0 0; font-size: clamp(1.8rem, 3.4vw, 2.3rem); }
 .l i, .l svg { position: absolute; pointer-events: none; }
 .l i { display: block; }
 
+main > h2 { margin: 44px 0 0; font-size: 1.5rem; }
+main > h2 + .ways { margin-top: 16px; }
+
+/* Glide */
+@property --l { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --press { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+.try { position: relative; isolation: isolate; }
+.pill { position: absolute; inset: -1px -12px; z-index: -1; pointer-events: none; opacity: 0; transition: --l 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), --r 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.16s; }
+.pill::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--l) + 12px); width: calc(var(--r) - var(--l)); border-radius: 10px; border: 1px solid color-mix(in srgb, var(--mid) 40%, transparent); background: linear-gradient(color-mix(in srgb, var(--mid) var(--press), transparent) 0 0), color-mix(in srgb, var(--gleam) 9%, transparent); box-shadow: 0 0 16px -4px color-mix(in srgb, var(--mid) 55%, transparent); }
+.pill[data-to="right"] { transition: --l 0.34s cubic-bezier(0.5, 0, 0.2, 1), --r 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.16s; }
+.pill[data-to="left"] { transition: --l 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), --r 0.34s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.16s; }
+.lit .pill { opacity: 1; }
+.glide::before { transition: opacity 0.16s; }
+.glide:is(:hover, :focus-visible)::before { opacity: 0; }
+
+/* Marker */
+@property --a { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --b { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --shine { syntax: "<percentage>"; inherits: false; initial-value: -30%; }
+.marker .ink { position: absolute; inset: 0 -9px; padding: 6px 9px; border-radius: 7px; white-space: nowrap; color: var(--on); text-shadow: none; pointer-events: none;
+	background: linear-gradient(105deg, transparent calc(var(--shine) - 14%), #ffffff8c var(--shine), transparent calc(var(--shine) + 14%)), var(--beam);
+	clip-path: polygon(calc(var(--a) * 1.08 - 4%) 0, calc(var(--b) * 1.08 - 2%) 0, calc(var(--b) * 1.08 - 8%) 100%, calc(var(--a) * 1.08 - 10%) 100%); }
+[data-mode="light"] .marker .ink { color: #fff; }
+
+/* Roll */
+.roll .letters { overflow: clip; inset: 5px -4px; }
+.roll .letters em { top: 1px; margin-left: 4px; }
+.roll u { position: relative; display: block; text-decoration: none; }
+.roll u::after { content: attr(data-char); position: absolute; left: 0; top: 100%; color: color-mix(in oklab, var(--c1) 78%, var(--ink)); }
+.roll:is(:hover, :focus-visible)::before { height: 2px; bottom: 3px; background: var(--beam); }
+
+/* Brackets */
+.bracket { top: 6px; bottom: 6px; width: 5px; border: 2px solid var(--c1); opacity: 0; transition: opacity 0.12s, translate 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.open { left: -12px; border-right: 0; translate: 12px 0; }
+.shut { right: -12px; border-left: 0; border-color: var(--c2); translate: -12px 0; }
+.brackets:is(:hover, :focus-visible) .bracket { opacity: 1; translate: none; }
+.brackets::before { transition: transform 0.18s ease-out; }
+.brackets:is(:hover, :focus-visible)::before { transform: scaleX(0); }
+
+/* Focus */
+.way > *, .way .focus { transition: opacity 0.22s; }
+.hushed > :not(.try), .hushed .focus:not(.chosen) { opacity: 0.26; }
+.focus::after { content: ""; position: absolute; inset: auto 0 3px; height: 2px; border-radius: 1px; background: var(--beam); opacity: 0; transition: opacity 0.22s; }
+.focus.chosen::after { opacity: 1; }
+
+/* Says what it does */
+.tells svg { left: calc(100% + 6px); top: 11px; overflow: visible; }
+.tells svg path { fill: none; stroke: var(--c1); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.tells svg > * { opacity: 0; transition: opacity 0.14s, translate 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.tells .arrow { translate: 0 -8px; }
+.tells .tray { translate: 0 3px; }
+.tells .lt { translate: 5px 0; }
+.tells .gt { translate: -5px 0; }
+.tells:is(:hover, :focus-visible) svg > :not(.done) { opacity: 1; translate: none; }
+.tells .done { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.tells.started svg > .done { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.22s 0.36s; }
+.tells.started svg > .arrow { opacity: 0 !important; transition: none; }
+.tells .fill { inset: auto 0 3px; height: 2px; border-radius: 1px; background: var(--beam); transform-origin: 0 50%; opacity: 0; transition: opacity 0.25s; }
+.tells.started .fill { opacity: 1; transition: none; }
+
+/* Peek */
+.peek-card { --press: 0%; position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 5; width: max-content; padding: 9px 14px 10px; border: 1px solid color-mix(in srgb, var(--mid) 38%, transparent); border-radius: 12px; background: linear-gradient(color-mix(in srgb, var(--mid) var(--press), transparent) 0 0), var(--float); box-shadow: 0 12px 30px color-mix(in srgb, var(--cast) 60%, transparent); line-height: 1.35; pointer-events: none; opacity: 0; transform: translate(-50%, 7px) scale(0.96); transform-origin: 50% 100%; translate: var(--lean, 0) 0; transition: opacity 0.14s, transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), translate 0.16s ease-out; }
+.peek-card strong { display: block; font-size: 0.875rem; font-weight: 600; }
+.peek-card small { display: block; color: var(--soft); font-size: 0.8125rem; font-weight: 500; }
+.peek:is(:hover, :focus-visible) .peek-card { opacity: 1; transform: translate(-50%, 0); }
+.peek:is(:hover, :focus-visible)::before { height: 2px; bottom: 3px; background: var(--beam); }
+
+/* Wire */
+.way { position: relative; }
+.wiring { position: absolute; left: -1px; top: -1px; overflow: visible; pointer-events: none; }
+.wiring path { fill: none; stroke: var(--beam-lines); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
+.wiring .pulse { stroke: var(--spark, #fff); stroke-width: 2.5; stroke-dasharray: 0.12 2; stroke-dashoffset: 0.12; }
+[data-mode="light"] .wiring .pulse { stroke: var(--c1); }
+
 /* Fuse */
 .fuse .burn { inset: auto 0 3px; height: 2px; border-radius: 1px; background: var(--beam); clip-path: inset(0 100% 0 0); }
 .fuse .ember, .hop .dot { left: 0; bottom: 4px; width: 0; height: 0; opacity: 0; }

@@ -30,6 +30,151 @@
 	const ways = {
 		now: () => ({}),
 
+		// One pill for all links in a row. It slides over to the next one, its front faster than its back.
+		glide(link) {
+			const row = link.parentElement;
+			const pill = row.querySelector('.pill') ?? add(row, 'pill');
+			const over = () => [link.offsetLeft - 11, link.offsetLeft + link.offsetWidth + 11];
+			const put = (l, r) => { pill.style.setProperty('--l', `${l}px`); pill.style.setProperty('--r', `${r}px`); };
+			return {
+				enter(x) {
+					const [l, r] = over();
+					clearTimeout(row.gone);
+					if (!row.classList.contains('lit')) { // nothing to slide over from: it opens where you come in
+						pill.style.transition = 'none';
+						put(link.offsetLeft + x - 14, link.offsetLeft + x + 14);
+						pill.offsetWidth;
+						pill.style.transition = '';
+						pill.dataset.to = '';
+					} else pill.dataset.to = l > parseFloat(pill.style.getPropertyValue('--l')) ? 'right' : 'left';
+					row.classList.add('lit');
+					put(l, r);
+				},
+				leave() { row.gone = setTimeout(() => row.classList.remove('lit'), 90); },
+				click: () => pill.animate({ '--press': ['60%', '0%'] }, { duration: 420, easing: 'ease-out' }),
+			};
+		},
+
+		// A marker is drawn over the words, from the side you come in. The letters change exactly at its edge.
+		marker(link) {
+			const ink = add(link, 'ink', 'span');
+			ink.textContent = link.dataset.text;
+			let late;
+			const draw = (a, b, duration) => { late = ink.animate({ '--a': a, '--b': b }, { duration, fill: 'forwards', easing: 'cubic-bezier(0.35, 0, 0.2, 1)' }); };
+			return {
+				enter: (x, w) => (x < w / 2 ? draw(['0%', '0%'], ['0%', '100%'], 260) : draw(['100%', '0%'], ['100%', '100%'], 260)),
+				leave: (x, w) => (x < w / 2 ? draw(['0%', '0%'], ['100%', '0%'], 200) : draw(['0%', '100%'], ['100%', '100%'], 200)),
+				click: () => ink.animate({ '--shine': ['-30%', '130%'] }, { duration: 380, easing: 'ease-out' }),
+			};
+		},
+
+		// Each letter rolls over to its colored side, starting where you come in
+		roll(link) {
+			const row = letters(link, (el, char) => { el.textContent = ''; el.append(Object.assign(document.createElement('u'), { textContent: char })); el.firstChild.dataset.char = char; });
+			let gone, turned = false;
+			const turn = (x, from, to) => {
+				let last = 0;
+				for (const { el, middle } of row.all) {
+					const delay = Math.abs(middle - x) * 1.1;
+					last = Math.max(last, delay);
+					el.firstChild.animate({ transform: [`translateY(${from}%)`, `translateY(${to}%)`] }, { delay, duration: 240, fill: 'both', easing: 'cubic-bezier(0.4, 0, 0.15, 1)' });
+				}
+				return last + 240;
+			};
+			return {
+				enter(x) {
+					clearTimeout(gone);
+					row.show();
+					turn(x, 0, -100);
+					turned = true;
+				},
+				leave(x) { if (turned) gone = setTimeout(row.hide, turn(x, -100, 0)); turned = false; },
+				click: (x) => turn(x, 0, -100),
+			};
+		},
+
+		// Brackets open around the words
+		brackets(link) {
+			const pair = [add(link, 'bracket open'), add(link, 'bracket shut')];
+			return { click: () => pair.forEach((el, i) => el.animate({ transform: ['none', `translateX(${i ? -7 : 7}px)`, 'none'] }, { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' })) };
+		},
+
+		// Everything else in the box steps back
+		focus(link) {
+			const box = link.closest('.way');
+			return {
+				enter() { box.classList.add('hushed'); link.classList.add('chosen'); },
+				leave() { box.classList.remove('hushed'); link.classList.remove('chosen'); },
+				click: () => link.animate({ opacity: [0.35, 1] }, { duration: 260, easing: 'ease-out' }),
+			};
+		},
+
+		// A little picture beside the link says what it does, and a click plays it
+		tells(link) {
+			const loads = /^Download/.test(link.dataset.text);
+			const svg = drawing(link, loads
+				? '<g class="arrow"><path d="M8 1.5V9.5M4.5 6.5L8 10L11.5 6.5"/></g><path class="tray" d="M1.5 10.5V12.5Q1.5 14.5 3.5 14.5H12.5Q14.5 14.5 14.5 12.5V10.5"/><path class="done" pathLength="1" d="M4 7L7 10L12.5 3"/>'
+				: '<path class="lt" d="M5 4L1.5 8L5 12"/><path class="slash" d="M9.2 3L6.8 13"/><path class="gt" d="M11 4L14.5 8L11 12"/>');
+			svg.size(16, 16);
+			svg.classList.add(loads ? 'load' : 'code');
+			const fill = add(link, 'fill');
+			return {
+				click() {
+					if (!loads) {
+						svg.querySelector('.lt').animate({ transform: ['none', 'translateX(3px)', 'none'] }, 240);
+						svg.querySelector('.gt').animate({ transform: ['none', 'translateX(-3px)', 'none'] }, 240);
+						return;
+					}
+					svg.querySelector('.arrow').animate({ transform: ['none', 'translateY(9px)'], opacity: [1, 0] }, { duration: 200, easing: 'ease-in' });
+					fill.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+					link.classList.add('started');
+					clearTimeout(link.done);
+					link.done = setTimeout(() => link.classList.remove('started'), 1600);
+				},
+			};
+		},
+
+		// A small card says where the link leads
+		peek(link) {
+			const loads = /^Download/.test(link.dataset.text);
+			const card = add(link, 'peek-card', 'span');
+			card.innerHTML = loads
+				? '<strong>RustMediaPlayer-windows.zip</strong><small>The latest release, from GitHub</small>'
+				: '<strong>kbc8090/rust-mediaplayer</strong><small>The code, on GitHub</small>';
+			const lean = (e) => { const box = link.getBoundingClientRect(); card.style.setProperty('--lean', `${((e.clientX - box.left) / box.width - 0.5) * 22}px`); };
+			link.addEventListener('pointermove', lean, { passive: true });
+			return { enter() {}, click: () => card.animate({ '--press': ['50%', '0%'] }, { duration: 420, easing: 'ease-out' }) };
+		},
+
+		// The border of the box sends its light down a wire to the link
+		wire(link) {
+			const box = link.closest('.way');
+			const svg = drawing(box, '<path class="on" pathLength="1"/><path class="pulse" pathLength="1"/>');
+			const [on, pulse] = svg.querySelectorAll('path');
+			svg.classList.add('wiring');
+			new ResizeObserver(() => {
+				const [a, b] = [link.getBoundingClientRect(), box.getBoundingClientRect()];
+				const [w, h, r] = [b.width, b.height, 17.5];
+				const [x, y, end] = [Math.round(a.left - b.left) - 13.5, Math.round(a.bottom - b.top) - 4, a.right - b.left];
+				svg.size(w, h);
+				// Along the bottom and up in front of the link, or straight in if it is the first one
+				const d = x < r + 8
+					? `M.5 ${h * 0.2}V${y - 10}Q.5 ${y} 10.5 ${y}H${end}`
+					: `M.5 ${h * 0.3}V${h - 0.5 - r}A${r} ${r} 0 0 0 ${r + 0.5} ${h - 0.5}H${x - 6}Q${x} ${h - 0.5} ${x} ${h - 6.5}V${y + 6}Q${x} ${y} ${x + 6} ${y}H${end}`;
+				on.setAttribute('d', d);
+				pulse.setAttribute('d', d);
+			}).observe(box);
+			const send = (duration) => pulse.animate({ strokeDashoffset: [0.12, -1], opacity: [1, 1, 0] }, { duration, easing: 'cubic-bezier(0.4, 0, 0.4, 1)' });
+			return {
+				enter() {
+					on.animate({ strokeDashoffset: [1, 0], opacity: [1, 1] }, { duration: 340, fill: 'forwards', easing: 'cubic-bezier(0.4, 0, 0.4, 1)' });
+					send(400);
+				},
+				leave() { on.animate({ strokeDashoffset: [0, -1] }, { duration: 300, fill: 'forwards', easing: 'cubic-bezier(0.4, 0, 0.6, 1)' }); },
+				click: () => send(420),
+			};
+		},
+
 		// A spark lands where you come in and burns along the line, to both sides
 		fuse(link) {
 			const burn = add(link, 'burn');
@@ -286,7 +431,7 @@
 		},
 	};
 	// The letters of a link one by one, exactly over the real ones, which are only see-through meanwhile. So nothing ever moves.
-	function letters(link) {
+	function letters(link, make = (el, char) => { el.textContent = char; }) {
 		const row = add(link, 'letters', 'span');
 		const all = [];
 		const text = link.firstChild;
@@ -301,7 +446,7 @@
 				const { left, width } = range.getBoundingClientRect();
 				if (char === ' ') return;
 				const el = document.createElement('em');
-				el.textContent = char;
+				make(el, char);
 				el.style.left = `${left - box.left + width / 2}px`;
 				row.append(el);
 				all.push({ el, char, width, middle: left - box.left + width / 2 });
