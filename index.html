@@ -321,7 +321,7 @@ a { color: inherit; }
 
 /* ---------- Intro ---------- */
 main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
-.intro { padding-top: clamp(32px, 3.6vw, 48px); text-align: center; }
+.intro { padding-top: clamp(22px, 2.4vw, 32px); text-align: center; }
 h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
 .intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
 .buttons { position: relative; z-index: 1; /* above the shadow of the picture below */ display: flex; justify-content: center; margin-top: 20px; }
@@ -377,6 +377,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 51.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 31.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 12.2%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 3.1%), transparent) 82%, transparent),
 		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 34.0%), transparent), color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 21.1%), transparent) 30%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 8.2%), transparent) 60%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 2.0%), transparent) 82%, transparent),
 		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 41.7%), transparent), color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 25.9%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 10.0%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 2.5%), transparent) 82%, transparent);
+	pointer-events: none; /* it can end up in front of the text above */
 }
 .hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 
@@ -400,7 +401,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
 
 /* Links in text: the underline runs in from the left and leaves to the right */
-.go a, footer a {
+.go a, .intro > p a, footer a {
 	padding-block: 6px;
 	text-decoration: none;
 	background:
@@ -408,10 +409,10 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 		linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
 	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-.go a:hover, .go a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+.go a:hover, .go a:focus-visible, .intro > p a:hover, .intro > p a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
 
 /* ---------- Projects ---------- */
-#projects, #linux { padding-top: clamp(52px, 5.5vw, 72px); }
+#projects { padding-top: clamp(52px, 5.5vw, 72px); }
 h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
 /* Always real CSS borders: browsers draw those smoothly round a corner, which rings cut out with a mask are not */
@@ -434,10 +435,6 @@ h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02
 .pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin-bottom: 18px; }
 .pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px color-mix(in srgb, var(--cast) 60%, transparent); }
 .pic .tall { height: 280px; }
-
-/* ---------- Linux ---------- */
-.configs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.configs a { display: block; padding: 11px 19px; font-weight: 550; color: var(--text); }
 
 footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
 footer a:hover { color: var(--ink); }
@@ -535,17 +532,12 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.colors { width: 34px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-	:root { scroll-behavior: auto; }
-	*, *::before, *::after { transition: none !important; animation: none !important; }
-	.track, .snakes { display: none; }
-}
 @media (prefers-reduced-transparency: reduce) {
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="/main.js?v=29" defer></script>
+<script src="/main.js?v=33" defer></script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -559,7 +551,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	<nav aria-label="Main">
 		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
 		<a class="flood" style="--i:1" href="/#projects">Projects</a>
-		<a class="flood" style="--i:4" href="/#linux">Linux</a>
+		<a class="flood" style="--i:4" href="/linux/">Linux</a>
 		<a class="flood" style="--i:7" href="/blog/">Blog</a>
 		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090?tab=repositories"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
 		<fieldset class="modes" aria-label="Brightness">
@@ -577,7 +569,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 <main>
 	<section class="intro">
 		<h1>Small, fast apps for Windows</h1>
-		<p>Plus Firefox themes and a pile of Linux configs.</p>
+		<p>Plus Firefox themes and <a href="/linux/">a pile of Linux configs</a>.</p>
 		<div class="buttons">
 			<a class="btn solid" href="#projects">See the projects</a>
 		</div>
@@ -633,24 +625,6 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 				<p>Gives Instagram videos a timeline, a volume slider and fullscreen.</p>
 			</a>
 		</div>
-	</section>
-
-	<section id="linux">
-		<h2>Linux configs</h2>
-		<ul class="configs">
-			<li><a class="flood" style="--i:0" href="https://github.com/kbc8090/dwm">dwm</a></li>
-			<li><a class="flood" style="--i:1" href="https://github.com/kbc8090/xmonad">xmonad</a></li>
-			<li><a class="flood" style="--i:2" href="https://github.com/kbc8090/qtile">Qtile</a></li>
-			<li><a class="flood" style="--i:3" href="https://github.com/kbc8090/awesomewm">awesome</a></li>
-			<li><a class="flood" style="--i:4" href="https://github.com/kbc8090/spectrwm">spectrwm</a></li>
-			<li><a class="flood" style="--i:5" href="https://github.com/kbc8090/xmobar">xmobar</a></li>
-			<li><a class="flood" style="--i:6" href="https://github.com/kbc8090/dwmblocks-async">dwmblocks</a></li>
-			<li><a class="flood" style="--i:7" href="https://github.com/kbc8090/nvim">Neovim</a></li>
-			<li><a class="flood" style="--i:8" href="https://github.com/kbc8090/stnew">st</a></li>
-			<li><a class="flood" style="--i:9" href="https://github.com/kbc8090/dmenu">dmenu</a></li>
-			<li><a class="flood" style="--i:10" href="https://github.com/kbc8090/xfce">Xfce</a></li>
-			<li><a class="flood" style="--i:11" href="https://github.com/kbc8090/dotfiles">dotfiles</a></li>
-		</ul>
 	</section>
 </main>
 

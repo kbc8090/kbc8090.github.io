@@ -1,10 +1,11 @@
 // Turns every text file in posts/ into a finished page in blog/, plus the list of posts and the RSS feed.
-// Also writes 404.html, the page for addresses that do not exist.
+// Also writes the Linux page, from linux.mjs, and 404.html, the page for addresses that do not exist.
 // Cloudflare runs this on each push. To try it here: npm install, then npm run build.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { imageSize } from 'image-size';
 import { Marked } from 'marked';
+import { linux } from './linux.mjs';
 
 const SITE = 'https://zerix.net';
 const esc = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -13,24 +14,42 @@ const stop = (why) => {
 	process.exit(1);
 };
 
-/* ---------- What the blog shares with the home page, taken from there so the two always match ---------- */
+/* ---------- What the other pages share with the home page, taken from there so they always match ---------- */
 const home = readFileSync('index.html', 'utf8');
 const take = (pattern) => home.match(pattern)?.[0] ?? stop(`build.mjs could not find ${pattern} in index.html`);
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/);
-const blogStyles = readFileSync('blog.css', 'utf8');
 const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
 const grid = take(/\/\* -{10} Background grid[^]*?(?=\/\* -{10} Floating menu)/); // how the light and the snakes look
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
-const blogScript = `blog.js?v=${createHash('sha1').update(readFileSync('blog.js')).digest('hex').slice(0, 8)}`; // new whenever the file is
+const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
+// What only these pages have: their styles, and a script with a new address whenever the file changes.
+// main.js also puts them in the page you come from, on the way there.
+// So these styles are there on every page in the end. Those of the Linux page only count inside it: each selector gets
+// :where(.linux) in front, which adds no weight. (Not those that start with the page itself, or are for the root.)
+const within = (css) => css.replace(/\/\*[^]*?\*\//g, '').replace(/([^{}]+)(\{[^{}]*\})/g, (rule, before, body) => {
+	const selectors = before.trim();
+	if (/^(@|\d|from\b|to\b)/.test(selectors)) return rule; // a font, a variable or a step of an animation
+	const each = selectors.match(/(?:[^,(]|\((?:[^()]|\([^()]*\))*\))+/g).map((one) => one.trim());
+	return `\n${each.map((one) => (/^\.(linux|covered)\b/.test(one) ? one : `:where(.linux) ${one}`)).join(', ')} ${body}`;
+}).replace(/\n\s*\n/g, '\n');
+const css = { blog: readFileSync('blog.css', 'utf8'), linux: within(readFileSync('linux.css', 'utf8')) };
+// A registered variable cannot be confined like that, and breaks one with the same name on another page
+for (const [own, other] of [['linux', 'blog'], ['blog', 'linux']]) for (const [, name] of css[own].matchAll(/@property (--[\w-]+)/g)) {
+	if (new RegExp(`${name}(?![\\w-])`).test(styles + css[other])) throw new Error(`${name} is registered in ${own}.css, but another page uses it as well`);
+}
+const extra = (name) => `<style data-for="${name}">
+${css[name]}</style>
+<script data-for="${name}" src="/${name}.js?v=${version(readFileSync(`${name}.js`))}" defer></script>`;
+const extras = { blog: extra('blog'), linux: extra('linux') };
 const parts = readFileSync('main.js', 'utf8').split(/\n(?=\/\* -{10} )/);
 const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${title}`)) ?? stop(`build.mjs could not find the part "${title}" in main.js`);
 const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
-const menu = take(/<header class="menu">[^]*?<\/header>/).replace(' href="/blog/"', ' href="/blog/" aria-current="page"');
+const menu = take(/<header class="menu">[^]*?<\/header>/);
 const footer = take(/<footer>[^]*?<\/footer>/);
 
-const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
+const page = ({ title, about, path, type, main, kind = 'blog' }) => `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>
 <meta charset="utf-8">
@@ -50,17 +69,14 @@ const page = ({ title, about, path, type, main }) => `<!DOCTYPE html>
 <link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
 ${pickFont}
 <style>${styles}</style>
-<!-- main.js also puts these two in the home page, on the way from there to the blog -->
-<style data-blog>
-${blogStyles}</style>
 <script src="/${script}" defer></script>
-<script data-blog src="/${blogScript}" defer></script>
+${extras[kind]}
 ${take(/<!--[^\n]*-->\n<script type="speculationrules">[^\n]*/)}
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
 ${logo}
-${menu}
+${menu.replace(` href="/${kind}/"`, ` href="/${kind}/" aria-current="page"`)}
 ${main}
 ${footer}
 </body>
@@ -171,6 +187,9 @@ ${posts.map(({ title, path, day, html }) => `<item>
 `).join('')}</channel>
 </rss>
 `);
+rmSync('linux', { recursive: true, force: true });
+mkdirSync('linux');
+writeFileSync('linux/index.html', page({ ...linux, path: '/linux/', type: 'website', kind: 'linux' }));
 writeFileSync('404.html', `<!DOCTYPE html>
 <html lang="en" data-mode="dim">
 <head>

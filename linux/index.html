@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dim">
+<head>
+<meta charset="utf-8">
+<title>zerix.net - Linux</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="My dwm as a small working copy to try in the browser, plus configs for xmonad, Qtile, awesome, spectrwm and Neovim.">
+<meta name="theme-color" content="#1b1f28">
+<link rel="canonical" href="https://zerix.net/linux/">
+<meta property="og:title" content="Linux">
+<meta property="og:description" content="My dwm as a small working copy to try in the browser, plus configs for xmonad, Qtile, awesome, spectrwm and Neovim.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zerix.net/linux/">
+<meta property="og:image" content="https://zerix.net/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/bricolage-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="zerix.net blog" href="/blog/feed.xml">
+<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.style.cssText = sessionStorage.colors || ""; } catch {}</script>
+<style>
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("/fonts/bricolage-v2.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+/* The other fonts in the picker. Each is only fetched once someone picks it or opens the list, and is
+   scaled to run as wide as the first, so nothing moves about much and the menu always fits. */
+@font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
+@font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "Rubik"; src: url("/fonts/rubik.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Saira"; src: url("/fonts/saira.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 101%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Onest"; src: url("/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 100%; }
+@font-face { font-family: "Varela Round"; src: url("/fonts/varela-round.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 99%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 94%; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
+/* Arial, stretched to take up the same room, for the instant before the font arrives */
+@font-face { font-family: "Stand-in"; src: local("Arial"), local("Liberation Sans"); font-weight: 400 599; size-adjust: 104.6%; ascent-override: 88.9%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; src: local("Arial Bold"), local("Liberation Sans Bold"); font-weight: 600 800; size-adjust: 97%; ascent-override: 95.9%; descent-override: 27.8%; line-gap-override: 0%; }
+
+/* Registered so the browser can glide from one hue to the next */
+@property --h1 { syntax: "<number>"; inherits: true; initial-value: 184; }
+@property --h2 { syntax: "<number>"; inherits: true; initial-value: 298; }
+@property --l1 { syntax: "<number>"; inherits: true; initial-value: 0.82; }
+@property --l2 { syntax: "<number>"; inherits: true; initial-value: 0.65; }
+@property --k1 { syntax: "<number>"; inherits: true; initial-value: 0.15; }
+@property --k2 { syntax: "<number>"; inherits: true; initial-value: 0.21; }
+
+:root {
+	color-scheme: dark;
+	/* Dark. Dim, which a first visit starts with, and light set the same things below. */
+	--at: 0; /* the place in the switch */
+	--bg: #08090c;
+	--panel: #10131a;
+	--pane: #10131ad0; /* the panel color, slightly see-through */
+	--glass: #262b38b8; /* the menu */
+	--boxed: #0d1017e6;
+	--float: #1a1e27; /* what opens on top of the page */
+	--sheet: #171c26a6; /* blog posts, and the code in them */
+	--well: #06070a99;
+	--ink: #f1f3f7;
+	--text: #dde1ea; /* for long texts */
+	--soft: #aeb6c4;
+	--gleam: #fff; /* light lines and highlights; dark ones in light mode */
+	--cast: #000; /* shadows of boxes */
+	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
+	--small-shade: 1px 1px 3px #000; /* and everything else */
+	--haze: 1; /* strength of the background glow */
+	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lift: 1; /* how much lighter its colors are than on black */
+	--halo: 50%; /* and of the glow around dates */
+	--most: 1; /* the lightest that the two colors below can get */
+	--title: 0.89; /* lightness of the titles in the blog */
+	--track: 0.165; /* and of the scrollbar's track */
+	/* Everything colored comes from two colors, each a hue, a lightness and a strength.
+	   The button in the menu rolls new ones. */
+	--h1: 184; --l1: 0.82; --k1: 0.15;
+	--h2: 298; --l2: 0.65; --k2: 0.21;
+	--c1: oklch(min(var(--l1), var(--most)) var(--k1) var(--h1));
+	--c2: oklch(min(var(--l2), var(--most)) var(--k2) var(--h2));
+	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
+	--on: #08090c; /* text on the two colors */
+	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
+	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
+	--mid: color-mix(in oklch, var(--c1), var(--c2));
+	--bar: color-mix(in oklab, var(--c1) 78%, #000);
+	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	transition: 0.7s ease;
+	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
+
+	--font: "Bricolage Grotesque";
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
+	scroll-behavior: smooth; /* for the links within the page */
+	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
+	scroll-padding-top: 50px;
+}
+
+[data-mode="dim"] {
+	--at: 1;
+	--bg: #1b1f28;
+	--panel: #252a35;
+	--pane: #272c38d0;
+	--glass: #3b4252b8;
+	--boxed: #232833e6;
+	--float: #2f3543;
+	--sheet: #2b313ea6;
+	--well: #14171e99;
+	--ink: #eceff5;
+	--soft: #b7bfcd;
+	--cast: #0009;
+	--shade: 2px 2px 4px #000a;
+	--small-shade: 1px 1px 2px #000a;
+	--haze: 0.8;
+	--hero-haze: 0.8;
+	--track: 0.25;
+}
+[data-mode="light"] {
+	color-scheme: light;
+	--at: 2;
+	--bg: #f2f4f8;
+	--panel: #fff;
+	--pane: #ffffffb8;
+	--glass: #fafbffdb; /* the pictures are dark, so little of them may show through */
+	--boxed: #ffffffe6;
+	--float: #fff;
+	--sheet: #ffffffb3;
+	--well: #e6eaf199;
+	--ink: #141824;
+	--text: #262c3a;
+	--soft: #3f4757;
+	--gleam: #1d2740;
+	--cast: #2b3a5e59;
+	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
+	--small-shade: 0 1px 2px #1d274026;
+	--haze: 2.2; /* white swallows color, so there is more of it here */
+	--hero-haze: 1.25;
+	--lift: 1.2;
+	--halo: 20%;
+	--most: 0.6;
+	--title: 0.36;
+	--track: 0.93;
+}
+
+[data-font="bricolage"] { --font: "Bricolage Grotesque"; }
+[data-font="invention"] { --font: "Invention"; }
+[data-font="golos"] { --font: "Golos Text"; }
+[data-font="google-sans"] { --font: "Google Sans"; }
+[data-font="figtree"] { --font: "Figtree"; }
+[data-font="inter"] { --font: "Inter"; }
+[data-font="ubuntu"] { --font: "Ubuntu Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
+[data-font="recursive"] { --font: "Recursive"; }
+[data-font="rubik"] { --font: "Rubik"; }
+[data-font="saira"] { --font: "Saira"; }
+[data-font="fira-sans"] { --font: "Fira Sans"; }
+[data-font="onest"] { --font: "Onest"; }
+[data-font="varela-round"] { --font: "Varela Round"; font-synthesis: weight; /* it has no bold of its own */ }
+[data-font="poppins"] { --font: "Poppins"; }
+[data-font="ibm-plex-sans"] { --font: "IBM Plex Sans"; }
+:root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
+
+/* Older Safari does not know scrollbar-color */
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar { width: 14px; background: var(--groove); }
+	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; text-shadow: var(--small-shade); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+h1, h2, h3, .brand { text-shadow: var(--shade); }
+p { text-wrap: pretty; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 4px; border-radius: 6px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); text-shadow: none; border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ---------- Glow: the light behind the player, carried on down the page.
+   The noise is far too faint to see; it stops dark gradients showing bands.
+   This is slow to draw, so main.js switches it on just after the first paint. ---------- */
+.glow body::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background:
+		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
+		radial-gradient(closest-side, color-mix(in srgb, var(--g1) calc(var(--haze) * 22.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--haze) * 13.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--haze) * 5.3%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--haze) * 1.3%), transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
+		radial-gradient(closest-side, color-mix(in srgb, var(--g2) calc(var(--haze) * 20.1%), transparent), color-mix(in srgb, var(--g2) calc(var(--haze) * 12.5%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--haze) * 4.8%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 1.2%), transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
+	pointer-events: none;
+	animation: glow 1s ease-out;
+}
+@keyframes glow { from { opacity: 0; } }
+
+/* ---------- Background grid ----------
+   Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
+
+/* The light that moves along it under the pointer. It lies behind the page, so cards and pictures cover it. */
+.spot { position: fixed; left: 0; top: 0; z-index: -1; image-rendering: pixelated; /* or its lines turn soft at zoom levels like 110% */ opacity: 0; transition: opacity 0.3s; will-change: transform; pointer-events: none; }
+.spot.on { opacity: 1; }
+[data-mode="light"] .spot { filter: invert(1); }
+
+/* The snakes that wander along it. They sit in front of the page and are cut away wherever
+   something covers the grid. Behind the page, every step would make the browser redo the menu's blur. */
+.snakes { position: fixed; inset: 0; z-index: 11; contain: strict; pointer-events: none; }
+.snakes i { position: absolute; }
+
+/* ---------- Floating menu ---------- */
+.menu { position: sticky; top: 14px; z-index: 10; width: min(90%, 45% + 556px); /* halfway between 90% and the cards' 1112px */ margin: 14px auto 0; border-radius: 18px; box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--cast) 60%, transparent); }
+/* The glass. Blurs weaken close to their own edge, so it reaches 32px past the bar and is cut back to size. */
+.menu::before {
+	content: "";
+	position: absolute;
+	inset: -32px;
+	z-index: -1;
+	clip-path: inset(32px round 18px);
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(16px) saturate(1.5);
+	backdrop-filter: blur(16px) saturate(1.5);
+	pointer-events: none;
+}
+.menu nav { display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
+.menu a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--soft); }
+/* The links fill with color like the other boxes, but only the section you are in has a box at rest */
+.menu .flood:not([aria-current]) { background: none; }
+.menu .flood::after { content: none; }
+.menu .flood { transition: color 0.14s 0.03s, text-shadow 0.14s 0.03s, box-shadow 0.22s; }
+.menu .flood::before { transition-duration: 0.28s; }
+/* Where you are: the glow of a pressed button, all the time */
+.menu [aria-current] { color: var(--ink); box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); }
+.menu .brand { margin-right: auto; white-space: nowrap; padding-left: 0; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+/* On hover the dot hops over the letters, and each one lights up when it is hit (see main.js) */
+.brand span { display: inline-block; transform-origin: 50% 80%; transition: color 0.4s, text-shadow 0.4s; }
+.brand.on span {
+	color: var(--lit);
+	text-shadow: 0 0 14px color-mix(in srgb, var(--lit) 55%, transparent);
+	transition: color 0.12s var(--hit, 0s), text-shadow 0.3s var(--hit, 0s);
+}
+.brand :nth-child(1) { --lit: var(--c1); }
+.brand :nth-child(2) { --lit: color-mix(in oklch, var(--c1), var(--c2) 25%); }
+.brand :nth-child(3) { --lit: color-mix(in oklch, var(--c1), var(--c2) 50%); }
+.brand :nth-child(4) { --lit: color-mix(in oklch, var(--c1), var(--c2) 75%); }
+.brand :nth-child(5) { --lit: var(--c2); }
+.brand .dot { --lit: var(--ink); }
+.logo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.logo svg { flex: none; }
+/* Dark, dim or light. The lit block slides to the one you pick. Its grey shows on any background, so it never
+   blinks while the page changes under it. */
+.modes { position: relative; display: flex; flex: none; height: 32px; margin: 0 0 0 8px; padding: 0; border: 0; border-radius: 10px; background: #868ea024; }
+.modes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 36px; border-radius: 10px; background: #868ea070; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); cursor: pointer; transition: color 0.15s; }
+.modes label:hover, .modes label:has(:checked) { color: var(--ink); }
+.modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.modes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.modes:has(:focus-visible)::before { outline: 2px solid var(--c1); outline-offset: 2px; }
+/* The page melts from one brightness into the other, while the switch itself just moves on */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+.switching .modes { view-transition-name: modes; }
+::view-transition-old(modes) { display: none; }
+::view-transition-new(modes) { animation: none; }
+.switching :not(.modes, .modes *), .switching :not(.modes)::before, .switching ::after { transition: none !important; }
+
+.colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.colors circle { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.colors circle:first-of-type { fill: var(--c1); }
+/* Without this the blend below isolates the whole menu, and its glass stops blurring the page */
+.colors svg { isolation: isolate; }
+.colors circle:last-of-type { fill: var(--c2); mix-blend-mode: screen; }
+[data-mode="light"] .colors circle:last-of-type { mix-blend-mode: multiply; }
+.colors:hover circle:first-of-type { transform: translateX(-1.5px); }
+.colors:hover circle:last-of-type { transform: translateX(1.5px); }
+.colors:active circle:first-of-type { transform: translateX(4px); }
+.colors:active circle:last-of-type { transform: translateX(-4px); }
+.tip {
+	text-shadow: var(--small-shade);
+	position: absolute;
+	top: calc(100% + 16px);
+	right: 0;
+	padding: 7px 13px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--float);
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.18s, transform 0.18s;
+	pointer-events: none;
+}
+.colors:focus-visible .tip { opacity: 1; transform: none; }
+@media (hover: hover) { .colors:hover .tip, .modes label:hover .tip { opacity: 1; transform: none; } }
+.modes .tip { top: calc(100% + 22px); right: auto; left: 50%; translate: -50%; }
+.modes.picked label .tip { opacity: 0; transition: none; } /* it has said what it had to, and would only flash */
+
+/* ---------- Intro ---------- */
+main, footer { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+.intro { padding-top: clamp(22px, 2.4vw, 32px); text-align: center; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
+.intro > p { margin-top: 12px; color: var(--soft); font-size: 1.2rem; }
+.buttons { position: relative; z-index: 1; /* above the shadow of the picture below */ display: flex; justify-content: center; margin-top: 20px; }
+.btn { padding: 12px 23px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+/* The white one: its fill is an inset shadow, so on hover it empties from the middle and leaves a
+   glowing outline (after Derek Morash, codepen.io/derekmorash/pen/XddZJY) */
+.solid { position: relative; isolation: isolate; overflow: hidden; color: var(--bg); text-shadow: none; box-shadow: 0 0 40px 64px var(--ink) inset, 0 0 0 1px var(--ink) inset, 0 0 0 0 transparent; transition: 0.18s ease-in-out; transition-property: box-shadow, color, text-shadow; }
+.solid:hover, .solid:focus-visible { color: var(--ink); text-shadow: var(--small-shade); box-shadow: 0 0 10px 0 color-mix(in srgb, var(--gleam) 65%, transparent) inset, 0 0 0 1px var(--ink) inset, 0 0 12px 3px color-mix(in srgb, var(--gleam) 45%, transparent); }
+/* The dark ones: color floods in from where the pointer enters and drains out where it leaves
+   (main.js sets --x, --y and --size). --i picks a shade between the page's two colors. */
+.flood { --fill: color-mix(in oklch, var(--c1), var(--c2) calc(var(--i, 5) * 9%)); position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--pane); text-decoration: none; transition: color 0.2s 0.05s, text-shadow 0.2s 0.05s, box-shadow 0.35s; }
+.flood::before {
+	content: "";
+	position: absolute;
+	left: var(--x, 50%);
+	top: var(--y, 50%);
+	z-index: -1;
+	width: var(--size, 290%);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, var(--fill) 88%, transparent);
+	transform: translate(-50%, -50%) scale(0);
+	transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+/* The outline lies on top of the color, so no gap can show between them */
+.flood::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+/* Not on touch screens, where a tapped link would stay filled */
+@media (hover: hover) {
+	.flood:hover { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+	.flood:hover::before { transform: translate(-50%, -50%) scale(1); }
+}
+.flood:focus-visible { color: var(--on); text-shadow: none; box-shadow: 0 0 24px -2px color-mix(in srgb, var(--fill) 60%, transparent); }
+.flood:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+/* While pressed, the glow draws in and a wave of light runs out from the pointer. Nothing moves, so the text stays sharp. */
+.flood:active { box-shadow: 0 0 9px 0 color-mix(in srgb, var(--fill) 75%, transparent); transition-duration: 0.06s; transition-delay: 0s; }
+.wave {
+	position: absolute;
+	z-index: -1;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #fff3, #fff8 72%, #fff0);
+	translate: -50% -50%;
+	pointer-events: none;
+}
+
+.hero { position: relative; max-width: 820px; margin: clamp(26px, 2.8vw, 36px) auto 0; }
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: -26% -36%;
+	z-index: -1;
+	background:
+		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 51.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 31.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 12.2%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 3.1%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 34.0%), transparent), color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 21.1%), transparent) 30%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 8.2%), transparent) 60%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 2.0%), transparent) 82%, transparent),
+		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 41.7%), transparent), color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 25.9%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 10.0%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 2.5%), transparent) 82%, transparent);
+	pointer-events: none; /* it can end up in front of the text above */
+}
+.hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+
+/* ---------- The boxed paragraph with a snake running round its border ---------- */
+.boxed {
+	position: relative;
+	z-index: 1;
+	max-width: 720px;
+	margin: 20px auto 0;
+	padding: 24px clamp(22px, 4vw, 40px);
+	border-radius: 20px;
+	background: var(--boxed);
+	background-clip: padding-box;
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px color-mix(in srgb, var(--cast) 47%, transparent);
+}
+.boxed h2 { font-size: 1.6rem; }
+.boxed p { margin-top: 10px; color: var(--soft); }
+.boxed .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 12px; color: var(--ink); font-weight: 600; }
+/* main.js draws the snake here. The canvas reaches past the box to leave room for its glow. */
+.track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
+
+/* Links in text: the underline runs in from the left and leaves to the right */
+.go a, .intro > p a, footer a {
+	padding-block: 6px;
+	text-decoration: none;
+	background:
+		linear-gradient(90deg, var(--c1), var(--mid), var(--c2)) no-repeat 100% calc(100% - 4px) / 0% 2px,
+		linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
+	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.go a:hover, .go a:focus-visible, .intro > p a:hover, .intro > p a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+
+/* ---------- Projects ---------- */
+#projects { padding-top: clamp(52px, 5.5vw, 72px); }
+h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+/* Always real CSS borders: browsers draw those smoothly round a corner, which rings cut out with a mask are not */
+.card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--pane) padding-box; text-decoration: none; transition: border-color 0.25s; }
+/* A soft pool of light that follows the pointer (main.js sets --x and --y) */
+.card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--mid) 12%, transparent), transparent);
+	opacity: 0;
+	transition: opacity 0.35s;
+	pointer-events: none;
+}
+.card:hover::after { opacity: 1; }
+.card:hover { border-color: color-mix(in srgb, var(--mid) 45%, transparent); }
+.card h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.card p { margin-top: 6px; color: var(--soft); }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 310px; margin-bottom: 18px; }
+.pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px color-mix(in srgb, var(--cast) 60%, transparent); }
+.pic .tall { height: 280px; }
+
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
+footer a:hover { color: var(--ink); }
+footer a:last-child { justify-self: end; }
+
+/* The font picker */
+.fonts { position: relative; z-index: 2; }
+summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, [open]:not(.closing) > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+[open]:not(.closing) > summary::after { transform: translateY(-2px) rotate(225deg); }
+.fonts fieldset {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: 50%;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	width: min(600px, 100vw - 48px);
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--float);
+	box-shadow: 0 24px 60px color-mix(in srgb, var(--cast) 73%, transparent);
+	translate: -50%;
+	transform-origin: 50% 100%;
+	transition: transform 0.2s cubic-bezier(0.3, 0.8, 0.6, 1), opacity 0.15s; /* a bounce or a slow end would make its text wobble */
+}
+/* It comes up out of the button in one piece, and goes back the same way */
+@starting-style {
+	.fonts[open] fieldset { opacity: 0; transform: translateY(12px) scale(0.92); }
+}
+.fonts.closing fieldset {
+	opacity: 0;
+	transform: translateY(12px) scale(0.92);
+	pointer-events: none;
+	transition: 0.2s cubic-bezier(0.4, 0, 0.9, 0.6);
+	transition-property: transform, opacity;
+}
+.fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
+.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; line-height: round(1.4em, 1px); /* whole pixels, or some rows would jump by one at the end */ text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts label:hover { background: color-mix(in srgb, var(--gleam) 7%, transparent); color: var(--ink); }
+.fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); }
+.fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
+.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+@media (max-width: 760px) {
+	/* No room for three, so it only shows the one that is on, and a tap brings in the next (see main.js) */
+	.modes { width: 34px; height: 34px; margin-left: 4px; background: #868ea04d; }
+	.modes::before { inset: -8px -4px; width: auto; background: none; transform: none; /* more to tap on */ }
+	.modes label { position: absolute; inset: 0; width: auto; pointer-events: none; transition: color 0.2s, opacity 0.2s, transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
+	.modes label:not(:has(:checked)) { opacity: 0; transform: translateX(14px); }
+	.modes label:has(~ label :checked) { transform: translateX(-14px); }
+	.modes .tip { display: none; }
+	.cards { grid-template-columns: minmax(0, 1fr); }
+	.pic { height: auto; }
+	.pic .tall { height: auto; max-height: 300px; }
+	.boxed { margin-top: 18px; }
+}
+@media (max-width: 600px) {
+	/* Above the two links, as there is no room between them */
+	footer { grid-template-columns: auto auto; justify-content: space-between; }
+	.fonts { order: -1; grid-column: 1 / -1; justify-self: center; }
+	.fonts fieldset { grid-template-columns: 1fr 1fr; width: min(330px, 100vw - 48px); }
+	.menu nav { height: 56px; padding: 0 8px 0 16px; font-size: 1rem; }
+	.menu a { padding-inline: 8px; }
+	.colors { flex: none; width: 44px; margin-left: 0; }
+}
+@media (max-width: 680px) {
+	/* No room for the word here, so the logo stands in for it */
+	.menu .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 500px) {
+	.menu { width: 94%; }
+	.menu .logo { display: none; }
+	.menu nav { gap: 2px; padding: 0 4px 0 14px; }
+	.menu a { padding-inline: 7px; }
+	.colors { width: 38px; }
+}
+@media (max-width: 420px) {
+	.menu nav { gap: 0; padding-left: 13px; font-size: 0.9375rem; }
+	.menu a { padding-inline: 6px; }
+	.menu .brand { font-size: 1.125rem; }
+	.modes { width: 32px; margin-left: 2px; }
+}
+@media (max-width: 374px) {
+	.menu nav { padding-left: 11px; font-size: 0.875rem; }
+	.menu a { padding-inline: 4.5px; }
+	.menu .brand { font-size: 1rem; }
+}
+@media (max-width: 330px) {
+	.modes { display: none; } /* these are too narrow for it */
+	.colors { width: 34px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+</style>
+<script src="/main.js?v=33" defer></script>
+<style data-for="linux">
+
+@font-face { font-family: "Bar"; src: url("/fonts/ubuntu-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Terminal"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+.linux h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+.linux .intro > p { font-size: 1.0625rem; }
+.linux > section + section { padding-top: clamp(48px, 5vw, 64px); }
+.linux h2 { font-size: 1.625rem; }
+:where(.linux) .lead { margin-top: 6px; color: var(--soft); }
+:where(.linux) .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: 46px; }
+.linux .hero::before { inset: -16% -22%; }
+.linux .hero img { border-radius: 0; box-shadow: none; }
+:where(.linux) .desk {
+	--bar: 26px;
+	--grow: 27px; 
+	--wall: url("data:image/webp;base64,UklGRowBAABXRUJQVlA4IIABAABwCACdASowABoAPqlEm0mmI6KhNVgMAMAVCWwAsR92xggP1KfM3HatVVUhyGjodyLEKzmPZwcLdKW/BuHHr+ttMYxpb0E9mHS9VNIAAP75RH5jKlRgZFmj+0XaF6A3SJFJIamTy8ZeKwaLat1+PlKHwYNLesp/rQWiVNuVGnVOUW373JjY6YNwDumBCqzungH2orEoJAo8G6uzMP4WqbIYyt+IVOIqpB6gddgFmMf95XrILzDVvQbv/WEf9upV/ctd+qBFmFwkY76w4KsRMiPFgse3TvUMXyZOU921KbnN+5mlP6fSas3DEKQhQOzWSXfVLgT9mAgmwnCOBd+MKPSsTyn3zSZK35J0+BNZE9JoxU3kgzpb+YLHTS4EpkMQbsgiAet9YFNCzFP3XpFofb0AVyTEbUsy/7xq4SYa/d6eU1+pLNDS0FEL6DzDbmVFs3fCUJLhhnoAA2EhFcfK1c3XUgEnQxIsKjJk4a9sUc7X42cvRcZ/4sqt+sXCtxoAAAA="); 
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--wall) 50% / cover #16323c;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent);
+	color: #dcd7ba;
+	text-align: left;
+	text-shadow: none;
+	-webkit-user-select: none;
+	user-select: none;
+	cursor: default;
+	transition: box-shadow 0.25s;
+}
+:where(.linux) .desk.whole { --grow: 58px; }
+:where(.linux) .desk:focus-within { box-shadow: 0 0 0 1.5px var(--c1), 0 0 26px color-mix(in srgb, var(--c1) 30%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+:where(.linux) .desk:focus-visible { outline: none; border-radius: 12px; }
+:where(.linux) .desk button { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+:where(.linux) .desk button:focus-visible { outline: 2px solid #ffa066; outline-offset: -2px; border-radius: 0; }
+:where(.linux) .desk svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+:where(.linux) .desk i { font-style: normal; }
+:where(.linux) .desk.whole { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.covered { overflow: hidden; }
+:where(.linux) .desk .grow { position: absolute; z-index: 3; top: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--grow); height: calc(var(--bar) - 1px); padding: 0 6px; background: #2a2a37; color: #c8c093; font: 700 14px/1 "Bar", ui-monospace, Consolas, monospace; }
+:where(.linux) .desk .grow:hover { color: #ffa066; }
+:where(.linux) .whole .grow svg:first-child, :where(.linux) .desk:not(.whole) .grow :not(:first-child) { display: none; }
+:where(.linux) .bare:not(.whole) .grow { display: none; }
+:where(.linux) .bare .grow { height: 25px; border-radius: 0 0 0 8px; opacity: 0.6; }
+:where(.linux) .bare .grow:hover { opacity: 1; }
+:where(.linux) .demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); cursor: pointer; transition: opacity 0.35s; }
+:where(.linux) .demo svg, :where(.linux) .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
+:where(.linux) .demo svg { margin-right: -33px;  animation: here 1.2s 1.2s ease-in-out 16; }
+:where(.linux) .used .demo svg { animation: none; }
+:where(.linux) .out .demo { opacity: 0.35; }
+:where(.linux) .desk:hover:not(:focus-within, .whole) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 20%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+@media (scripting: none) {
+:where(.linux) .demo { display: none; } }
+:where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+:where(.linux) .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; }
+:where(.linux) .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
+:where(.linux) .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
+@keyframes here { 50% { translate: 0 -5px; } }
+:where(.linux) .flap { display: none; }
+@media (min-width: 1520px) and (hover: hover) {
+:where(.linux) .flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+:where(.linux) .flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
+:where(.linux) .out .flap { width: var(--wide);  visibility: visible; transition: none; }
+:where(.linux) .flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+:where(.linux) .flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
+:where(.linux) .out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+:where(.linux) .hero ~ :is(.keys, .mouse) { display: none; } 
+}
+:where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+:where(.linux) .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+:where(.linux) .flap div > div + div { margin-top: 1.7cqh; }
+:where(.linux) .flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
+:where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+:where(.linux) .flap span { margin-right: auto; }
+:where(.linux) .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
+:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+:where(.linux) .flap b { cursor: default; }
+:where(.linux) .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; }
+:where(.linux) .flap p:has(button:only-of-type):hover { color: var(--ink); }
+:where(.linux) .flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
+:where(.linux) .bar { position: relative; z-index: 1; display: flex; padding-right: var(--grow); height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
+:where(.linux) .tags { display: flex; }
+:where(.linux) .tags button { position: relative; width: 25px; text-align: center; }
+:where(.linux) .tags .taken { color: #ffa066; }
+:where(.linux) .tags .taken::before { content: ""; position: absolute; left: 2px; top: 2px; width: 5px; height: 5px; border: 1px solid; }
+:where(.linux) .tags .here::before { background: currentColor; }
+:where(.linux) .tags .on { background: #7fb4ca; color: #2a2a37; }
+:where(.linux) .bar .symbol { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 32px; padding: 0 7px; color: #e46876; }
+:where(.linux) .symbol[data-layout="0"] svg:not(:nth-child(1)), :where(.linux) .symbol[data-layout="1"] svg:not(:nth-child(2)), :where(.linux) .symbol[data-layout="2"] svg:not(:nth-child(3)) { display: none; }
+:where(.linux) .titles { display: flex; flex: 1; min-width: 0; }
+:where(.linux) .titles button { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; padding-left: 5px; color: #9a9ab8; }
+:where(.linux) .titles span { overflow: hidden; text-overflow: ellipsis; }
+:where(.linux) .titles .on { background: #957fb8; color: #2a2a37; }
+:where(.linux) .titles .away { color: #957fb8; }
+:where(.linux) .titles .away svg { opacity: 0.45; }
+:where(.linux) .status { display: flex; color: #2a2a37; }
+:where(.linux) .status > span { display: flex; align-items: center; gap: 4px; margin-left: 1px; padding: 0 7px; }
+:where(.linux) .dmenu { position: absolute; inset: 0; display: flex; background: #2a2a37; }
+:where(.linux) .desk .dmenu input { width: 150px; padding: 0 8px; border: 0; outline: none; background: none; color: #c8c093; font: inherit; }
+:where(.linux) .found { display: flex; overflow: hidden; }
+:where(.linux) .found button { padding: 0 9px; }
+:where(.linux) .found .on { background: #957fb8; color: #2a2a37; }
+:where(.linux) .area { position: absolute; inset: var(--bar) 0 0; z-index: 2; container-type: size; }
+:where(.linux) .bare { --bar: 0px; }
+:where(.linux) .bare .bar { display: none; }
+:where(.linux) .area > picture { position: absolute; inset: 0; }
+:where(.linux) .wall { display: block; width: 100%; height: 100%; object-fit: cover; }
+@property --win-left { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-height { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+:where(.linux) .win {
+	--w: max(100cqw, 181.47cqh);
+	--h: max(100cqh, 55.1cqw);
+	position: absolute;
+	left: var(--win-left);
+	top: var(--win-top);
+	width: var(--win-width);
+	height: var(--win-height);
+	z-index: 1;
+	overflow: hidden;
+	border: 2px solid #54546d;
+	border-radius: 8px;
+	background: linear-gradient(#1f1f28e3 0 0), var(--wall) calc((100cqw - var(--w)) / 2 - var(--win-left) - var(--win-x)) calc((100cqh - var(--h)) / 2 - var(--win-top) - var(--win-y)) / var(--w) var(--h);
+	background-origin: border-box;
+	transition: 0.17s cubic-bezier(0.25, 0.8, 0.35, 1);
+	transition-property: --win-left, --win-top, --win-width, --win-height, opacity;
+}
+:where(.linux) .win[hidden], :where(.linux) .desk [hidden] { display: none; }
+:where(.linux) .win.on { z-index: 2; border-color: #a3d4d5; }
+:where(.linux) .win.float { z-index: 3; box-shadow: 0 10px 30px #0009; transition-property: opacity; }
+:where(.linux) .win.float.on { z-index: 4; border-color: #ffa066; }
+:where(.linux) .win.plain, :where(.linux) .single .win:not(.float) { border-color: transparent; border-width: 0; border-radius: 0; }
+:where(.linux) .win.full { z-index: 5; border-width: 0; border-radius: 0; }
+:where(.linux) .dragging, :where(.linux) .dragging * { cursor: grabbing !important; }
+:where(.linux) .pulling, :where(.linux) .pulling * { cursor: nwse-resize !important; }
+:where(.linux) .sizing .win { transition: none; }
+:where(.linux) .split { position: absolute; z-index: 3; touch-action: none; cursor: ew-resize; }
+:where(.linux) .split.flat { cursor: ns-resize; }
+:where(.linux) .win pre { margin: 0; padding: 4px 0; font: 500 12px/18px "Terminal", ui-monospace, "Cascadia Code", Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
+:where(.linux) .file { height: 100%; overflow: hidden; }
+:where(.linux) .desk .line { position: relative; display: block; width: 100%; min-height: 18px; padding-left: 34px; white-space: pre; }
+:where(.linux) .desk .wrap .line { white-space: pre-wrap; }
+:where(.linux) .line b { position: absolute; left: 0; width: 25px; color: #6a6a85; font-weight: inherit; text-align: right; }
+:where(.linux) .line.now { background: #363646b3; }
+:where(.linux) .line.now b { color: #ffa066; }
+:where(.linux) .line[data-key] { cursor: pointer; }
+@media (hover: hover) {
+:where(.linux) .line[data-key]:hover { background: #363646; } }
+:where(.linux) .win .term { position: absolute; left: 0; bottom: 0; min-height: 100%; padding: 5px 7px; white-space: pre; }
+:where(.linux) .desk .artix { width: 12px; height: 12px; margin-left: 1px; color: #957fb8; vertical-align: -1px; }
+:where(.linux) .desk .arrows { width: 26px; height: 10px; }
+:where(.linux) .arrows :nth-child(1) { fill: #c34043; }
+:where(.linux) .arrows :nth-child(2) { fill: #ffa066; }
+:where(.linux) .arrows :nth-child(3) { fill: #98bb6c; }
+:where(.linux) .p1 { color: #7e9cd8; }
+:where(.linux) .p2 { color: #7aa89f; }
+:where(.linux) .p3 { color: #98bb6c; }
+:where(.linux) .cursor { background: #c8c093; }
+:where(.linux) .win .c { color: #8b8a80; }
+:where(.linux) .win .s, :where(.linux) .win .add { color: #98bb6c; }
+:where(.linux) .win .w { color: #957fb8; }
+:where(.linux) .win .f { color: #7e9cd8; }
+:where(.linux) .win .m { color: #d27e99; }
+:where(.linux) [data-name="viewnior"] { --win-width: min(62cqw, 130cqh); --win-height: calc(min(62cqw, 130cqh) * 0.5625); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
+:where(.linux) [data-name="viewnior"] img { width: 100%; height: 100%; object-fit: cover; }
+:where(.linux) [data-name="nitrogen"] { --win-width: min(450px, 100cqw - 24px); --win-height: min(var(--win-width) * 0.735 + 59px, 100cqh - 16px); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
+:where(.linux) .win[data-name="nitrogen"] { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: #2a2a37; font: 700 14px/24px "Bar", ui-monospace, Consolas, monospace; }
+:where(.linux) .win[data-name="nitrogen"][hidden] { display: none; }
+:where(.linux) .picking .win:not([data-name="nitrogen"]), :where(.linux) .peek .win:not([data-name="nitrogen"]) { opacity: 0.12; transition-duration: 0.25s; }
+:where(.linux) .papers { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; flex: 1; min-height: 0; padding: 4px; overflow: auto; scrollbar-width: thin; border: 1px solid #16161d; border-radius: 3px; background: #1f1f28; }
+:where(.linux) .desk .papers button { padding: 3px; border-radius: 3px; cursor: pointer; }
+:where(.linux) .papers img { display: block; width: 100%; height: auto; border-radius: 1px; }
+:where(.linux) .desk .papers button:hover { background: #363646; }
+:where(.linux) .desk .papers button[aria-pressed="true"] { background: #957fb8; }
+:where(.linux) .picked, :where(.linux) .unsaved { display: flex; align-items: center; gap: 6px; }
+:where(.linux) .picked span { flex: 1; overflow: hidden; color: #c8c093; text-align: center; text-overflow: ellipsis; }
+:where(.linux) .desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; cursor: pointer; }
+:where(.linux) .desk :is(.picked, .unsaved) button:hover { background: #54546d; }
+:where(.linux) .desk :is(.picked, .unsaved) button:last-child { background: #7fb4ca; color: #16161d; }
+:where(.linux) .desk :is(.picked, .unsaved) button:last-child:hover { background: #a3d4d5; }
+:where(.linux) .unsaved p { flex: 1; margin: 0; line-height: 17px; text-wrap: balance; }
+:where(.linux) .asking .papers { opacity: 0.35; pointer-events: none; }
+:where(.linux) .win:not(.asking) .unsaved, :where(.linux) .asking .picked { display: none; }
+:where(.linux) .jgmenu { position: absolute; z-index: 6; width: 168px; border: 1px solid #0008; background: #22252df2; box-shadow: 0 8px 24px #0008; color: #b4bac8; font: 700 14px/25px "Bar", ui-monospace, monospace; }
+:where(.linux) .jgmenu button { display: block; width: 100%; padding: 0 12px; }
+:where(.linux) .desk .jgmenu button:focus { outline: none; background: #76946a; color: #16161d; }
+:where(.linux) .jgmenu hr { height: 1px; margin: 3px 6px; border: 0; background: #7e9cd84d; }
+:where(.linux) [data-tag="1"] { --win-left: 8px; --win-top: 8px; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+:where(.linux) [data-name="patches"], :where(.linux) [data-name="notes"] { --win-left: calc(50cqw + 8px); --win-width: calc(50cqw - 16px); --win-height: calc(50cqh - 12px); }
+:where(.linux) [data-name="notes"] { --win-top: calc(50cqh + 4px); }
+:where(.linux) .desk:not(.run) [data-tag="1"] { translate: var(--win-x) var(--win-y); transition: none; animation: third 0.86s cubic-bezier(0.25, 0.8, 0.35, 1) backwards; }
+:where(.linux) .desk:not(.run) [data-name="patches"] { animation-name: second; }
+:where(.linux) .desk:not(.run) [data-name="notes"] { animation-name: first; }
+@keyframes first {
+	0%, 14% { opacity: 0; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	26%, 44% { opacity: 1; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { --win-x: 0px; --win-y: calc(4px - 50cqh); --win-width: calc(50cqw - 16px); --win-height: calc(100cqh - 16px); }
+}
+@keyframes second {
+	0%, 44% { opacity: 0; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { opacity: 1; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+}
+@keyframes third { 0%, 76% { opacity: 0; } }
+:where(.linux) .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
+:where(.linux) .keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+:where(.linux) .keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
+:where(.linux) .keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
+:where(.linux) .keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }
+:where(.linux) .mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 0.9375rem; line-height: 1.5; }
+:where(.linux) .mouse dt { color: var(--ink); font-weight: 650; }
+:where(.linux) .mouse dd { margin: 2px 0 0; color: var(--soft); }
+:where(.linux) .mouse b { color: var(--c1); font-weight: 650; }
+:where(.linux) .hero:has(~ .mouse [data-on="titles"]:hover, [data-on="titles"]:hover) .titles, :where(.linux) .hero:has(~ .mouse [data-on="tags"]:hover, [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
+:where(.linux) .hero:has(~ .mouse [data-on="windows"]:hover, [data-on="windows"]:hover) .win { border-color: #ffa066; }
+:where(.linux) .hero:has(~ .mouse [data-on="other"]:hover, [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
+:where(.linux) .changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
+:where(.linux) .changes h3 { color: color-mix(in oklab, var(--c1) 40%, var(--ink)); font-size: 1.0625rem; font-weight: 650; }
+:where(.linux) .changes li { margin-top: 10px; color: var(--text); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+:where(.linux) .changes .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+:where(.linux) .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+:where(.linux) .shots a { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--pane); transition: border-color 0.25s; }
+:where(.linux) .shots a:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+:where(.linux) .shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.linux .cards { grid-template-columns: repeat(4, 1fr); margin-top: 18px; }
+.linux .card { padding: 12px 12px 18px; }
+.linux .card :is(h3, p) { margin-inline: 8px; }
+.linux .card h3 { margin-top: 14px; font-size: 1.125rem; }
+.linux .card p { font-size: 0.9375rem; line-height: 1.45; }
+:where(.linux) .sketch { display: block; width: 100%; height: auto; border-radius: 9px; }
+:where(.linux) .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 34px; margin-top: 14px; }
+:where(.linux) .tools a { font-weight: 650; }
+:where(.linux) .tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+@media (hover: none) {
+:where(.linux) .keys kbd, :where(.linux) .grow span, :where(.linux) .mouse { display: none; }
+:where(.linux) .desk.whole { --grow: 34px; }
+}
+@media (max-width: 1080px) {
+:where(.linux) .status .kernel { display: none; } }
+@media (max-width: 940px) {
+:where(.linux) .status .weather, :where(.linux) .status .updates { display: none; }
+:where(.linux) .changes, .linux .cards { grid-template-columns: 1fr 1fr; }
+:where(.linux) .tools { grid-template-columns: 1fr 1fr; }
+:where(.linux) .mouse { grid-template-columns: auto auto; justify-content: space-evenly; }
+:where(.linux) .hint span { display: none; }
+}
+@media (max-width: 760px) {
+:where(.linux) .status > :not(.time) { display: none; }
+}
+@media (max-width: 600px) {
+.linux .hero { height: min(540px, 100svh - 120px); }
+:where(.linux) .hint { display: none; }
+:where(.linux) .desk { --bar: 34px; --grow: 34px; }
+:where(.linux) .tags button { width: 29px; }
+:where(.linux) .bar .symbol { min-width: 38px; }
+:where(.linux) .status { display: none; }
+:where(.linux) .titles { overflow: hidden; }
+:where(.linux) .titles button { flex: 0 1 27px; min-width: 20px; padding-left: 4px; }
+:where(.linux) .titles .on { flex: 1 0 27px; padding-left: 7px; }
+:where(.linux) .win pre { font-size: 10.5px; line-height: 16px; }
+:where(.linux) .desk .line { min-height: 16px; }
+:where(.linux) [data-tag="1"] { --win-width: calc(100cqw - 16px); --win-height: calc(50cqh - 12px); }
+:where(.linux) [data-name="patches"], :where(.linux) [data-name="notes"] { --win-left: 8px; --win-top: calc(50cqh + 4px); --win-width: calc(50cqw - 12px); }
+:where(.linux) [data-name="notes"] { --win-left: calc(50cqw + 4px); }
+:where(.linux) .desk:not(.run) .win { animation: none; }
+:where(.linux) [data-name="viewnior"] { --win-width: 90cqw; --win-height: 50.6cqw; }
+:where(.linux) .desk .dmenu input { width: 90px; }
+:where(.linux) .found { overflow-x: auto; scrollbar-width: none; }
+:where(.linux) .changes { grid-template-columns: 1fr; padding: 20px 20px 14px; }
+:where(.linux) .shots, .linux .cards, :where(.linux) .tools { grid-template-columns: 1fr; }
+}
+</style>
+<script data-for="linux" src="/linux.js?v=c16df9cc" defer></script>
+<!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#start">Skip the menu</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github-logo" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
+<header class="menu">
+	<nav aria-label="Main">
+		<a class="brand" href="/" aria-label="zerix.net"><span>z</span><span>e</span><span>r</span><span>i</span><span>x</span><span class="dot">.</span>net</a>
+		<a class="flood" style="--i:1" href="/#projects">Projects</a>
+		<a class="flood" style="--i:4" href="/linux/" aria-current="page">Linux</a>
+		<a class="flood" style="--i:7" href="/blog/">Blog</a>
+		<a class="flood logo" style="--i:10" href="https://github.com/kbc8090?tab=repositories"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#github-logo"/></svg><span>GitHub</span></a>
+		<fieldset class="modes" aria-label="Brightness">
+			<label><input type="radio" name="mode" value="dark" aria-label="Dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7 7 0 0 1 7.9 3.4a7 7 0 1 0 8.7 8.7Z"/></svg><span class="tip" aria-hidden="true">Dark</span></label>
+			<label><input type="radio" name="mode" value="dim" aria-label="Dim" checked><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15h16M5.6 14.8a4.4 4.4 0 0 1 8.8 0M10 4.2v2.2M3.4 7.8l1.6 1.5M16.6 7.8l-1.6 1.5"/></svg><span class="tip" aria-hidden="true">Dim</span></label>
+			<label><input type="radio" name="mode" value="light" aria-label="Light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3"/></svg><span class="tip" aria-hidden="true">Light</span></label>
+		</fieldset>
+		<button class="colors" type="button" aria-label="Generate random colors">
+			<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="18" cy="10" r="8"/></svg>
+			<span class="tip" aria-hidden="true">Generate random colors</span>
+		</button>
+	</nav>
+</header>
+<main class="linux" id="start">
+	<section class="intro">
+		<h1>dwm, the way I like it</h1>
+		<p>A tiny window manager for Linux, and the one I put the most work into. This is a working copy of mine.</p>
+		<div class="hero">
+			<button class="demo" type="button" tabindex="-1" aria-hidden="true">Interactive demo<svg viewBox="0 0 26 24"><path d="M2 3c9-1 15 4 16 17M12 15l6 6 6-7"/></svg></button>
+			<div class="flap"><div><h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1.500" y="5" width="21" height="14" rx="3"/><path d="M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M6 14.500h.01M10 14.500h4M18 14.500h.01"/></svg>Keyboard actions</h3><div><p><span>Next, previous</span><button type="button" tabindex="-1" data-key="j">J</button><button type="button" tabindex="-1" data-key="k">K</button></p><p><span>Move along</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-j">J</button><button type="button" tabindex="-1" data-key="S-k">K</button></p><p><span>Main spot</span><button type="button" tabindex="-1" data-key="v">V</button></p><p><span>Float</span><i>Shift</i><button type="button" tabindex="-1" data-key="S- ">Space</button></p><p><span>Fill the screen</span><button type="button" tabindex="-1" data-key="f">F</button></p><p><span>Hide, show</span><button type="button" tabindex="-1" data-key="y">Y</button><button type="button" tabindex="-1" data-key="s">S</button></p><p><span>Close</span><button type="button" tabindex="-1" data-key="q">Q</button></p></div><div><p><span>Side by side</span><button type="button" tabindex="-1" data-key="t">T</button></p><p><span>Main on top</span><button type="button" tabindex="-1" data-key="u">U</button></p><p><span>One at a time</span><button type="button" tabindex="-1" data-key="m">M</button></p><p><span>Move split</span><button type="button" tabindex="-1" data-key="h">H</button><button type="button" tabindex="-1" data-key=";">;</button></p><p><span>Main windows</span><button type="button" tabindex="-1" data-key="i">I</button><i>Shift</i><button type="button" tabindex="-1" data-key="S-i">I</button></p><p><span>Gap size</span><button type="button" tabindex="-1" data-key="-">−</button><button type="button" tabindex="-1" data-key="=">=</button></p><p><span>Gaps on, off</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-=">=</button></p></div><div><p><span>Go to a tag</span><b data-lit="1 2 3 4 5 6 7">1–7</b></p><p><span>Send window</span><i>Shift</i><b data-lit="S-1 S-2 S-3 S-4 S-5 S-6 S-7">1–7</b></p></div><div><p><span>Terminal</span><button type="button" tabindex="-1" data-key="enter">Enter</button></p><p><span>Launcher</span><button type="button" tabindex="-1" data-key="d">D</button></p><p><span>Wallpaper</span><button type="button" tabindex="-1" data-key="n">N</button></p><p><span>Random one</span><i>Shift</i><button type="button" tabindex="-1" data-key="S-n">N</button></p><p><span>Bar on, off</span><button type="button" tabindex="-1" data-key="b">B</button></p></div></div></div>
+			<div class="flap"><div><h3><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.500" y="2" width="13" height="20" rx="6.500"/><path d="M12 6.500v3.500"/></svg>Mouse actions</h3><div data-on="titles"><h4>Window titles</h4><p><span>Go to it, or hide it</span><em>Click</em></p><p><span>Close it</span><em>Middle-click</em></p><p><span>Go through them</span><em>Scroll</em></p><p><span>Menu</span><em>Right-click</em></p></div><div data-on="tags"><h4>Tags</h4><p><span>Go there</span><em>Click</em></p><p><span>See both</span><em>Right-click</em></p><p><span>Next one</span><em>Scroll</em></p><p><span>Send window</span><em>Shift-click</em></p></div><div data-on="windows"><h4>Windows</h4><p><span>Move</span><em>Drag</em></p><p><span>Resize</span><em>Right-drag</em></p><p><span>Float</span><em>Middle-click</em></p><p><span>Move split</span><em>Drag the gap</em></p></div><div data-on="other"><h4>Layout icon</h4><p><span>Next one</span><em>Click</em></p><p><span>One before</span><em>Right-click</em></p></div><div data-on="wall"><h4>Wallpaper</h4><p><span>Menu</span><em>Right-click</em></p></div></div></div>
+			<div class="desk" tabindex="0" role="application" aria-label="A small working copy of my dwm desktop. Press J for the next window, T, U or M for a layout and 1 to 7 for a tag.">
+				<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="in-terminal" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#2e4a5c"/><path d="m3 3.5 3 2.5-3 2.5M7.500 9H12" fill="none" stroke="#e8f4fa" stroke-width="1.4"/></symbol><symbol id="in-nitrogen" viewBox="0 0 16 16"><g fill="#4a7fc1"><circle cx="8" cy="4.6" r="4.6"/><circle cx="8" cy="11.4" r="4.6"/><circle cx="4.6" cy="8" r="4.6"/><circle cx="11.4" cy="8" r="4.6"/></g><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" stroke="#f3f7fb" stroke-width="1.7" stroke-linecap="round"/></symbol><symbol id="in-viewer" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="#e8eef2"/><path d="m1.5 13 4-6 3 3.5 2-2 4 4.5z" fill="#5b9a68"/><circle cx="11" cy="5" r="1.6" fill="#ffa066"/></symbol></svg>
+				<div class="bar">
+					<div class="tags"><button type="button" tabindex="-1" data-tag="1" aria-label="Tag 1" class="taken on">1</button><button type="button" tabindex="-1" data-tag="2" aria-label="Tag 2" class="taken">2</button><button type="button" tabindex="-1" data-tag="3" aria-label="Tag 3" class="taken">3</button><button type="button" tabindex="-1" data-tag="4" aria-label="Tag 4" class="taken">4</button><button type="button" tabindex="-1" data-tag="5" aria-label="Tag 5">5</button><button type="button" tabindex="-1" data-tag="6" aria-label="Tag 6">6</button><button type="button" tabindex="-1" data-tag="7" aria-label="Tag 7">7</button></div>
+					<button class="symbol" type="button" tabindex="-1" data-layout="0" aria-label="Next layout"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h6.5v12H1zM8.5 2H15v5.5H8.5zM8.5 8.5H15V14H8.5z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v12H1z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v5.5H1zM1 8.5h6.5V14H1zM8.5 8.5H15V14H8.5z"/></svg><span></span></button>
+					<div class="titles"></div>
+					<div class="status" aria-hidden="true"><span class="weather" style="background:#e46876"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.6" r="3.2" fill="#ffd35c"/><path d="M4.6 13.6a2.9 2.9 0 0 1 .2-5.8 3.9 3.9 0 0 1 7.4 1 2.4 2.4 0 0 1-.3 4.8z" fill="#fff"/></svg>74°F</span><span class="updates" style="background:#ffa066"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 2.8 4 4.2H9.4v4H6.6V8H4z"/></svg>40 Updates</span><span class="volume" style="background:#7fb4ca"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5.6v4.8h2.8L8 14V2L3.8 5.6zM10 5.2v5.6a3.2 3.2 0 0 0 0-5.6ZM10 1.9v1.7a4.7 4.7 0 0 1 0 8.8v1.7a6.3 6.3 0 0 0 0-12.2Z"/></svg>100%</span><span class="kernel" style="background:#957fb8"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 5.3 5.4l7.4 3.9zM4.7 6.6 0 16l11.6-5.8zM13.3 10.6 9.5 12.5 16 16z"/></svg>6.10.3</span><span class="memory" style="background:#98bb6c"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1v2H3v2H1v1.5h2v3H1V11h2v2h2v2h1.5v-2h3v2H11v-2h2v-2h2V9.5h-2v-3h2V5h-2V3h-2V1H9.5v2h-3V1zm0 4h6v6H5zm1.5 1.5v3h3v-3z" fill-rule="evenodd"/></svg>474M</span><span class="time" style="background:#a3d4d5"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.7a5.3 5.3 0 1 1 0 10.6A5.3 5.3 0 0 1 8 2.7ZM7.2 4.5v4.2h3.6V7.2H8.7V4.5z" fill-rule="evenodd"/></svg><span class="clock">Wed, Aug 28 08:33AM</span></span></div>
+					<div class="dmenu" hidden><input type="text" aria-label="Run a program" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"><div class="found"></div></div>
+				</div>
+				<div class="area">
+			<picture><source type="image/avif" srcset="/img/walls/planet-720.avif 720w, /img/walls/planet-1120.avif 1120w, /img/walls/planet-1920.avif 1920w" sizes="(max-width: 760px) 480px, (max-width: 1160px) 96vw, 1112px"><img src="/img/walls/planet-1120.webp" srcset="/img/walls/planet-720.webp 720w, /img/walls/planet-1120.webp 1120w, /img/walls/planet-1920.webp 1920w" sizes="(max-width: 760px) 480px, (max-width: 1160px) 96vw, 1112px" width="1920" height="1058" alt="" class="wall" draggable="false"></picture>
+			<template><section class="win" data-name="st" data-tag="1" data-title="kbc@artix: ~" aria-label="kbc@artix: ~"><pre class="term"><span class="ps"><i class="p1">┌</i><svg class="artix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 5.3 5.4l7.4 3.9zM4.7 6.6 0 16l11.6-5.8zM13.3 10.6 9.5 12.5 16 16z"/></svg> <i class="p2">~</i>
+<i class="p1">└</i><svg class="arrows" viewBox="0 0 30 12" aria-hidden="true"><path d="m0 1 14 5-14 5 4-5z"/><path d="m8 1 14 5-14 5 4-5z"/><path d="m16 1 14 5-14 5 4-5z"/></svg> <i class="p3"><i class="cursor"> </i></i>
+</span></pre></section><section class="win float" data-name="nitrogen" data-tag="0" data-title="Nitrogen" aria-label="Nitrogen"><div class="papers"><button type="button" tabindex="-1" data-wall="aurora" title="aurora" aria-label="aurora"><picture><source type="image/avif" srcset="/img/walls/aurora-280.avif"><img src="/img/walls/aurora-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="drape" title="drape" aria-label="drape"><picture><source type="image/avif" srcset="/img/walls/drape-280.avif"><img src="/img/walls/drape-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="facets" title="facets" aria-label="facets"><picture><source type="image/avif" srcset="/img/walls/facets-280.avif"><img src="/img/walls/facets-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="fractal" title="fractal" aria-label="fractal"><picture><source type="image/avif" srcset="/img/walls/fractal-280.avif"><img src="/img/walls/fractal-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="hexagons" title="hexagons" aria-label="hexagons"><picture><source type="image/avif" srcset="/img/walls/hexagons-280.avif"><img src="/img/walls/hexagons-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="ice" title="ice" aria-label="ice"><picture><source type="image/avif" srcset="/img/walls/ice-280.avif"><img src="/img/walls/ice-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="mesh" title="mesh" aria-label="mesh"><picture><source type="image/avif" srcset="/img/walls/mesh-280.avif"><img src="/img/walls/mesh-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="mountains" title="mountains" aria-label="mountains"><picture><source type="image/avif" srcset="/img/walls/mountains-280.avif"><img src="/img/walls/mountains-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="nebula" title="nebula" aria-label="nebula"><picture><source type="image/avif" srcset="/img/walls/nebula-280.avif"><img src="/img/walls/nebula-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="petals" title="petals" aria-label="petals"><picture><source type="image/avif" srcset="/img/walls/petals-280.avif"><img src="/img/walls/petals-280.webp" width="280" height="154" alt="" draggable="false"></picture></button><button type="button" tabindex="-1" data-wall="planet" title="planet" aria-label="planet"><picture><source type="image/avif" srcset="/img/walls/planet-280.avif"><img src="/img/walls/planet-280.webp" width="280" height="154" alt="" draggable="false"></picture></button></div>
+			<div class="picked"><button type="button" tabindex="-1" data-key="S-n">Random</button><span></span><button type="button" tabindex="-1" data-key="apply">Apply</button></div>
+			<div class="unsaved" role="alertdialog" aria-label="Not applied yet"><p>You previewed an image without applying it, apply?</p><button type="button" tabindex="-1" data-key="stay">Cancel</button><button type="button" tabindex="-1" data-key="no">No</button><button type="button" tabindex="-1" data-key="yes">Yes</button></div></section></template>
+			<script>function hang(picture, name) {
+	for (const el of picture.children) for (const from of ['srcset', 'src']) {
+		const next = el[from]?.replace(/walls\/\w+-/g, `walls/${name}-`);
+		if (next && next !== el[from]) el[from] = next;
+	}
+}
+function restore(desk) {
+	let name;
+	try { name = localStorage.wallpaper; } catch {}
+	if (![...desk.querySelector('template').content.querySelectorAll('[data-wall]')].some((el) => el.dataset.wall === name)) return 'planet';
+	hang(desk.querySelector('picture'), name);
+	desk.style.setProperty('--wall', `url("/img/walls/${name}.webp")`);
+	return name;
+}
+restore(document.querySelector('.desk'));</script>
+			<section class="win" data-name="dwm" data-tag="1" data-title="config.h - NVIM" aria-label="config.h - NVIM"><pre class="file"><span class="line now"><b>136</b><i class="w">static</i> <i class="w">const</i> Key keys[] = {</span><span class="line"><b>1</b> <i class="c">/* modifier         key           function        argument */</i></span><button type="button" tabindex="-1" data-key="enter" class="line"><b>2</b> { <i class="f">MODKEY</i>,           <i class="s">XK_Return</i>,    <i class="f">spawn</i>,          {.v = termcmd } },</button><button type="button" tabindex="-1" data-key="d" class="line"><b>3</b> { <i class="f">MODKEY</i>,           <i class="s">XK_d</i>,         <i class="f">spawn</i>,          {.v = dmenucmd } },</button><button type="button" tabindex="-1" data-key="n" class="line"><b>4</b> { <i class="f">MODKEY</i>,           <i class="s">XK_n</i>,         <i class="f">spawn</i>,          <i class="f">SHCMD</i>(<i class="s">"nitrogen"</i>) },</button><button type="button" tabindex="-1" data-key="S-n" class="line"><b>5</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_n</i>,         <i class="f">spawn</i>,          <i class="f">SHCMD</i>(<i class="s">"nitrogen --set-zoom-fill --random"</i>) },</button><button type="button" tabindex="-1" data-key="q" class="line"><b>6</b> { <i class="f">MODKEY</i>,           <i class="s">XK_q</i>,         <i class="f">killclient</i>,     {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="b" class="line"><b>7</b> { <i class="f">MODKEY</i>,           <i class="s">XK_b</i>,         <i class="f">togglebar</i>,      {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="j" class="line"><b>8</b> { <i class="f">MODKEY</i>,           <i class="s">XK_j</i>,         <i class="f">focusstackvis</i>,  {.i = +<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="k" class="line"><b>9</b> { <i class="f">MODKEY</i>,           <i class="s">XK_k</i>,         <i class="f">focusstackvis</i>,  {.i = -<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="S-j" class="line"><b>10</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_j</i>,         <i class="f">rotatestack</i>,    {.i = +<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="S-k" class="line"><b>11</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_k</i>,         <i class="f">rotatestack</i>,    {.i = -<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="i" class="line"><b>12</b> { <i class="f">MODKEY</i>,           <i class="s">XK_i</i>,         <i class="f">incnmaster</i>,     {.i = +<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="S-i" class="line"><b>13</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_i</i>,         <i class="f">incnmaster</i>,     {.i = -<i class="m">1</i> } },</button><button type="button" tabindex="-1" data-key="h" class="line"><b>14</b> { <i class="f">MODKEY</i>,           <i class="s">XK_h</i>,         <i class="f">setmfact</i>,       {.f = -<i class="m">0.025</i>} },</button><button type="button" tabindex="-1" data-key=";" class="line"><b>15</b> { <i class="f">MODKEY</i>,           <i class="s">XK_semicolon</i>, <i class="f">setmfact</i>,       {.f = +<i class="m">0.025</i>} },</button><button type="button" tabindex="-1" data-key="v" class="line"><b>16</b> { <i class="f">MODKEY</i>,           <i class="s">XK_v</i>,         <i class="f">zoom</i>,           {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="t" class="line"><b>17</b> { <i class="f">MODKEY</i>,           <i class="s">XK_t</i>,         <i class="f">setlayout</i>,      {.v = &amp;layouts[<i class="m">0</i>]} },</button><button type="button" tabindex="-1" data-key="m" class="line"><b>18</b> { <i class="f">MODKEY</i>,           <i class="s">XK_m</i>,         <i class="f">setlayout</i>,      {.v = &amp;layouts[<i class="m">1</i>]} },</button><button type="button" tabindex="-1" data-key="u" class="line"><b>19</b> { <i class="f">MODKEY</i>,           <i class="s">XK_u</i>,         <i class="f">setlayout</i>,      {.v = &amp;layouts[<i class="m">2</i>]} },</button><button type="button" tabindex="-1" data-key="S- " class="line"><b>20</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_space</i>,     <i class="f">togglefloating</i>, {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="f" class="line"><b>21</b> { <i class="f">MODKEY</i>,           <i class="s">XK_f</i>,         <i class="f">togglefullscr</i>,  {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="-" class="line"><b>22</b> { <i class="f">MODKEY</i>,           <i class="s">XK_minus</i>,     <i class="f">setgaps</i>,        {.i = -<i class="m">3</i> } },</button><button type="button" tabindex="-1" data-key="=" class="line"><b>23</b> { <i class="f">MODKEY</i>,           <i class="s">XK_equal</i>,     <i class="f">setgaps</i>,        {.i = +<i class="m">3</i> } },</button><button type="button" tabindex="-1" data-key="S-=" class="line"><b>24</b> { <i class="f">MODKEY</i>|<i class="f">ShiftMask</i>, <i class="s">XK_equal</i>,     <i class="f">setgaps</i>,        {.i = <i class="f">GAP_TOGGLE</i>} },</button><button type="button" tabindex="-1" data-key="y" class="line"><b>25</b> { <i class="f">MODKEY</i>,           <i class="s">XK_y</i>,         <i class="f">hide</i>,           {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="s" class="line"><b>26</b> { <i class="f">MODKEY</i>,           <i class="s">XK_s</i>,         <i class="f">show</i>,           {<i class="m">0</i>} },</button><button type="button" tabindex="-1" data-key="1" class="line"><b>27</b> <i class="f">TAGKEYS</i>(           <i class="s">XK_1</i>,         <i class="m">0</i>)</button><button type="button" tabindex="-1" data-key="2" class="line"><b>28</b> <i class="f">TAGKEYS</i>(           <i class="s">XK_2</i>,         <i class="m">1</i>)</button><button type="button" tabindex="-1" data-key="3" class="line"><b>29</b> <i class="f">TAGKEYS</i>(           <i class="s">XK_3</i>,         <i class="m">2</i>)</button><button type="button" tabindex="-1" data-key="4" class="line"><b>30</b> <i class="f">TAGKEYS</i>(           <i class="s">XK_4</i>,         <i class="m">3</i>)</button></pre></section>
+			<section class="win" data-name="patches" data-tag="1" data-title="kbc@artix: ~/dwm" aria-label="kbc@artix: ~/dwm"><pre class="term"><span class="ps"><i class="p1">┌</i><svg class="artix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 5.3 5.4l7.4 3.9zM4.7 6.6 0 16l11.6-5.8zM13.3 10.6 9.5 12.5 16 16z"/></svg> <i class="p2">~/dwm</i>
+<i class="p1">└</i><svg class="arrows" viewBox="0 0 30 12" aria-hidden="true"><path d="m0 1 14 5-14 5 4-5z"/><path d="m8 1 14 5-14 5 4-5z"/><path d="m16 1 14 5-14 5 4-5z"/></svg> <i class="p3">bat -p patches/dwm-rotatestack-20161021-ab9571b.diff</i>
+</span><i class="c">diff --git a/config.def.h b/config.def.h</i>
+<i class="c">index fd77a07..09737d7 100644</i>
+<i class="c">--- a/config.def.h</i>
+<i class="c">+++ b/config.def.h</i>
+<i class="f">@@ -64,6 +64,8 @@ static Key keys[] = {</i>
+  { MODKEY,           XK_p,      spawn,       {.v = dmenucmd } },
+  { MODKEY|ShiftMask, XK_Return, spawn,       {.v = termcmd } },
+  { MODKEY,           XK_b,      togglebar,   {0} },
+<i class="add">+ { MODKEY|ShiftMask, XK_j,      rotatestack, {.i = +1 } },</i>
+<i class="add">+ { MODKEY|ShiftMask, XK_k,      rotatestack, {.i = -1 } },</i>
+  { MODKEY,           XK_j,      focusstack,  {.i = +1 } },
+  { MODKEY,           XK_k,      focusstack,  {.i = -1 } },
+
+<span class="ps"><i class="p1">┌</i><svg class="artix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 5.3 5.4l7.4 3.9zM4.7 6.6 0 16l11.6-5.8zM13.3 10.6 9.5 12.5 16 16z"/></svg> <i class="p2">~/dwm</i>
+<i class="p1">└</i><svg class="arrows" viewBox="0 0 30 12" aria-hidden="true"><path d="m0 1 14 5-14 5 4-5z"/><path d="m8 1 14 5-14 5 4-5z"/><path d="m16 1 14 5-14 5 4-5z"/></svg> <i class="p3">ls patches/*.diff | wc -l</i>
+</span>26
+
+<span class="ps"><i class="p1">┌</i><svg class="artix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 5.3 5.4l7.4 3.9zM4.7 6.6 0 16l11.6-5.8zM13.3 10.6 9.5 12.5 16 16z"/></svg> <i class="p2">~/dwm</i>
+<i class="p1">└</i><svg class="arrows" viewBox="0 0 30 12" aria-hidden="true"><path d="m0 1 14 5-14 5 4-5z"/><path d="m8 1 14 5-14 5 4-5z"/><path d="m16 1 14 5-14 5 4-5z"/></svg> <i class="p3"><i class="cursor"> </i></i>
+</span></pre></section>
+			<section class="win" data-name="notes" data-tag="1" data-title="dwmdocs.txt - NVIM" aria-label="dwmdocs.txt - NVIM"><pre class="file wrap"><span class="line now"><b>1</b>=== DWM Patches, Changes, and Documentation ===</span><span class="line"><b>1</b></span><span class="line"><b>2</b>Status Bar: DWMBlocks-Async</span><span class="line"><b>3</b>- Tried to create POSIX compliant scripts where I can and are as fast as I can manage to get them.  They use nawk(awk) for output since printf couldnt play nicely with dwmblocks.</span><span class="line"><b>4</b>- Volume script uses a pkill signal to update it, everything else runs on sane intervals</span><span class="line"><b>5</b></span><span class="line"><b>6</b>/// Patches &amp; Notes \\\</span><span class="line"><b>7</b> - Actual Fullscreen - Fullscreens given window and hides anything behind it</span><span class="line"><b>8</b> - Always Center - Always centers floating windows</span><span class="line"><b>9</b> - Autostart - Adds autostart script to $HOME/.local/share/dwm/autostart.sh, kills dwmblocks then restarts it also</span><span class="line"><b>10</b> - Awesomebar - Window Titles that act like the bar from AwesomeWM, fully mouse functionality</span><span class="line"><b>11</b> - Bar Height - This has been moved to the new DPI scaling method of using fontheight + x</span><span class="line"><b>12</b> - Bottomstack Layout - Integrated with pertag and gaps</span><span class="line"><b>13</b> - Colorbar - Added more colors and new color for active tags</span><span class="line"><b>14</b> - Cycle Layouts - Cycle layouts with Button 1/3 on layout symbol or keybinds</span><span class="line"><b>15</b> - Dmenumatchtop - Dmenu follows the topbar/bottombar position (should be a default option)</span><span class="line"><b>16</b> - Focus on Click - Uses mouse clicks instead of sloppy focus on cursor entry/exit.  Did this one manually and kept code but commented it out. Sloppy focus is anti-suckless anyway imo.</span></pre></section>
+			<section class="win" data-name="xmonad" data-tag="2" data-title="xmonad.hs - NVIM" aria-label="xmonad.hs - NVIM" hidden><pre class="file"><span class="line"><b>1</b><i class="c">-- The layout hook</i></span><span class="line now"><b>181</b>myLayoutHook = avoidStruts $ mouseResize $ windowArrange</span><span class="line"><b>1</b>               $ mkToggle (<i class="f">NBFULL</i> ?? <i class="f">NOBORDERS</i> ?? EOT) myDefaultLayout</span><span class="line"><b>2</b>             <i class="w">where</i></span><span class="line"><b>3</b>               <i class="c">-- I've commented out the layouts I don't use.</i></span><span class="line"><b>4</b>               myDefaultLayout =     tiled</span><span class="line"><b>5</b>                                <i class="c">-- ||| magnify</i></span><span class="line"><b>6</b>                                 ||| smartBorders monocle</span><span class="line"><b>7</b>                                 <i class="c">-- ||| floats</i></span><span class="line"><b>8</b>                                 <i class="c">-- ||| smartBorders tabs</i></span><span class="line"><b>9</b>                                 <i class="c">-- ||| grid</i></span><span class="line"><b>10</b>                                 <i class="c">-- ||| spirals</i></span><span class="line"><b>11</b>                                 <i class="c">-- ||| threeCol</i></span><span class="line"><b>12</b>                                 <i class="c">-- ||| threeRow</i></span></pre></section>
+			<section class="win" data-name="qtile" data-tag="2" data-title="config.py - NVIM" aria-label="config.py - NVIM" hidden><pre class="file"><span class="line"><b>1</b>layouts = [</span><span class="line now"><b>294</b>    <i class="f">layout.MonadTall</i>(margin=<i class="m">6</i>, border_width=<i class="m">2</i>, border_focus=<i class="s">"#82dbff"</i>, border_normal=<i class="s">"#4c566a"</i>),</span><span class="line"><b>1</b>    <i class="c"># layout.TreeTab(margin=6, border_width=2, border_focus="#ffb26b", border_normal="#4c566a"),</i></span><span class="line"><b>2</b>    <i class="c">#layout.MonadWide(margin=8, border_width=3, border_focus="#0099ff", border_normal="#4c566a"),</i></span><span class="line"><b>3</b>    <i class="c">#layout.Matrix(**layout_theme),</i></span><span class="line"><b>4</b>    <i class="c">#layout.Bsp(**layout_theme),</i></span><span class="line"><b>5</b>    <i class="c">#layout.Floating(fullscreen_border_width=0, max_border_width=1, border_width=1),</i></span><span class="line"><b>6</b>    <i class="c">#layout.RatioTile(**layout_theme),</i></span><span class="line"><b>7</b>    <i class="f">layout.Max</i>()</span><span class="line"><b>8</b>]</span><span class="line"><b>9</b></span><span class="line"><b>10</b><i class="c"># COLORS FOR THE BAR</i></span><span class="line"><b>11</b></span><span class="line"><b>12</b>def <i class="f">init_colors</i>():</span><span class="line"><b>13</b>    return [[<i class="s">"#3c4457"</i>, <i class="s">"#3c4457"</i>], <i class="c"># color 0</i></span></pre></section>
+			<section class="win" data-name="awesome" data-tag="2" data-title="rc.lua - NVIM" aria-label="rc.lua - NVIM" hidden><pre class="file"><span class="line"><b>2</b>awful.layout.suit.tile.left.mirror = <i class="w">true</i></span><span class="line"><b>1</b>awful.layout.layouts = {</span><span class="line now"><b>119</b>  awful.layout.suit.tile,</span><span class="line"><b>1</b>  <i class="c">-- awful.layout.suit.floating,</i></span><span class="line"><b>2</b>  <i class="c">-- awful.layout.suit.tile.left,</i></span><span class="line"><b>3</b>  awful.layout.suit.tile.bottom,</span><span class="line"><b>4</b>  awful.layout.suit.max,</span><span class="line"><b>5</b>  <i class="c">-- awful.layout.suit.tile.top,</i></span><span class="line"><b>6</b>  <i class="c">-- awful.layout.suit.fair,</i></span><span class="line"><b>7</b>  <i class="c">-- awful.layout.suit.fair.horizontal,</i></span><span class="line"><b>8</b>  <i class="c">-- awful.layout.suit.spiral,</i></span><span class="line"><b>9</b>  <i class="c">-- awful.layout.suit.spiral.dwindle,</i></span><span class="line"><b>10</b>  <i class="c">-- awful.layout.suit.max.fullscreen,</i></span><span class="line"><b>11</b>  <i class="c">-- awful.layout.suit.magnifier,</i></span><span class="line"><b>12</b>  <i class="c">-- awful.layout.suit.corner.nw,</i></span></pre></section>
+			<section class="win" data-name="spectrwm" data-tag="2" data-title=".spectrwm.conf - NVIM" aria-label=".spectrwm.conf - NVIM" hidden><pre class="file"><span class="line now"><b>5</b>workspace_limit         = <i class="m">6</i></span><span class="line"><b>1</b>focus_mode              = default</span><span class="line"><b>2</b>focus_close             = previous</span><span class="line"><b>3</b>focus_close_wrap        = <i class="m">1</i></span><span class="line"><b>4</b>focus_default           = last</span><span class="line"><b>5</b>spawn_position          = next</span><span class="line"><b>6</b>workspace_clamp         = <i class="m">1</i></span><span class="line"><b>7</b>warp_focus              = <i class="m">1</i></span><span class="line"><b>8</b>warp_pointer            = <i class="m">1</i></span><span class="line"><b>9</b></span><span class="line"><b>10</b><i class="c"># Window Decoration</i></span><span class="line"><b>11</b>border_width            = <i class="m">2</i></span><span class="line"><b>12</b>color_focus             = rgb:ff/b2/6b</span><span class="line"><b>13</b><i class="c">#color_focus_maximized  = yellow</i></span><span class="line"><b>14</b>color_unfocus           = rgb:3d/3d/<i class="m">40</i></span></pre></section>
+			<section class="win" data-name="nvim" data-tag="3" data-title="options.lua - NVIM" aria-label="options.lua - NVIM" hidden><pre class="file"><span class="line"><b>23</b>o.encoding = <i class="s">'utf-8'</i></span><span class="line"><b>22</b>o.fileencoding = <i class="s">'utf-8'</i></span><span class="line"><b>21</b>o.autoindent = <i class="w">true</i></span><span class="line"><b>20</b>o.smartindent = <i class="w">true</i></span><span class="line"><b>19</b>o.confirm = <i class="w">true</i></span><span class="line"><b>18</b>o.hlsearch = <i class="w">true</i></span><span class="line"><b>17</b>o.showcmd = <i class="w">true</i></span><span class="line"><b>16</b>o.cmdheight = <i class="m">0</i></span><span class="line"><b>15</b>o.scrolloff = <i class="m">4</i></span><span class="line"><b>14</b>o.laststatus = <i class="m">0</i></span><span class="line"><b>13</b>o.termguicolors = <i class="w">true</i></span><span class="line"><b>12</b>o.tabstop = <i class="m">3</i></span><span class="line"><b>11</b>o.shiftwidth = <i class="m">2</i></span><span class="line"><b>10</b>o.softtabstop = <i class="m">3</i></span><span class="line"><b>9</b>o.expandtab = <i class="w">true</i></span><span class="line"><b>8</b>o.scrolloff = <i class="m">3</i></span><span class="line"><b>7</b>o.cursorline = <i class="w">true</i></span><span class="line"><b>6</b>o.title = <i class="w">true</i></span><span class="line"><b>5</b>o.termguicolors = <i class="w">true</i></span><span class="line"><b>4</b>o.mouse = <i class="s">'a'</i></span><span class="line"><b>3</b>o.updatetime = <i class="m">140</i></span><span class="line"><b>2</b>o.splitright = <i class="w">true</i></span><span class="line"><b>1</b>o.splitbelow = <i class="w">true</i></span><span class="line now"><b>27</b>o.number = <i class="w">true</i></span><span class="line"><b>1</b>o.wildmode = <i class="s">"longest:full,full"</i></span><span class="line"><b>2</b>o.relativenumber = <i class="w">true</i></span><span class="line"><b>3</b>o.ignorecase = <i class="w">true</i></span><span class="line"><b>4</b>o.smartcase = <i class="w">true</i></span><span class="line"><b>5</b>o.backup = <i class="w">false</i></span><span class="line"><b>6</b>o.pumblend = <i class="m">10</i></span></pre></section>
+			<section class="win" data-name="fish" data-tag="3" data-title="config.fish - NVIM" aria-label="config.fish - NVIM" hidden><pre class="file"><span class="line"><b>2</b><i class="w">alias</i> ls=<i class="s">'eza -a --group-directories-first --icons --color=always'</i></span><span class="line"><b>1</b><i class="w">alias</i> ll=<i class="s">'eza -alh --group-directories-first --git --icons --color=always'</i></span><span class="line now"><b>49</b><i class="w">alias</i> <i class="w">vim</i>=<i class="s">'$EDITOR'</i></span><span class="line"><b>1</b><i class="w">alias</i> btop=<i class="s">'btop -lc'</i></span><span class="line"><b>2</b><i class="w">alias</i> v=<i class="s">'$EDITOR'</i></span><span class="line"><b>3</b><i class="w">alias</i> neovim=<i class="s">'nvim'</i></span><span class="line"><b>4</b><i class="w">alias</i> df=<i class="s">'df -h'</i></span><span class="line"><b>5</b><i class="w">alias</i> shutdown=<i class="s">'shutdown now'</i></span><span class="line"><b>6</b><i class="c"># alias vimrc='nvim $HOME/.config/nvim/'</i></span><span class="line"><b>7</b><i class="w">alias</i> packagesizes=<i class="s">"expac -H M '%m\t%n' | sort -h"</i></span><span class="line"><b>8</b><i class="w">alias</i> sx=<i class="s">'startx'</i></span><span class="line"><b>9</b><i class="w">alias</i> grep=<i class="s">'rg -S'</i></span><span class="line"><b>10</b><i class="w">alias</i> rg=<i class="s">'rg -S'</i></span><span class="line"><b>11</b><i class="w">alias</i> fd=<i class="s">'fd -H'</i></span><span class="line"><b>12</b><i class="w">alias</i> bat=<i class="s">'bat --theme="base16-256"'</i></span><span class="line"><b>13</b><i class="w">alias</i> du=<i class="s">'du -h'</i></span></pre></section>
+			<section class="win" data-name="xmobar" data-tag="3" data-title="xmobarrc - NVIM" aria-label="xmobarrc - NVIM" hidden><pre class="file"><span class="line"><b>4</b>Config {</span><span class="line"><b>3</b>    font = <i class="s">"JetBrains Mono Bold 10"</i>,</span><span class="line"><b>2</b>    additionalFonts = [<i class="s">"FontAwesome Regular 10"</i>,<i class="s">"CaskaydiaCove Nerd Font Medium 10"</i>,<i class="s">"JoyPixels Regular 8"</i>]</span><span class="line"><b>1</b><i class="c">--   , bgColor          = "#2F343F"</i></span><span class="line now"><b>8</b>   , bgColor          = <i class="s">"#1b1e2b"</i></span><span class="line"><b>1</b>   , fgColor          = <i class="s">"White"</i></span><span class="line"><b>2</b>   , position         = TopSize C <i class="m">100</i> <i class="m">23</i></span><span class="line"><b>3</b>   , textOffset       = -<i class="m">1</i></span><span class="line"><b>4</b>   , border           = BottomB</span><span class="line"><b>5</b>   , borderColor      = <i class="s">"#000000"</i></span><span class="line"><b>6</b>   , borderWidth      = <i class="m">0</i></span><span class="line"><b>7</b>   , iconOffset       = -<i class="m">15</i></span><span class="line"><b>8</b>   , alpha            = <i class="m">255</i></span><span class="line"><b>9</b>   , lowerOnStart     = <i class="w">True</i></span></pre></section>
+			<section class="win float" data-name="viewnior" data-tag="4" data-title="ss2.png - Viewnior" aria-label="ss2.png - Viewnior" hidden><picture><source type="image/avif" srcset="/img/dwm-560.avif 560w, /img/dwm-1120.avif 1120w, /img/dwm-1920.avif 1920w" sizes="(max-width: 760px) 320px, 690px"><img src="/img/dwm-1120.webp" srcset="/img/dwm-560.webp 560w, /img/dwm-1120.webp 1120w, /img/dwm-1920.webp 1920w" sizes="(max-width: 760px) 320px, 690px" width="1920" height="1080" alt="The real thing: a terminal and the right-click menu on my dwm desktop" loading="lazy" decoding="async" draggable="false"></picture></section>
+			<i class="split" hidden></i>
+			<div class="jgmenu" hidden></div>
+				</div>
+				<button class="grow" type="button" tabindex="-1" data-key="whole" title="Full view" aria-label="Full view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9.5 6.5M2 14l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Esc</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6.5H9.5V2M2 9.5h4.5V14M9.5 6.5 14 2M6.5 9.5 2 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+			</div>
+			<button class="hint" type="button" tabindex="-1" data-key="whole" aria-hidden="true"><span>Full view</span><svg viewBox="0 0 26 24"><path d="M2 3c9-1 15 4 16 17M12 15l6 6 6-7"/></svg></button>
+		</div>
+		<div class="keys"><button type="button" data-key="j"><kbd>J</kbd>Next window</button><button type="button" data-key="S-j"><kbd>Shift J</kbd>Rotate</button><button type="button" data-key="v"><kbd>V</kbd>Main spot</button><button type="button" data-key="t"><kbd>T</kbd>Side by side</button><button type="button" data-key="u"><kbd>U</kbd>Main on top</button><button type="button" data-key="m"><kbd>M</kbd>One at a time</button><button type="button" data-key="S-="><kbd>Shift =</kbd>Gaps</button><button type="button" data-key="enter"><kbd>Enter</kbd>Terminal</button><button type="button" data-key="d"><kbd>D</kbd>Launcher</button><button type="button" data-key="n"><kbd>N</kbd>Wallpaper</button><button type="button" data-key="q"><kbd>Q</kbd>Close</button><button type="button" data-key="reboot">Start over</button><button type="button" data-key="whole">Full view</button></div>
+		<dl class="mouse"><div data-on="titles"><dt>Window titles</dt><dd><b>Click</b> to go to it, again to hide it</dd><dd><b>Middle-click</b> to close it</dd><dd><b>Scroll</b> to go through them</dd><dd><b>Right-click</b> for the menu</dd></div><div data-on="tags"><dt>Tags</dt><dd><b>Click</b> to go there</dd><dd><b>Right-click</b> to see both at once</dd><dd><b>Scroll</b> for the next one</dd><dd><b>Shift-click</b> to send the window there</dd></div><div data-on="windows"><dt>Windows</dt><dd><b>Drag</b> to give it another place</dd><dd><b>Right-drag</b> to resize it</dd><dd><b>Middle-click</b> to let it float</dd><dd><b>Drag the gap</b> to share out the room</dd></div><div data-on="other"><dt>Layout icon and wallpaper</dt><dd><b>Click</b> the icon for the next layout</dd><dd><b>Right-click</b> it for the one before</dd><dd><b>Right-click</b> the wallpaper for the menu</dd></div></dl>
+		<p class="unseen said" aria-live="polite"></p>
+	</section>
+
+	<section>
+		<h2>What I changed</h2>
+		<p class="lead">26 patches, and plenty more edited by hand.</p>
+		<div class="changes">
+			<div><h3>The bar</h3><ul><li>Every window has its title there, like in awesome. Click one to focus or hide it, middle-click to close it, or scroll through them all.</li><li>Status blocks in color, next to a tray that finally lines up with them.</li><li>The icon of each window beside its title.</li><li>One black pixel along the bottom, tray included.</li></ul></div>
+			<div><h3>Tags</h3><ul><li>Each tag remembers its own layout, gaps, borders and split.</li><li>Mod+Tab goes to the next tag that has something on it.</li><li>Scroll over the tags to go through them, or send a window one over.</li><li>Tags in use have a color of their own.</li></ul></div>
+			<div><h3>Windows</h3><ul><li>A layout with the main window on top.</li><li>Gaps you can grow, shrink or switch off.</li><li>Drag a tile onto another one to move it there, or drag the split.</li><li>Floating windows open in the middle, with a border in another color.</li><li>Focus follows clicks, not the pointer.</li></ul></div>
+			<div><h3>Underneath</h3><ul><li>Mod+Shift+R restarts dwm, and every window stays on its tag.</li><li>Resizing a window no longer stops at 60 frames per second.</li><li>One key closes everything but the window you are in.</li><li>Quitting asks first, through dmenu.</li></ul></div>
+			<p class="go"><a href="https://github.com/kbc8090/dwm">View the source</a> <a href="https://github.com/kbc8090/dwm/blob/master/dwmdocs.txt">Read all my notes</a></p>
+		</div>
+	</section>
+
+	<section>
+		<h2>The real one</h2>
+		<p class="lead">My desktop on August 28, 2024, running Artix.</p>
+		<div class="shots">
+			<a href="https://github.com/kbc8090/dwm/blob/master/ss2.png"><picture><source type="image/avif" srcset="/img/dwm-560.avif 560w, /img/dwm-1120.avif 1120w, /img/dwm-1920.avif 1920w" sizes="(max-width: 760px) calc(100vw - 48px), 549px"><img src="/img/dwm-1120.webp" srcset="/img/dwm-560.webp 560w, /img/dwm-1120.webp 1120w, /img/dwm-1920.webp 1920w" sizes="(max-width: 760px) calc(100vw - 48px), 549px" width="1920" height="1080" alt="A terminal with a list of files, and the menu that opens with a right click" loading="lazy" decoding="async"></picture></a>
+			<a href="https://github.com/kbc8090/dwm/blob/master/ss.png"><picture><source type="image/avif" srcset="/img/dwm-bar.avif"><img src="/img/dwm-bar.webp" width="610" height="343" alt="The colored status blocks at the end of the bar, up close" loading="lazy" decoding="async"></picture></a>
+		</div>
+	</section>
+
+	<section>
+		<h2>Four more window managers</h2>
+		<p class="lead">I haven’t been on Linux in a while, so these stay as they are. Take whatever is useful.</p>
+		<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="sky" x2="0.5" y2="1"><stop stop-color="#1d3a4a"/><stop offset="0.55" stop-color="#6b3f56"/><stop offset="1" stop-color="#2c6b6d"/></linearGradient></svg>
+		<div class="cards">
+			<a class="card" href="https://github.com/kbc8090/xmonad"><svg class="sketch" viewBox="0 0 264 148" aria-hidden="true"><rect width="264" height="148" fill="url(#sky)"/><rect width="264" height="13" fill="#1b1e2b"/><circle cx="5.5" cy="6.5" r="1.9" fill="#82aaff"/><circle cx="16.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="27.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="38.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="49.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="60.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="71.5" cy="6.5" r="1.9" fill="#8d93ad"/><rect x="234" y="5.5" width="25" height="2.5" rx="1.25" fill="#ffb26b"/><rect x="192.5" y="5.5" width="35" height="2.5" rx="1.25" fill="#fff"/><rect x="161" y="5.5" width="25" height="2.5" rx="1.25" fill="#82aaff"/><rect x="125.5" y="5.5" width="29" height="2.5" rx="1.25" fill="#ffb26b"/><rect x="4.75" y="17.75" width="124.5" height="125.5" rx="3" fill="#0f1119cc" stroke="#82dbff" stroke-width="1.5"/><rect x="11" y="25" width="52" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="11" y="32" width="78" height="2.5" rx="1.25" fill="#82aaff" opacity="0.75"/><rect x="11" y="39" width="40" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/>0<rect x="11" y="53" width="66" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="11" y="60" width="84" height="2.5" rx="1.25" fill="#82aaff" opacity="0.75"/><rect x="11" y="67" width="30" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="11" y="74" width="58" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/>0<rect x="11" y="88" width="46" height="2.5" rx="1.25" fill="#82aaff" opacity="0.75"/><rect x="11" y="95" width="70" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="134.75" y="17.75" width="124.5" height="60" rx="3" fill="#0f1119cc" stroke="#383c45" stroke-width="1.5"/><rect x="141" y="25" width="44" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="141" y="32" width="70" height="2.5" rx="1.25" fill="#82aaff" opacity="0.75"/><rect x="141" y="39" width="26" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="141" y="46" width="60" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="134.75" y="83.25" width="124.5" height="60" rx="3" fill="#0f1119cc" stroke="#383c45" stroke-width="1.5"/><rect x="141" y="90.5" width="64" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="141" y="97.5" width="32" height="2.5" rx="1.25" fill="#82aaff" opacity="0.75"/><rect x="141" y="104.5" width="80" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="141" y="111.5" width="50" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/></svg><h3>xmonad</h3><p>Written in Haskell, and set up in Haskell too. Two layouts, with xmobar on top.</p></a>
+			<a class="card" href="https://github.com/kbc8090/qtile"><svg class="sketch" viewBox="0 0 264 148" aria-hidden="true"><rect width="264" height="148" fill="url(#sky)"/><rect width="264" height="13" fill="#24283b"/><circle cx="5.5" cy="6.5" r="1.9" fill="#0099ff"/><circle cx="16.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="27.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="38.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="49.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="60.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="71.5" cy="6.5" r="1.9" fill="#8d93ad"/><rect x="230" width="34" height="13" fill="#c3e88d"/><rect x="210.5" width="18" height="13" fill="#f07178"/><rect x="187" width="22" height="13" fill="#82aaff"/><rect x="157.5" width="28" height="13" fill="#82dbff"/><rect x="132" width="24" height="13" fill="#ffb26b"/><rect x="6.75" y="19.75" width="121.5" height="121.5" rx="3" fill="#0f1119cc" stroke="#82dbff" stroke-width="1.5"/><rect x="13" y="27" width="52" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="13" y="34" width="78" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="13" y="41" width="40" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/>0<rect x="13" y="55" width="66" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="13" y="62" width="84" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="13" y="69" width="30" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="13" y="76" width="58" height="2.5" rx="1.25" fill="#c0c5ce" opacity="0.75"/>0<rect x="13" y="90" width="46" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="13" y="97" width="70" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="135.75" y="19.75" width="121.5" height="57" rx="3" fill="#0f1119cc" stroke="#4c566a" stroke-width="1.5"/><rect x="142" y="27" width="44" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="142" y="34" width="70" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="142" y="41" width="26" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="142" y="48" width="60" height="2.5" rx="1.25" fill="#c0c5ce" opacity="0.75"/><rect x="135.75" y="84.25" width="121.5" height="57" rx="3" fill="#0f1119cc" stroke="#4c566a" stroke-width="1.5"/><rect x="142" y="91.5" width="64" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="142" y="98.5" width="32" height="2.5" rx="1.25" fill="#b7e07c" opacity="0.75"/><rect x="142" y="105.5" width="80" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="142" y="112.5" width="50" height="2.5" rx="1.25" fill="#c0c5ce" opacity="0.75"/></svg><h3>Qtile</h3><p>All Python, down to each widget in the bar.</p></a>
+			<a class="card" href="https://github.com/kbc8090/awesomewm"><svg class="sketch" viewBox="0 0 264 148" aria-hidden="true"><rect width="264" height="148" fill="url(#sky)"/><rect width="264" height="13" fill="#24283b"/><rect width="11" height="13" fill="#548bff"/><circle cx="5.5" cy="6.5" r="1.9" fill="#24283b"/><circle cx="16.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="27.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="38.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="49.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="60.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="71.5" cy="6.5" r="1.9" fill="#8d93ad"/><rect x="236" width="28" height="13" fill="#82dbff"/><rect x="218.5" width="16" height="13" fill="#b7e07c"/><rect x="201" width="16" height="13" fill="#c387ea"/><rect x="183.5" width="16" height="13" fill="#719eff"/><rect x="166" width="16" height="13" fill="#ffb26b"/><rect x="142.5" width="22" height="13" fill="#f07178"/><rect x="89" width="52" height="13" fill="#c387ea"/><rect x="5.75" y="18.75" width="123" height="123.5" rx="3" fill="#0f1119cc" stroke="#82dbff" stroke-width="1.5"/><rect x="12" y="26" width="52" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="12" y="33" width="78" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="12" y="40" width="40" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/>0<rect x="12" y="54" width="66" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="12" y="61" width="84" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="12" y="68" width="30" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="12" y="75" width="58" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/>0<rect x="12" y="89" width="46" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="12" y="96" width="70" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="135.25" y="18.75" width="123" height="58.5" rx="3" fill="#0f1119cc" stroke="#404661" stroke-width="1.5"/><rect x="141.5" y="26" width="44" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="141.5" y="33" width="70" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="141.5" y="40" width="26" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="141.5" y="47" width="60" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="135.25" y="83.75" width="123" height="58.5" rx="3" fill="#0f1119cc" stroke="#404661" stroke-width="1.5"/><rect x="141.5" y="91" width="64" height="2.5" rx="1.25" fill="#719eff" opacity="0.75"/><rect x="141.5" y="98" width="32" height="2.5" rx="1.25" fill="#c387ea" opacity="0.75"/><rect x="141.5" y="105" width="80" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="141.5" y="112" width="50" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/></svg><h3>awesome</h3><p>Lua, and the one whose window titles my dwm copies.</p></a>
+			<a class="card" href="https://github.com/kbc8090/spectrwm"><svg class="sketch" viewBox="0 0 264 148" aria-hidden="true"><rect width="264" height="148" fill="url(#sky)"/><rect width="264" height="13" fill="#1b1e2b"/><rect width="11" height="13" fill="#7193ff"/><circle cx="5.5" cy="6.5" r="1.9" fill="#1b1e2b"/><circle cx="16.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="27.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="38.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="49.5" cy="6.5" r="1.9" fill="#8d93ad"/><circle cx="60.5" cy="6.5" r="1.9" fill="#8d93ad"/><rect x="228" y="5.5" width="31" height="2.5" rx="1.25" fill="#82dbff"/><rect x="200.5" y="5.5" width="21" height="2.5" rx="1.25" fill="#b7e07c"/><rect x="165" y="5.5" width="29" height="2.5" rx="1.25" fill="#7193ff"/><rect x="133.5" y="5.5" width="25" height="2.5" rx="1.25" fill="#c387ea"/><rect x="110" y="5.5" width="17" height="2.5" rx="1.25" fill="#ffb26b"/><rect x="6.75" y="19.75" width="121.5" height="121.5" rx="3" fill="#0f1119cc" stroke="#ffb26b" stroke-width="1.5"/><rect x="13" y="27" width="52" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="13" y="34" width="78" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="13" y="41" width="40" height="2.5" rx="1.25" fill="#82dbff" opacity="0.75"/>0<rect x="13" y="55" width="66" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="13" y="62" width="84" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="13" y="69" width="30" height="2.5" rx="1.25" fill="#82dbff" opacity="0.75"/><rect x="13" y="76" width="58" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/>0<rect x="13" y="90" width="46" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="13" y="97" width="70" height="2.5" rx="1.25" fill="#82dbff" opacity="0.75"/><rect x="135.75" y="19.75" width="121.5" height="57" rx="3" fill="#0f1119cc" stroke="#3d3d40" stroke-width="1.5"/><rect x="142" y="27" width="44" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="142" y="34" width="70" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="142" y="41" width="26" height="2.5" rx="1.25" fill="#82dbff" opacity="0.75"/><rect x="142" y="48" width="60" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="135.75" y="84.25" width="121.5" height="57" rx="3" fill="#0f1119cc" stroke="#3d3d40" stroke-width="1.5"/><rect x="142" y="91.5" width="64" height="2.5" rx="1.25" fill="#ffb26b" opacity="0.75"/><rect x="142" y="98.5" width="32" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/><rect x="142" y="105.5" width="80" height="2.5" rx="1.25" fill="#82dbff" opacity="0.75"/><rect x="142" y="112.5" width="50" height="2.5" rx="1.25" fill="#a8b4ff" opacity="0.75"/></svg><h3>spectrwm</h3><p>No code to write, just one text file and a script that feeds the bar.</p></a>
+		</div>
+	</section>
+
+	<section>
+		<h2>And around them</h2>
+		<ul class="tools">
+			<li class="go"><a href="https://github.com/kbc8090/dwmblocks-async">dwmblocks</a><p>Runs the colored blocks in the bar. Each one is a small shell script with its own timer.</p></li>
+			<li class="go"><a href="https://github.com/kbc8090/stnew">st</a><p>The terminal. A little see-through, and it draws box lines itself so they always join up.</p></li>
+			<li class="go"><a href="https://github.com/kbc8090/dmenu">dmenu</a><p>DistroTube’s build of the launcher, with fuzzy search. The desktop above has a small one.</p></li>
+			<li class="go"><a href="https://github.com/kbc8090/nvim">Neovim</a><p>Set up in Lua, with twenty color schemes to choose from. Kanagawa is the one that’s on.</p></li>
+			<li class="go"><a href="https://github.com/kbc8090/xmobar">xmobar</a><p>The bar that goes with xmonad, with its own scripts for volume, memory and updates.</p></li>
+			<li class="go"><a href="https://github.com/kbc8090/dotfiles">dotfiles</a><p>Everything else: fish, kitty, Alacritty, picom, starship, dunst and jgmenu.</p></li>
+		</ul>
+	</section>
+</main>
+<footer>
+	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
+	<details class="fonts">
+		<summary>Font: <span>Bricolage</span></summary>
+		<fieldset aria-label="Font">
+			<label data-font="bricolage"><input type="radio" name="font" value="bricolage">Bricolage</label>
+			<label data-font="invention"><input type="radio" name="font" value="invention">Invention</label>
+			<label data-font="golos"><input type="radio" name="font" value="golos">Golos Text</label>
+			<label data-font="google-sans"><input type="radio" name="font" value="google-sans">Google Sans</label>
+			<label data-font="figtree"><input type="radio" name="font" value="figtree">Figtree</label>
+			<label data-font="inter"><input type="radio" name="font" value="inter">Inter</label>
+			<label data-font="ubuntu"><input type="radio" name="font" value="ubuntu">Ubuntu</label>
+			<label data-font="atkinson"><input type="radio" name="font" value="atkinson">Atkinson</label>
+			<label data-font="recursive"><input type="radio" name="font" value="recursive">Recursive</label>
+			<label data-font="rubik"><input type="radio" name="font" value="rubik">Rubik</label>
+			<label data-font="saira"><input type="radio" name="font" value="saira">Saira</label>
+			<label data-font="fira-sans"><input type="radio" name="font" value="fira-sans">Fira Sans</label>
+			<label data-font="onest"><input type="radio" name="font" value="onest">Onest</label>
+			<label data-font="varela-round"><input type="radio" name="font" value="varela-round">Varela Round</label>
+			<label data-font="poppins"><input type="radio" name="font" value="poppins">Poppins</label>
+			<label data-font="ibm-plex-sans"><input type="radio" name="font" value="ibm-plex-sans">IBM Plex Sans</label>
+		</fieldset>
+	</details>
+	<a href="/old/">The old site</a>
+</footer>
+</body>
+</html>

@@ -1,6 +1,5 @@
 // build.mjs also puts the parts about the background, by their titles, into the 404 page
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
@@ -101,7 +100,7 @@ function fillFrom(el, e) {
 }
 // Pressing one sends out a wave of light, which fades when you let go
 const press = (el) => el.addEventListener('pointerdown', (e) => {
-	if (e.button || calm.matches) return;
+	if (e.button) return;
 	const { x, y, reach } = spotIn(el, e);
 	const wave = document.createElement('i');
 	wave.className = 'wave';
@@ -177,7 +176,7 @@ function setMode(choice) {
 modes.addEventListener('change', ({ target }) => {
 	try { localStorage.mode = target.value; } catch {} // blocked: it lasts until the next page
 	modes.classList.add('picked');
-	if (!document.startViewTransition || calm.matches) return setMode(target);
+	if (!document.startViewTransition) return setMode(target);
 	slideTo(target); // right away, while the browser still gets the melting ready
 	root.classList.add('switching');
 	const melt = document.startViewTransition(() => setMode(target));
@@ -262,7 +261,7 @@ document.addEventListener('prerenderingchange', savedFont);
 const menu = document.querySelector('.menu');
 const menuLinks = [...menu.querySelectorAll('a[href^="/"]')];
 let current = menu.querySelector('[aria-current]');
-let here;  // the link of the whole page, on the blog
+let here;  // the link of the whole page, on the others than the home page
 let parts; // the links to parts of this page, with those parts
 
 function whereAmI() {
@@ -344,7 +343,7 @@ function hop() {
 function point(on) {
 	if (on === pointed) return;
 	pointed = on;
-	if (on && !hopping && !calm.matches) hop();
+	if (on && !hopping) hop();
 	light();
 }
 brand.addEventListener('pointerenter', () => point(true));
@@ -354,11 +353,12 @@ brand.addEventListener('blur', () => { if (!brand.matches(':hover')) point(false
 
 /* ---------- One clock for everything that moves ----------
    Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, when there is a post to read, and when nobody has touched the page for a while. */
+   It stops when the tab is hidden, when there is a post to read, when the desktop on the
+   Linux page covers everything, and when nobody has touched the page for a while. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
 const steps = [];
-const still = () => calm.matches || document.hidden || root.classList.contains('reading');
+const still = () => document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {
@@ -380,7 +380,6 @@ function wake() {
 }
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
-calm.addEventListener('change', wake);
 onPage.push(wake);
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
@@ -490,7 +489,7 @@ onPage.push(wake);
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .boxed, .card, .configs a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .flap, .boxed, .card, .keys button, .changes, .shots a, summary')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places
@@ -608,11 +607,7 @@ function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });
 	else scrollTo({ top: 0, behavior: 'instant' });
-	if (calm.matches) {
-		for (const el of document.querySelectorAll('main, footer')) el.animate({ opacity: [0, 1] }, 200);
-		return;
-	}
-	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .configs li, .posts li, .sheet, .blog .go, footer')]
+	const pieces = [...document.querySelectorAll('main h1:not(.unseen, .sheet *), .intro > p, .buttons, .hero, .boxed, main section > h2, .cards > .card, .posts li, .sheet, .blog .go, .keys, .mouse, .lead, .changes, footer')]
 		.map((el) => ({ el, ...el.getBoundingClientRect().toJSON() }))
 		.filter(({ width, top, bottom }) => width && bottom > 0 && top < innerHeight)
 		.sort((a, b) => a.top - b.top);
@@ -641,7 +636,7 @@ menu.addEventListener('click', (e) => {
    The menu, the footer and the background stay. Only what is between them is fetched, and takes the place of what
    was there. That stays in memory, so going back to it takes no time at all. Every page is a real one as well:
    links, reloading and new tabs work as ever, and a browser without the Navigation API simply loads them. */
-const isPage = ({ origin, pathname }) => origin === location.origin && /^\/(blog\/([^/.]+\/)?)?$/.test(pathname);
+const isPage = ({ origin, pathname }) => origin === location.origin && /^\/(linux\/|blog\/([^/.]+\/)?)?$/.test(pathname);
 const mainScript = (page) => page.querySelector('script[src*="main.js"]').getAttribute('src');
 const canonical = document.querySelector('[rel="canonical"]');
 let view = { main: document.querySelector('main'), skip: document.querySelector('.skip'), title: document.title }; // the page you are on
@@ -663,19 +658,26 @@ function load(path) {
 	}
 	return files.get(path);
 }
-let blogParts;
-const bringBlog = (page) => blogParts ??= new Promise((done, failed) => {
-	if (document.querySelector('[data-blog]')) return done();
-	const [styles, { src }] = page.querySelectorAll('[data-blog]');
-	document.head.append(document.importNode(styles, true), Object.assign(document.createElement('script'), { src, onload: done, onerror: failed }));
-});
+// The blog and the Linux page have styles and a script of their own. They are put in this page once, on the way there.
+const extras = new Map();
+function bringExtras(page) {
+	const own = page.querySelectorAll('[data-for]');
+	if (!own.length) return;
+	const [styles, { src }] = own;
+	const { for: name } = styles.dataset;
+	if (!extras.has(name)) extras.set(name, document.querySelector(`[data-for="${name}"]`) ? Promise.resolve() : new Promise((done, failed) => {
+		document.head.append(document.importNode(styles, true), Object.assign(document.createElement('script'), { src, onload: done, onerror: failed }));
+	}));
+	return extras.get(name);
+}
 async function make(path) {
 	const page = await load(path);
+	await bringExtras(page); // first, or the browser already fetches pictures that linux.js replaces
 	const [main, skip] = ['main', '.skip'].map((part) => document.importNode(page.querySelector(part), true));
 	const made = { main, skip, title: page.title };
-	if (main.matches('.blog')) await bringBlog(page);
 	dress(main);
-	if (main.querySelector('.list')) made.list = startList(made);
+	if (main.querySelector('.list')) made.list = startList(made); // in blog.js
+	if (main.matches('.linux')) startDesk(main); // in linux.js
 	return made;
 }
 const listWith = (path) => [...views.values()].find(({ list }) => list?.knows(path)); // the list also shows its posts
@@ -691,8 +693,7 @@ function ready(path) {
 // Once a page is there and all is quiet, the other pages in the menu are fetched too, so even the first tap is instant
 if (window.navigation && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
 	for (const { pathname } of menuLinks) try {
-		const page = !viewOf(pathname) && await load(pathname);
-		if (page && page.querySelector('.blog')) await bringBlog(page);
+		if (!viewOf(pathname)) await bringExtras(await load(pathname));
 	} catch {} // the click will find out
 }, 1500));
 // Everything is fetched again after you were elsewhere for a moment. Perhaps there is a new post by now.

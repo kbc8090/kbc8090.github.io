@@ -1,0 +1,312 @@
+/* ---------- The Linux page. build.mjs adds this to the home page's styles. ---------- */
+/* The fonts of the real bar and terminal, only the letters that are used here */
+@font-face { font-family: "Bar"; src: url("/fonts/ubuntu-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Terminal"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+.linux h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+.linux .intro > p { font-size: 1.0625rem; }
+.linux > section + section { padding-top: clamp(48px, 5vw, 64px); }
+.linux h2 { font-size: 1.625rem; }
+.lead { margin-top: 6px; color: var(--soft); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- The desktop: a small dwm (see linux.js) ----------
+   It keeps the colors of the real one, whatever the page's own are */
+.linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: 46px; }
+.linux .hero::before { inset: -16% -22%; }
+.linux .hero img { border-radius: 0; box-shadow: none; }
+.desk {
+	--bar: 26px;
+	--grow: 27px; /* the button at the end of the bar */
+	--wall: url("data:image/webp;base64,UklGRowBAABXRUJQVlA4IIABAABwCACdASowABoAPqlEm0mmI6KhNVgMAMAVCWwAsR92xggP1KfM3HatVVUhyGjodyLEKzmPZwcLdKW/BuHHr+ttMYxpb0E9mHS9VNIAAP75RH5jKlRgZFmj+0XaF6A3SJFJIamTy8ZeKwaLat1+PlKHwYNLesp/rQWiVNuVGnVOUW373JjY6YNwDumBCqzungH2orEoJAo8G6uzMP4WqbIYyt+IVOIqpB6gddgFmMf95XrILzDVvQbv/WEf9upV/ctd+qBFmFwkY76w4KsRMiPFgse3TvUMXyZOU921KbnN+5mlP6fSas3DEKQhQOzWSXfVLgT9mAgmwnCOBd+MKPSsTyn3zSZK35J0+BNZE9JoxU3kgzpb+YLHTS4EpkMQbsgiAet9YFNCzFP3XpFofb0AVyTEbUsy/7xq4SYa/d6eU1+pLNDS0FEL6DzDbmVFs3fCUJLhhnoAA2EhFcfK1c3XUgEnQxIsKjJk4a9sUc7X42cvRcZ/4sqt+sXCtxoAAAA="); /* the wallpaper, tiny. Stretched, it is a blurred one for behind the windows. */
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--wall) 50% / cover #16323c;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent);
+	color: #dcd7ba;
+	text-align: left;
+	text-shadow: none;
+	-webkit-user-select: none;
+	user-select: none;
+	cursor: default;
+	transition: box-shadow 0.25s;
+}
+.desk.whole { --grow: 58px; }
+/* Lit while it takes your keys */
+.desk:focus-within { box-shadow: 0 0 0 1.5px var(--c1), 0 0 26px color-mix(in srgb, var(--c1) 30%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+.desk:focus-visible { outline: none; border-radius: 12px; } /* the glow says it already, and does not change once you press a key */
+.desk button { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+.desk button:focus-visible { outline: 2px solid #ffa066; outline-offset: -2px; border-radius: 0; }
+.desk svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+.desk i { font-style: normal; }
+
+/* The full view: it covers the page. Shown as a popover, so nothing of the page can be on top of it. */
+.desk.whole { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.covered { overflow: hidden; }
+.desk .grow { position: absolute; z-index: 3; top: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--grow); height: calc(var(--bar) - 1px); padding: 0 6px; background: #2a2a37; color: #c8c093; font: 700 14px/1 "Bar", ui-monospace, Consolas, monospace; }
+.desk .grow:hover { color: #ffa066; }
+.whole .grow svg:first-child, .desk:not(.whole) .grow :not(:first-child) { display: none; }
+.bare:not(.whole) .grow { display: none; }
+.bare .grow { height: 25px; border-radius: 0 0 0 8px; opacity: 0.6; } /* there is no bar then, but there should be a way out */
+.bare .grow:hover { opacity: 1; }
+
+/* Says that you can use it. It steps back while you do, and the arrow is still once you have. */
+.demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); cursor: pointer; transition: opacity 0.35s; }
+.demo svg, .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
+.demo svg { margin-right: -33px; /* so the words are in the middle */ animation: here 1.2s 1.2s ease-in-out 16; }
+.used .demo svg { animation: none; }
+.out .demo { opacity: 0.35; }
+.desk:hover:not(:focus-within, .whole) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 20%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
+@media (scripting: none) { .demo { display: none; } }
+
+/* An arrow to that button, from the moment you use the desktop until you have found it */
+.hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; } /* after the lists on both sides */
+.desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
+.desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
+@keyframes here { 50% { translate: 0 -5px; } }
+
+/* What the keys and the mouse do: two lists that wait behind the desktop and come out on both sides
+   once you click it. Only where there is room for them. The outer element keeps its place, for the snakes. */
+.flap { display: none; }
+@media (min-width: 1520px) and (hover: hover) {
+	.flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+	.flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
+	.out .flap { width: var(--wide); /* what the snakes keep out of */ visibility: visible; transition: none; }
+	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+	.flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
+	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+	.hero ~ :is(.keys, .mouse) { display: none; } /* they say the same */
+}
+.flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+.flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.flap div > div + div { margin-top: 1.7cqh; }
+.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
+.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+.flap span { margin-right: auto; }
+.flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
+.flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+.flap b { cursor: default; }
+.flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
+.flap p:has(button:only-of-type):hover { color: var(--ink); }
+.flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
+
+/* The bar: tags, layout, window titles, status */
+.bar { position: relative; z-index: 1; display: flex; padding-right: var(--grow); height: var(--bar); border-bottom: 1px solid #000; background: #2a2a37; color: #7e9cd8; font: 700 14px/calc(var(--bar) - 1px) "Bar", ui-monospace, Consolas, monospace; white-space: nowrap; }
+.tags { display: flex; }
+.tags button { position: relative; width: 25px; text-align: center; }
+.tags .taken { color: #ffa066; }
+.tags .taken::before { content: ""; position: absolute; left: 2px; top: 2px; width: 5px; height: 5px; border: 1px solid; }
+.tags .here::before { background: currentColor; }
+.tags .on { background: #7fb4ca; color: #2a2a37; }
+.bar .symbol { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 32px; padding: 0 7px; color: #e46876; }
+.symbol[data-layout="0"] svg:not(:nth-child(1)), .symbol[data-layout="1"] svg:not(:nth-child(2)), .symbol[data-layout="2"] svg:not(:nth-child(3)) { display: none; }
+.titles { display: flex; flex: 1; min-width: 0; }
+.titles button { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; padding-left: 5px; color: #9a9ab8; }
+.titles span { overflow: hidden; text-overflow: ellipsis; }
+.titles .on { background: #957fb8; color: #2a2a37; }
+.titles .away { color: #957fb8; }
+.titles .away svg { opacity: 0.45; }
+.status { display: flex; color: #2a2a37; }
+.status > span { display: flex; align-items: center; gap: 4px; margin-left: 1px; padding: 0 7px; }
+
+/* The programs to run, over the bar like dmenu */
+.dmenu { position: absolute; inset: 0; display: flex; background: #2a2a37; }
+.desk .dmenu input { width: 150px; padding: 0 8px; border: 0; outline: none; background: none; color: #c8c093; font: inherit; }
+.found { display: flex; overflow: hidden; }
+.found button { padding: 0 9px; }
+.found .on { background: #957fb8; color: #2a2a37; }
+
+/* The windows. Their places are parts of this area, so they stay right at any size. */
+.area { position: absolute; inset: var(--bar) 0 0; z-index: 2; container-type: size; }
+.bare { --bar: 0px; }
+.bare .bar { display: none; }
+.area > picture { position: absolute; inset: 0; } /* a new one fades in over the last */
+.wall { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Registered, so windows can glide from one place to the next. This counts for every page that these styles get to,
+   so no other may use the same names; build.mjs checks that. */
+@property --win-left { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-height { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.win {
+	/* As big as the wallpaper is when it covers this area */
+	--w: max(100cqw, 181.47cqh);
+	--h: max(100cqh, 55.1cqw);
+	position: absolute;
+	left: var(--win-left);
+	top: var(--win-top);
+	width: var(--win-width);
+	height: var(--win-height);
+	z-index: 1;
+	overflow: hidden;
+	border: 2px solid #54546d;
+	border-radius: 8px;
+	background: linear-gradient(#1f1f28e3 0 0), var(--wall) calc((100cqw - var(--w)) / 2 - var(--win-left) - var(--win-x)) calc((100cqh - var(--h)) / 2 - var(--win-top) - var(--win-y)) / var(--w) var(--h);
+	background-origin: border-box;
+	transition: 0.17s cubic-bezier(0.25, 0.8, 0.35, 1);
+	transition-property: --win-left, --win-top, --win-width, --win-height, opacity;
+}
+.win[hidden], .desk [hidden] { display: none; }
+.win.on { z-index: 2; border-color: #a3d4d5; }
+.win.float { z-index: 3; box-shadow: 0 10px 30px #0009; transition-property: opacity; }
+.win.float.on { z-index: 4; border-color: #ffa066; }
+.win.plain, .single .win:not(.float) { border-color: transparent; border-width: 0; border-radius: 0; }
+.win.full { z-index: 5; border-width: 0; border-radius: 0; }
+.dragging, .dragging * { cursor: grabbing !important; }
+.pulling, .pulling * { cursor: nwse-resize !important; }
+.sizing .win { transition: none; }
+/* Between the main window and the others: drag it to share out the room */
+.split { position: absolute; z-index: 3; touch-action: none; cursor: ew-resize; }
+.split.flat { cursor: ns-resize; }
+
+/* What is in them */
+.win pre { margin: 0; padding: 4px 0; font: 500 12px/18px "Terminal", ui-monospace, "Cascadia Code", Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
+.file { height: 100%; overflow: hidden; }
+.desk .line { position: relative; display: block; width: 100%; min-height: 18px; padding-left: 34px; white-space: pre; }
+.desk .wrap .line { white-space: pre-wrap; }
+.line b { position: absolute; left: 0; width: 25px; color: #6a6a85; font-weight: inherit; text-align: right; }
+.line.now { background: #363646b3; }
+.line.now b { color: #ffa066; }
+.line[data-key] { cursor: pointer; }
+@media (hover: hover) { .line[data-key]:hover { background: #363646; } }
+.win .term { position: absolute; left: 0; bottom: 0; min-height: 100%; padding: 5px 7px; white-space: pre; } /* the newest line is at the bottom */
+.desk .artix { width: 12px; height: 12px; margin-left: 1px; color: #957fb8; vertical-align: -1px; }
+.desk .arrows { width: 26px; height: 10px; }
+.arrows :nth-child(1) { fill: #c34043; }
+.arrows :nth-child(2) { fill: #ffa066; }
+.arrows :nth-child(3) { fill: #98bb6c; }
+.p1 { color: #7e9cd8; }
+.p2 { color: #7aa89f; }
+.p3 { color: #98bb6c; }
+.cursor { background: #c8c093; }
+.win .c { color: #8b8a80; }
+.win .s, .win .add { color: #98bb6c; }
+.win .w { color: #957fb8; }
+.win .f { color: #7e9cd8; }
+.win .m { color: #d27e99; }
+[data-name="viewnior"] { --win-width: min(62cqw, 130cqh); --win-height: calc(min(62cqw, 130cqh) * 0.5625); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
+[data-name="viewnior"] img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Nitrogen. While you use it, the other windows make way for the wallpaper. */
+[data-name="nitrogen"] { --win-width: min(450px, 100cqw - 24px); --win-height: min(var(--win-width) * 0.735 + 59px, 100cqh - 16px); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
+.win[data-name="nitrogen"] { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: #2a2a37; font: 700 14px/24px "Bar", ui-monospace, Consolas, monospace; }
+.win[data-name="nitrogen"][hidden] { display: none; }
+.picking .win:not([data-name="nitrogen"]), .peek .win:not([data-name="nitrogen"]) { opacity: 0.12; transition-duration: 0.25s; }
+.papers { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; flex: 1; min-height: 0; padding: 4px; overflow: auto; scrollbar-width: thin; border: 1px solid #16161d; border-radius: 3px; background: #1f1f28; }
+.desk .papers button { padding: 3px; border-radius: 3px; cursor: pointer; }
+.papers img { display: block; width: 100%; height: auto; border-radius: 1px; }
+.desk .papers button:hover { background: #363646; }
+.desk .papers button[aria-pressed="true"] { background: #957fb8; }
+.picked, .unsaved { display: flex; align-items: center; gap: 6px; }
+.picked span { flex: 1; overflow: hidden; color: #c8c093; text-align: center; text-overflow: ellipsis; }
+.desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; cursor: pointer; }
+.desk :is(.picked, .unsaved) button:hover { background: #54546d; }
+.desk :is(.picked, .unsaved) button:last-child { background: #7fb4ca; color: #16161d; }
+.desk :is(.picked, .unsaved) button:last-child:hover { background: #a3d4d5; }
+.unsaved p { flex: 1; margin: 0; line-height: 17px; text-wrap: balance; }
+.asking .papers { opacity: 0.35; pointer-events: none; }
+.win:not(.asking) .unsaved, .asking .picked { display: none; }
+
+/* Right-click on the wallpaper, like jgmenu */
+.jgmenu { position: absolute; z-index: 6; width: 168px; border: 1px solid #0008; background: #22252df2; box-shadow: 0 8px 24px #0008; color: #b4bac8; font: 700 14px/25px "Bar", ui-monospace, monospace; }
+.jgmenu button { display: block; width: 100%; padding: 0 12px; }
+.desk .jgmenu button:focus { outline: none; background: #76946a; color: #16161d; }
+.jgmenu hr { height: 1px; margin: 3px 6px; border: 0; background: #7e9cd84d; }
+
+/* The windows of the first tag, before linux.js takes over: they open one after the other, like when dwm starts.
+   Every new one takes the big place and moves the others along. (With translate: browsers count a new
+   left or top as the page jumping while it loads.) */
+[data-tag="1"] { --win-left: 8px; --win-top: 8px; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+[data-name="patches"], [data-name="notes"] { --win-left: calc(50cqw + 8px); --win-width: calc(50cqw - 16px); --win-height: calc(50cqh - 12px); }
+[data-name="notes"] { --win-top: calc(50cqh + 4px); }
+.desk:not(.run) [data-tag="1"] { translate: var(--win-x) var(--win-y); transition: none; animation: third 0.86s cubic-bezier(0.25, 0.8, 0.35, 1) backwards; }
+.desk:not(.run) [data-name="patches"] { animation-name: second; }
+.desk:not(.run) [data-name="notes"] { animation-name: first; }
+@keyframes first {
+	0%, 14% { opacity: 0; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	26%, 44% { opacity: 1; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { --win-x: 0px; --win-y: calc(4px - 50cqh); --win-width: calc(50cqw - 16px); --win-height: calc(100cqh - 16px); }
+}
+@keyframes second {
+	0%, 44% { opacity: 0; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { opacity: 1; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+}
+@keyframes third { 0%, 76% { opacity: 0; } }
+
+/* What to press, also for a tap. This and the list below it are for windows too narrow for the ones that slide out. */
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
+.keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
+.keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
+.keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }
+
+/* What the mouse does, by where it is. Pointing at a group shows the place. */
+.mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 0.9375rem; line-height: 1.5; }
+.mouse dt { color: var(--ink); font-weight: 650; }
+.mouse dd { margin: 2px 0 0; color: var(--soft); }
+.mouse b { color: var(--c1); font-weight: 650; }
+.hero:has(~ .mouse [data-on="titles"]:hover, [data-on="titles"]:hover) .titles, .hero:has(~ .mouse [data-on="tags"]:hover, [data-on="tags"]:hover) .tags { outline: 2px solid #ffa066; outline-offset: -2px; }
+.hero:has(~ .mouse [data-on="windows"]:hover, [data-on="windows"]:hover) .win { border-color: #ffa066; }
+.hero:has(~ .mouse [data-on="other"]:hover, [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
+
+/* ---------- The rest of the page ---------- */
+.changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
+.changes h3 { color: color-mix(in oklab, var(--c1) 40%, var(--ink)); font-size: 1.0625rem; font-weight: 650; }
+.changes li { margin-top: 10px; color: var(--text); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.changes .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.shots a { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--pane); transition: border-color 0.25s; }
+.shots a:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+.shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.linux .cards { grid-template-columns: repeat(4, 1fr); margin-top: 18px; }
+.linux .card { padding: 12px 12px 18px; }
+.linux .card :is(h3, p) { margin-inline: 8px; }
+.linux .card h3 { margin-top: 14px; font-size: 1.125rem; }
+.linux .card p { font-size: 0.9375rem; line-height: 1.45; }
+.sketch { display: block; width: 100%; height: auto; border-radius: 9px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 34px; margin-top: 14px; }
+.tools a { font-weight: 650; }
+.tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+
+@media (hover: none) { /* no keyboard there */
+	.keys kbd, .grow span, .mouse { display: none; }
+	.desk.whole { --grow: 34px; }
+}
+@media (max-width: 1080px) { .status .kernel { display: none; } }
+@media (max-width: 940px) {
+	.status .weather, .status .updates { display: none; }
+	.changes, .linux .cards { grid-template-columns: 1fr 1fr; }
+	.tools { grid-template-columns: 1fr 1fr; }
+	.mouse { grid-template-columns: auto auto; justify-content: space-evenly; }
+	.hint span { display: none; }
+}
+@media (max-width: 760px) {
+	.status > :not(.time) { display: none; }
+}
+/* On a phone the main window goes on top, as two next to each other would be too narrow to read */
+@media (max-width: 600px) {
+	.linux .hero { height: min(540px, 100svh - 120px); }
+	.hint { display: none; } /* only the button itself glows */
+	.desk { --bar: 34px; --grow: 34px; }
+	.tags button { width: 29px; }
+	.bar .symbol { min-width: 38px; }
+	.status { display: none; }
+	.titles { overflow: hidden; }
+	.titles button { flex: 0 1 27px; min-width: 20px; padding-left: 4px; }
+	.titles .on { flex: 1 0 27px; padding-left: 7px; }
+	.win pre { font-size: 10.5px; line-height: 16px; }
+	.desk .line { min-height: 16px; }
+	[data-tag="1"] { --win-width: calc(100cqw - 16px); --win-height: calc(50cqh - 12px); }
+	[data-name="patches"], [data-name="notes"] { --win-left: 8px; --win-top: calc(50cqh + 4px); --win-width: calc(50cqw - 12px); }
+	[data-name="notes"] { --win-left: calc(50cqw + 4px); }
+	.desk:not(.run) .win { animation: none; }
+	[data-name="viewnior"] { --win-width: 90cqw; --win-height: 50.6cqw; }
+	.desk .dmenu input { width: 90px; }
+	.found { overflow-x: auto; scrollbar-width: none; }
+	.changes { grid-template-columns: 1fr; padding: 20px 20px 14px; }
+	.shots, .linux .cards, .tools { grid-template-columns: 1fr; }
+}
