@@ -122,8 +122,63 @@ function flood(el) {
 	for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, (e) => fillFrom(el, e));
 	press(el);
 }
+
+/* ---------- Links in text: the line under them burns like a fuse ---------- */
+function fuse(link) {
+	let fire; // the line, while it catches or goes out
+	const spark = (kind, frames, how) => {
+		const el = document.createElement('i');
+		el.className = kind;
+		link.append(el);
+		el.animate(frames, how).onfinish = () => el.remove();
+		return el;
+	};
+	const cut = (left, right) => `inset(0 ${right}px 0 ${left}px)`; // what is dark on either side
+	const burn = (frames, how) => {
+		fire?.cancel();
+		fire = link.animate(frames, { ...how, pseudoElement: '::after' });
+	};
+	// Both ways at the same speed, so it reaches the end that is nearer first
+	const light = (x) => {
+		const w = link.offsetWidth;
+		const near = Math.min(x, w - x);
+		const far = w - near;
+		const duration = far * 1.7 + 60;
+		link.classList.add('burning');
+		burn({ clipPath: [cut(x, w - x), cut(x - near, w - x - near), cut(0, 0)], offset: [0, near / far, 1] }, { duration });
+		for (const to of [0, w]) {
+			const time = Math.abs(to - x) / far * duration;
+			if (time < 20) continue; // it starts there
+			const there = `translateX(${to}px)`;
+			spark('ember', { transform: [`translateX(${x}px)`, there, there], opacity: [1, 1, 0], offset: [0, time / (time + 90), 1] }, time + 90);
+		}
+	};
+	const goOut = (x) => {
+		const from = getComputedStyle(link, '::after').clipPath; // it may not have burnt through yet
+		link.classList.remove('burning');
+		burn({ clipPath: [from, cut(x, link.offsetWidth - x)] }, { duration: 200, easing: 'ease-in' });
+	};
+	link.addEventListener('pointerenter', (e) => light(spotIn(link, e).x));
+	link.addEventListener('pointerleave', (e) => goOut(spotIn(link, e).x));
+	link.addEventListener('focus', () => { if (link.matches(':focus-visible:not(:hover)')) light(0); });
+	link.addEventListener('blur', () => { if (link.matches('.burning:not(:hover)')) goOut(link.offsetWidth); });
+	link.addEventListener('click', (e) => {
+		const x = e.detail ? spotIn(link, e).x : link.offsetWidth / 2; // or it was the Enter key
+		light(x);
+		for (let i = 0; i < 9; i++) {
+			const away = between(-26, 26);
+			spark('fleck', [
+				{ transform: 'none', opacity: 1, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
+				{ transform: `translate(${away * 0.6}px, ${between(-24, -8)}px)`, opacity: 1, offset: 0.4, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+				{ transform: `translate(${away}px, ${between(6, 16)}px)`, opacity: 0 },
+			], between(320, 520)).style.left = `${x}px`;
+		}
+	});
+}
+
 // Everything in a page that does something, once for each page
 function dress(part) {
+	part.querySelectorAll('.go a, .intro > p a, footer a').forEach(fuse);
 	part.querySelectorAll('.flood').forEach(flood);
 	part.querySelectorAll('.solid').forEach(press);
 	part.querySelectorAll('.track').forEach(runAround);
@@ -763,8 +818,7 @@ async function swap(next) {
 }
 
 root.classList.toggle('reading', !!view.main.querySelector('article'));
-dress(menu);
-dress(view.main);
+for (const part of [menu, view.main, document.querySelector('body > footer')]) dress(part);
 for (const job of onPage) job();
 
 /* ---------- Open the connection to GitHub as soon as you point at a link to it ---------- */

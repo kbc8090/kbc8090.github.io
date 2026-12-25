@@ -407,16 +407,21 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 /* main.js draws the snake here. The canvas reaches past the box to leave room for its glow. */
 .track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
 
-/* Links in text: the underline runs in from the left and leaves to the right */
+/* Links in text: a spark lands on the line where the pointer comes in and burns along it to both ends (see main.js) */
 .go a, .intro > p a, footer a {
+	--spark: #fff;
+	position: relative;
 	padding-block: 6px;
+	white-space: nowrap; /* the spark runs along one line */
 	text-decoration: none;
-	background:
-		linear-gradient(90deg, var(--c1), var(--mid), var(--c2)) no-repeat 100% calc(100% - 4px) / 0% 2px,
-		linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
-	transition: background-size 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+	background: linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
 }
-.go a:hover, .go a:focus-visible, .intro > p a:hover, .intro > p a:focus-visible, footer a:hover, footer a:focus-visible { background-position: 0 calc(100% - 4px), 0 calc(100% - 4px); background-size: 100% 2px, 100% 1px; }
+[data-mode="light"] :is(.go a, .intro > p a, footer a) { --spark: var(--c1); }
+:is(.go a, .intro > p a, footer a)::after { content: ""; position: absolute; inset: auto 0 3px; height: 2px; background: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); clip-path: inset(0 100% 0 0); pointer-events: none; }
+:is(.go a, .intro > p a, footer a).burning::after { clip-path: inset(0); }
+.ember, .fleck { position: absolute; pointer-events: none; }
+.ember { left: -8px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, var(--spark) 14%, color-mix(in srgb, var(--c1) 60%, transparent) 30%, color-mix(in srgb, var(--c1) 18%, transparent) 60%, transparent); }
+.fleck { bottom: 3px; width: 2px; height: 2px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 5px 1px var(--c1); }
 
 /* ---------- Projects ---------- */
 #projects { padding-top: clamp(52px, 5.5vw, 72px); }
@@ -544,7 +549,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="/main.js?v=36" defer></script>
+<script src="/main.js?v=37" defer></script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
