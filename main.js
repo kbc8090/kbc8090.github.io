@@ -23,6 +23,10 @@ addEventListener('pointermove', (e) => {
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
    lines stay where they are while it moves over them, and most pointer moves cost nothing. */
+const chromium = !('mozInnerScreenX' in window || 'GestureEvent' in window); // Chrome, Edge and so on, not Firefox or Safari
+// How canvases are drawn. The first time Chromium has the graphics card draw one, the whole picture can stop for a moment, just
+// when you scroll there. This makes the processor do it instead, which is quick for such small ones.
+const DRAWN = { willReadFrequently: chromium };
 let shine = () => {};
 if (matchMedia('(any-hover: hover)').matches) {
 	const LINES = 0.15;  // brightness in the middle, of the grid lines
@@ -39,7 +43,7 @@ if (matchMedia('(any-hover: hover)').matches) {
 	const draw = (left, top) => {
 		spot.width = spot.height = Math.round(SIZE * ratio);
 		spot.style.width = `${spot.width / ratio}px`;
-		const pen = spot.getContext('2d');
+		const pen = spot.getContext('2d', DRAWN);
 		pen.fillStyle = `rgb(255 255 255/${FILL})`;
 		pen.fillRect(0, 0, spot.width, spot.width);
 		pen.fillStyle = `rgb(255 255 255/${LINES})`;
@@ -501,7 +505,7 @@ function runAround(track) {
 	const PACE = 65;    // pixels per second
 	const LENGTH = 240; // spark to tip of tail, in pixels
 	const SPARK = 20;   // size of the glow round the spark
-	const pen = track.getContext('2d');
+	const pen = track.getContext('2d', DRAWN);
 	const box = track.parentElement;
 	// First color at the head, second at the tail, passing through the hues between
 	const mix = (t, alpha) => {
@@ -603,9 +607,8 @@ function runAround(track) {
 }
 
 /* ---------- What you see comes in row by row, out of a blur, after a click in the menu ---------- */
-// Only Firefox and Safari get the blur. In Chrome, Edge and other Chromium browsers one that changes its strength can stop
-// the whole picture for up to a third of a second, again and again, so there things just fade and slide in.
-const blurs = 'mozInnerScreenX' in window || 'GestureEvent' in window;
+// Not in Chromium: there a blur that changes its strength can stop the whole picture for up to a third of a second, again and
+// again, so things just fade and slide in.
 function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });
@@ -621,7 +624,7 @@ function comeIn() {
 			last = top;
 		}
 		const how = { delay: Math.min(row, 4) * 39, fill: 'backwards' };
-		el.animate({ opacity: [0, 1], ...(blurs && { filter: ['blur(10px)', 'blur(0)'] }) }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+		el.animate({ opacity: [0, 1], ...(!chromium && { filter: ['blur(10px)', 'blur(0)'] }) }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 		if (el.tagName === 'FOOTER') continue; // below its place it would make the page longer
 		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
 		el.animate({ transform: ['translateY(28px) scale(0.985)', 'none'] }, { ...how, duration: 243, easing: 'cubic-bezier(0.297, 0.665, 0.526, 0.91)' });
