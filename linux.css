@@ -115,30 +115,31 @@
 .bare .bar { display: none; }
 .area > picture { position: absolute; inset: 0; } /* a new one fades in over the last */
 .wall { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Registered, so windows can glide from one place to the next */
-@property --left { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --top { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --width { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --height { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Registered, so windows can glide from one place to the next. This counts for every page that these styles get to,
+   so no other may use the same names; build.mjs checks that. */
+@property --win-left { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-height { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --win-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .win {
 	/* As big as the wallpaper is when it covers this area */
 	--w: max(100cqw, 181.47cqh);
 	--h: max(100cqh, 55.1cqw);
 	position: absolute;
-	left: var(--left);
-	top: var(--top);
-	width: var(--width);
-	height: var(--height);
+	left: var(--win-left);
+	top: var(--win-top);
+	width: var(--win-width);
+	height: var(--win-height);
 	z-index: 1;
 	overflow: hidden;
 	border: 2px solid #54546d;
 	border-radius: 8px;
-	background: linear-gradient(#1f1f28e3 0 0), var(--wall) calc((100cqw - var(--w)) / 2 - var(--left) - var(--x)) calc((100cqh - var(--h)) / 2 - var(--top) - var(--y)) / var(--w) var(--h);
+	background: linear-gradient(#1f1f28e3 0 0), var(--wall) calc((100cqw - var(--w)) / 2 - var(--win-left) - var(--win-x)) calc((100cqh - var(--h)) / 2 - var(--win-top) - var(--win-y)) / var(--w) var(--h);
 	background-origin: border-box;
 	transition: 0.17s cubic-bezier(0.25, 0.8, 0.35, 1);
-	transition-property: --left, --top, --width, --height, opacity;
+	transition-property: --win-left, --win-top, --win-width, --win-height, opacity;
 }
 .win[hidden], .desk [hidden] { display: none; }
 .win.on { z-index: 2; border-color: #a3d4d5; }
@@ -178,11 +179,11 @@
 .win .w { color: #957fb8; }
 .win .f { color: #7e9cd8; }
 .win .m { color: #d27e99; }
-[data-name="viewnior"] { --width: min(62cqw, 130cqh); --height: calc(min(62cqw, 130cqh) * 0.5625); --left: calc((100cqw - var(--width)) / 2); --top: calc((100cqh - var(--height)) / 2); }
+[data-name="viewnior"] { --win-width: min(62cqw, 130cqh); --win-height: calc(min(62cqw, 130cqh) * 0.5625); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
 [data-name="viewnior"] img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Nitrogen. While you use it, the other windows make way for the wallpaper. */
-[data-name="nitrogen"] { --width: min(450px, 100cqw - 24px); --height: min(var(--width) * 0.735 + 59px, 100cqh - 16px); --left: calc((100cqw - var(--width)) / 2); --top: calc((100cqh - var(--height)) / 2); }
+[data-name="nitrogen"] { --win-width: min(450px, 100cqw - 24px); --win-height: min(var(--win-width) * 0.735 + 59px, 100cqh - 16px); --win-left: calc((100cqw - var(--win-width)) / 2); --win-top: calc((100cqh - var(--win-height)) / 2); }
 .win[data-name="nitrogen"] { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: #2a2a37; font: 700 14px/24px "Bar", ui-monospace, Consolas, monospace; }
 .win[data-name="nitrogen"][hidden] { display: none; }
 .picking .win:not([data-name="nitrogen"]), .peek .win:not([data-name="nitrogen"]) { opacity: 0.12; transition-duration: 0.25s; }
@@ -210,20 +211,20 @@
 /* The windows of the first tag, before linux.js takes over: they open one after the other, like when dwm starts.
    Every new one takes the big place and moves the others along. (With translate: browsers count a new
    left or top as the page jumping while it loads.) */
-[data-tag="1"] { --left: 8px; --top: 8px; --width: calc(50cqw - 8px); --height: calc(100cqh - 16px); }
-[data-name="patches"], [data-name="notes"] { --left: calc(50cqw + 8px); --width: calc(50cqw - 16px); --height: calc(50cqh - 12px); }
-[data-name="notes"] { --top: calc(50cqh + 4px); }
-.desk:not(.run) [data-tag="1"] { translate: var(--x) var(--y); transition: none; animation: third 0.86s cubic-bezier(0.25, 0.8, 0.35, 1) backwards; }
+[data-tag="1"] { --win-left: 8px; --win-top: 8px; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+[data-name="patches"], [data-name="notes"] { --win-left: calc(50cqw + 8px); --win-width: calc(50cqw - 16px); --win-height: calc(50cqh - 12px); }
+[data-name="notes"] { --win-top: calc(50cqh + 4px); }
+.desk:not(.run) [data-tag="1"] { translate: var(--win-x) var(--win-y); transition: none; animation: third 0.86s cubic-bezier(0.25, 0.8, 0.35, 1) backwards; }
 .desk:not(.run) [data-name="patches"] { animation-name: second; }
 .desk:not(.run) [data-name="notes"] { animation-name: first; }
 @keyframes first {
-	0%, 14% { opacity: 0; --x: -50cqw; --y: calc(4px - 50cqh); --width: calc(100cqw - 16px); --height: calc(100cqh - 16px); }
-	26%, 44% { opacity: 1; --x: -50cqw; --y: calc(4px - 50cqh); --width: calc(100cqw - 16px); --height: calc(100cqh - 16px); }
-	63%, 76% { --x: 0px; --y: calc(4px - 50cqh); --width: calc(50cqw - 16px); --height: calc(100cqh - 16px); }
+	0%, 14% { opacity: 0; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	26%, 44% { opacity: 1; --win-x: -50cqw; --win-y: calc(4px - 50cqh); --win-width: calc(100cqw - 16px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { --win-x: 0px; --win-y: calc(4px - 50cqh); --win-width: calc(50cqw - 16px); --win-height: calc(100cqh - 16px); }
 }
 @keyframes second {
-	0%, 44% { opacity: 0; --x: -50cqw; --width: calc(50cqw - 8px); --height: calc(100cqh - 16px); }
-	63%, 76% { opacity: 1; --x: -50cqw; --width: calc(50cqw - 8px); --height: calc(100cqh - 16px); }
+	0%, 44% { opacity: 0; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
+	63%, 76% { opacity: 1; --win-x: -50cqw; --win-width: calc(50cqw - 8px); --win-height: calc(100cqh - 16px); }
 }
 @keyframes third { 0%, 76% { opacity: 0; } }
 
@@ -290,11 +291,11 @@
 	.titles .on { flex: 1 0 27px; padding-left: 7px; }
 	.win pre { font-size: 10.5px; line-height: 16px; }
 	.desk .line { min-height: 16px; }
-	[data-tag="1"] { --width: calc(100cqw - 16px); --height: calc(50cqh - 12px); }
-	[data-name="patches"], [data-name="notes"] { --left: 8px; --top: calc(50cqh + 4px); --width: calc(50cqw - 12px); }
-	[data-name="notes"] { --left: calc(50cqw + 4px); }
+	[data-tag="1"] { --win-width: calc(100cqw - 16px); --win-height: calc(50cqh - 12px); }
+	[data-name="patches"], [data-name="notes"] { --win-left: 8px; --win-top: calc(50cqh + 4px); --win-width: calc(50cqw - 12px); }
+	[data-name="notes"] { --win-left: calc(50cqw + 4px); }
 	.desk:not(.run) .win { animation: none; }
-	[data-name="viewnior"] { --width: 90cqw; --height: 50.6cqw; }
+	[data-name="viewnior"] { --win-width: 90cqw; --win-height: 50.6cqw; }
 	.desk .dmenu input { width: 90px; }
 	.found { overflow-x: auto; scrollbar-width: none; }
 	.changes { grid-template-columns: 1fr; padding: 20px 20px 14px; }

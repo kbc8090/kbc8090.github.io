@@ -25,8 +25,21 @@ const script = take(/main\.js\?v=\d+/);
 const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
 // What only these pages have: their styles, and a script with a new address whenever the file changes.
 // main.js also puts them in the page you come from, on the way there.
+// So these styles are there on every page in the end. Those of the Linux page only count inside it: each selector gets
+// :where(.linux) in front, which adds no weight. (Not those that start with the page itself, or are for the root.)
+const within = (css) => css.replace(/\/\*[^]*?\*\//g, '').replace(/([^{}]+)(\{[^{}]*\})/g, (rule, before, body) => {
+	const selectors = before.trim();
+	if (/^(@|\d|from\b|to\b)/.test(selectors)) return rule; // a font, a variable or a step of an animation
+	const each = selectors.match(/(?:[^,(]|\((?:[^()]|\([^()]*\))*\))+/g).map((one) => one.trim());
+	return `\n${each.map((one) => (/^\.(linux|covered)\b/.test(one) ? one : `:where(.linux) ${one}`)).join(', ')} ${body}`;
+}).replace(/\n\s*\n/g, '\n');
+const css = { blog: readFileSync('blog.css', 'utf8'), linux: within(readFileSync('linux.css', 'utf8')) };
+// A registered variable cannot be confined like that, and breaks one with the same name on another page
+for (const [own, other] of [['linux', 'blog'], ['blog', 'linux']]) for (const [, name] of css[own].matchAll(/@property (--[\w-]+)/g)) {
+	if (new RegExp(`${name}(?![\\w-])`).test(styles + css[other])) throw new Error(`${name} is registered in ${own}.css, but another page uses it as well`);
+}
 const extra = (name) => `<style data-for="${name}">
-${readFileSync(`${name}.css`, 'utf8')}</style>
+${css[name]}</style>
 <script data-for="${name}" src="/${name}.js?v=${version(readFileSync(`${name}.js`))}" defer></script>`;
 const extras = { blog: extra('blog'), linux: extra('linux') };
 // The 3D golfer, only for posts that have one: its parts in golf/src put together as one script

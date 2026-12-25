@@ -98,8 +98,8 @@ function startDesk(main) {
 	};
 	const SIDES = ['left', 'top', 'width', 'height'];
 	const put = (c, box) => SIDES.forEach((side, i) => {
-		if (box) c.el.style.setProperty(`--${side}`, `calc(${box[i][0] * 100}${i % 2 ? 'cqh' : 'cqw'} + ${box[i][1]}px)`);
-		else c.el.style.removeProperty(`--${side}`); // the size it has in linux.css
+		if (box) c.el.style.setProperty(`--win-${side}`, `calc(${box[i][0] * 100}${i % 2 ? 'cqh' : 'cqw'} + ${box[i][1]}px)`);
+		else c.el.style.removeProperty(`--win-${side}`); // the size it has in linux.css
 	});
 	const FULL = [[0, 0], [0, 0], [1, 0], [1, 0]];
 
