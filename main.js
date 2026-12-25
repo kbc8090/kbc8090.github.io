@@ -602,29 +602,10 @@ function runAround(track) {
 	new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; }).observe(box); // the newest is last
 }
 
-/* ---------- What you see comes in out of a blur, row by row, after a click in the menu ---------- */
-// Chrome builds a small graphics program for each strength of a blur when it first needs it. That would be over a dozen
-// during the first click, and the picture stands still for each. So a patch that nobody sees goes through them beforehand,
-// one at a time and only while nothing moves. Until that is done, things come in without the blur.
-let blurs = 'mozInnerScreenX' in window || 'GestureEvent' in window; // Firefox and Safari have one program for them all
-if (!blurs) addEventListener('load', async () => {
-	let quiet = performance.now() + 300; // from then on
-	const listening = new AbortController();
-	for (const type of ['scroll', 'pointerdown', 'keydown']) {
-		addEventListener(type, () => { quiet = performance.now() + 900; }, { capture: true, passive: true, signal: listening.signal });
-	}
-	const patch = document.createElement('div'); // any smaller, and Chrome takes other programs than for a card
-	patch.style = 'position: fixed; top: 60px; left: 60px; width: 200px; height: 200px; background: #8881; opacity: 0.01; pointer-events: none; will-change: transform';
-	document.body.append(patch);
-	for (let strength = 10; strength > 0.1; strength *= 0.85) {
-		do await new Promise((next) => setTimeout(next, 25)); while (document.hidden || performance.now() < quiet);
-		patch.style.filter = `blur(${strength}px)`;
-		await new Promise((next) => requestAnimationFrame(next));
-	}
-	patch.remove();
-	listening.abort();
-	blurs = true;
-});
+/* ---------- What you see comes in row by row, out of a blur, after a click in the menu ---------- */
+// Only Firefox and Safari get the blur. In Chrome, Edge and other Chromium browsers one that changes its strength can stop
+// the whole picture for up to a third of a second, again and again, so there things just fade and slide in.
+const blurs = 'mozInnerScreenX' in window || 'GestureEvent' in window;
 function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });

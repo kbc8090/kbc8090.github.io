@@ -64,7 +64,9 @@
 	--bg: #08090c;
 	--panel: #10131a;
 	--pane: #10131ad0; /* the panel color, slightly see-through */
-	--glass: #262b38b8; /* the menu */
+	--glass: #1c223359; /* the menu: a see-through tint, */
+	--lens: blur(10px) saturate(2.2) brightness(0.68); /* what it does to the page behind it, */
+	--rim: #ffffff14; /* and the light on its edge */
 	--boxed: #0d1017e6;
 	--float: #1a1e27; /* what opens on top of the page */
 	--sheet: #171c26a6; /* blog posts, and the code in them */
@@ -118,7 +120,9 @@
 	--bg: #1b1f28;
 	--panel: #252a35;
 	--pane: #272c38d0;
-	--glass: #3b4252b8;
+	--glass: #2b344959;
+	--lens: blur(10px) saturate(2.1) brightness(0.74);
+	--rim: #ffffff17;
 	--boxed: #232833e6;
 	--float: #2f3543;
 	--sheet: #2b313ea6;
@@ -138,7 +142,9 @@
 	--bg: #f2f4f8;
 	--panel: #fff;
 	--pane: #ffffffb8;
-	--glass: #fafbffdb; /* the pictures are dark, so little of them may show through */
+	--glass: #ffffff4d;
+	--lens: blur(10px) saturate(2.2) contrast(0.42) brightness(1.4); /* lifts dark pictures, so that the links stay readable on them */
+	--rim: #ffffffb3;
 	--boxed: #ffffffe6;
 	--float: #fff;
 	--sheet: #ffffffb3;
@@ -236,12 +242,13 @@ a { color: inherit; }
 	z-index: -1;
 	clip-path: inset(32px round 18px);
 	background: var(--glass);
-	-webkit-backdrop-filter: blur(16px) saturate(1.5);
-	backdrop-filter: blur(16px) saturate(1.5);
+	-webkit-backdrop-filter: var(--lens);
+	backdrop-filter: var(--lens);
 	pointer-events: none;
 }
+.menu::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; }
 .menu nav { display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 12px 0 24px; font-weight: 500; }
-.menu a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--soft); }
+.menu a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--text); }
 /* The links fill with color like the other boxes, but only the section you are in has a box at rest */
 .menu .flood:not([aria-current]) { background: none; }
 .menu .flood::after { content: none; }
@@ -533,7 +540,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="/main.js?v=34" defer></script>
+<script src="/main.js?v=35" defer></script>
 <style data-for="linux">
 
 @font-face { font-family: "Bar"; src: url("/fonts/ubuntu-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
