@@ -603,6 +603,28 @@ function runAround(track) {
 }
 
 /* ---------- What you see comes in out of a blur, row by row, after a click in the menu ---------- */
+// Chrome builds a small graphics program for each strength of a blur when it first needs it. That would be over a dozen
+// during the first click, and the picture stands still for each. So a patch that nobody sees goes through them beforehand,
+// one at a time and only while nothing moves. Until that is done, things come in without the blur.
+let blurs = 'mozInnerScreenX' in window || 'GestureEvent' in window; // Firefox and Safari have one program for them all
+if (!blurs) addEventListener('load', async () => {
+	let quiet = performance.now() + 300; // from then on
+	const listening = new AbortController();
+	for (const type of ['scroll', 'pointerdown', 'keydown']) {
+		addEventListener(type, () => { quiet = performance.now() + 900; }, { capture: true, passive: true, signal: listening.signal });
+	}
+	const patch = document.createElement('div'); // any smaller, and Chrome takes other programs than for a card
+	patch.style = 'position: fixed; top: 60px; left: 60px; width: 200px; height: 200px; background: #8881; opacity: 0.01; pointer-events: none; will-change: transform';
+	document.body.append(patch);
+	for (let strength = 10; strength > 0.1; strength *= 0.85) {
+		do await new Promise((next) => setTimeout(next, 25)); while (document.hidden || performance.now() < quiet);
+		patch.style.filter = `blur(${strength}px)`;
+		await new Promise((next) => requestAnimationFrame(next));
+	}
+	patch.remove();
+	listening.abort();
+	blurs = true;
+});
 function comeIn() {
 	const place = document.getElementById(location.hash.slice(1));
 	if (place) place.scrollIntoView({ behavior: 'instant' });
@@ -618,7 +640,7 @@ function comeIn() {
 			last = top;
 		}
 		const how = { delay: Math.min(row, 4) * 39, fill: 'backwards' };
-		el.animate({ opacity: [0, 1], filter: ['blur(10px)', 'blur(0)'] }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+		el.animate({ opacity: [0, 1], ...(blurs && { filter: ['blur(10px)', 'blur(0)'] }) }, { ...how, duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 		if (el.tagName === 'FOOTER') continue; // below its place it would make the page longer
 		// The same curve, but only its first 95%. The rest is one last pixel, which would come late, when all is sharp.
 		el.animate({ transform: ['translateY(28px) scale(0.985)', 'none'] }, { ...how, duration: 243, easing: 'cubic-bezier(0.297, 0.665, 0.526, 0.91)' });
