@@ -374,7 +374,7 @@ const flapKeys = [
 	[['Next, previous', 'j', 'k'], ['Move along', 'S-j', 'S-k'], ['Main spot', 'v'], ['Float', 'S- '], ['Fill the screen', 'f'], ['Hide, show', 'y', 's'], ['Close', 'q']],
 	[['Side by side', 't'], ['Main on top', 'u'], ['One at a time', 'm'], ['Move split', 'h', ';'], ['Main windows', 'i', 'S-i'], ['Gap size', '-', '='], ['Gaps on, off', 'S-=']],
 	[['Go to a tag', '1-7'], ['Send window', 'S-1-7']],
-	[['Terminal', 'enter'], ['Launcher', 'd'], ['Wallpaper', 'n'], ['Random one', 'S-n'], ['Bar on, off', 'b']],
+	[['Terminal', 'enter'], ['Launcher', 'd'], ['Wallpaper', 'n'], ['Random Wallpaper', 'S-n'], ['Bar on, off', 'b']],
 ];
 const flapMouse = [
 	['titles', 'Window titles', [['Go to it, or hide it', 'Click'], ['Close it', 'Middle-click'], ['Go through them', 'Scroll'], ['Menu', 'Right-click']]],

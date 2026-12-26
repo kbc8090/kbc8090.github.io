@@ -174,6 +174,23 @@ function startList({ main, title: name }) {
 		for (const el of [sheet, ...sheet.children]) for (const animation of el.getAnimations()) animation.cancel();
 	}
 
+	/* ---------- The posts you can see are fetched ahead, while the browser has nothing else to do ---------- */
+	const idle = window.requestIdleCallback ?? ((job) => setTimeout(job, 200)); // Safari has none
+	const onScreen = new IntersectionObserver((seen) => {
+		for (const { isIntersecting, target } of seen) if (isIntersecting) idle(() => {
+			if (!document.hidden) load(target.pathname).catch(() => {}); // the click will find out
+		});
+	});
+	const lookAgain = () => {
+		onScreen.disconnect();
+		if (!document.hidden) for (const card of cards) onScreen.observe(card);
+	};
+	if (window.navigation && !navigator.connection?.saveData) {
+		if (document.readyState === 'complete') lookAgain();
+		else addEventListener('load', lookAgain, { once: true });
+		document.addEventListener('visibilitychange', lookAgain); // main.js forgets them all when you leave
+	}
+
 	return {
 		follow,
 		knows: (path) => path === LIST || cards.some(({ pathname }) => pathname === path),

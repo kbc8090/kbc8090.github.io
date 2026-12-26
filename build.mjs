@@ -71,7 +71,7 @@ ${pickFont}
 <style>${styles}</style>
 <script src="/${script}" defer></script>
 ${extras[kind]}
-${take(/<!--[^\n]*-->\n<script type="speculationrules">[^\n]*/)}
+${take(/<script>\/\* A link clicked before[^]*?<script type="speculationrules">[^\n]*/)}
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>
