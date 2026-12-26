@@ -29,13 +29,13 @@
 @font-face { font-family: "Invention"; src: url("/old/fonts/Invention.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
 @font-face { font-family: "Golos Text"; src: url("/fonts/golos.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 97%; }
 @font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 103%; }
-@font-face { font-family: "Figtree"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
+@font-face { font-family: "Parkinsans"; src: url("/fonts/parkinsans.woff2") format("woff2"); font-weight: 300 800; font-display: swap; size-adjust: 93%; }
 @font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 98%; }
 @font-face { font-family: "Ubuntu Sans"; src: url("/fonts/ubuntu.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 104%; }
 @font-face { font-family: "Recursive"; src: url("/fonts/recursive.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
 @font-face { font-family: "Rubik"; src: url("/fonts/rubik.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 99%; }
-@font-face { font-family: "Quando"; src: url("/fonts/quando.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 87%; }
+@font-face { font-family: "SUSE"; src: url("/fonts/suse.woff2") format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 107%; }
 @font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 103%; }
 @font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 103%; }
 @font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; size-adjust: 103%; }
@@ -174,13 +174,13 @@
 [data-font="invention"] { --font: "Invention"; }
 [data-font="golos"] { --font: "Golos Text"; }
 [data-font="google-sans"] { --font: "Google Sans"; }
-[data-font="figtree"] { --font: "Figtree"; }
+[data-font="parkinsans"] { --font: "Parkinsans"; }
 [data-font="inter"] { --font: "Inter"; }
 [data-font="ubuntu"] { --font: "Ubuntu Sans"; }
 [data-font="atkinson"] { --font: "Atkinson Hyperlegible Next"; }
 [data-font="recursive"] { --font: "Recursive"; }
 [data-font="rubik"] { --font: "Rubik"; }
-[data-font="quando"] { --font: "Quando"; }
+[data-font="suse"] { --font: "SUSE"; }
 [data-font="fira-sans"] { --font: "Fira Sans"; }
 [data-font="onest"] { --font: "Onest"; }
 [data-font="varela-round"] { --font: "Varela Round"; }
@@ -191,7 +191,7 @@
 [data-font="red-hat-display"] { --font: "Red Hat Display"; }
 [data-font="expose"] { --font: "Expose"; word-spacing: 1.5px; /* its spaces are narrow */ }
 [data-font="ubuntu"], [data-font="manrope"], [data-font="red-hat-display"] { font-weight: 450; } /* a bit thin otherwise */
-[data-font="varela-round"], [data-font="quando"] { font-synthesis: weight; } /* they have no bold of their own */
+[data-font="varela-round"] { font-synthesis: weight; } /* it has no bold of its own */
 :root, [data-font] { font-family: var(--font), "Stand-in", system-ui, sans-serif; }
 
 /* Older Safari does not know scrollbar-color */
@@ -701,13 +701,13 @@ article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(-
 			<label data-font="invention"><input type="radio" name="font" value="invention">Invention</label>
 			<label data-font="golos"><input type="radio" name="font" value="golos">Golos Text</label>
 			<label data-font="google-sans"><input type="radio" name="font" value="google-sans">Google Sans</label>
-			<label data-font="figtree"><input type="radio" name="font" value="figtree">Figtree</label>
+			<label data-font="parkinsans"><input type="radio" name="font" value="parkinsans">Parkinsans</label>
 			<label data-font="inter"><input type="radio" name="font" value="inter">Inter</label>
 			<label data-font="ubuntu"><input type="radio" name="font" value="ubuntu">Ubuntu</label>
 			<label data-font="atkinson"><input type="radio" name="font" value="atkinson">Atkinson</label>
 			<label data-font="recursive"><input type="radio" name="font" value="recursive">Recursive</label>
 			<label data-font="rubik"><input type="radio" name="font" value="rubik">Rubik</label>
-			<label data-font="quando"><input type="radio" name="font" value="quando">Quando</label>
+			<label data-font="suse"><input type="radio" name="font" value="suse">SUSE</label>
 			<label data-font="fira-sans"><input type="radio" name="font" value="fira-sans">Fira Sans</label>
 			<label data-font="onest"><input type="radio" name="font" value="onest">Onest</label>
 			<label data-font="varela-round"><input type="radio" name="font" value="varela-round">Varela Round</label>
