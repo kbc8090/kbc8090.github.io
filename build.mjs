@@ -75,7 +75,7 @@ ${pickFont}
 <style>${styles}</style>
 <script src="/${script}" defer></script>
 ${extras[kind]}
-${main.includes('class="golf"') ? golfHead : ''}${take(/<!--[^\n]*-->\n<script type="speculationrules">[^\n]*/)}
+${main.includes('class="golf"') ? golfHead : ''}${take(/<script>\/\* A link clicked before[^]*?<script type="speculationrules">[^\n]*/)}
 </head>
 <body>
 <a class="skip" href="#start">Skip the menu</a>

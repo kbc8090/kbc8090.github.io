@@ -630,6 +630,26 @@ article table { display: block; overflow-x: auto; border-collapse: collapse; fon
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
 <script data-for="blog" src="/blog.js?v=d45b67d3" defer></script>
+<script>/* A link clicked before the scripts above are ready waits for them, or the page would load anew instead of animating. Two seconds at most. */
+if (window.navigation) {
+	let link;
+	const hold = (e) => {
+		const a = e.target.closest?.("a");
+		if (a?.origin !== location.origin || a.target || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		if (!link) setTimeout(go, 2000);
+		link = a;
+	};
+	const go = () => {
+		removeEventListener("click", hold, true);
+		link?.click();
+		link = null;
+	};
+	addEventListener("click", hold, true);
+	addEventListener("scripts-ready", go, { once: true });
+}</script>
+<script type="module">dispatchEvent(new Event("scripts-ready"));</script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
