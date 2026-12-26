@@ -79,6 +79,14 @@
 	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 	.hero ~ :is(.keys, .mouse) { display: none; } /* they say the same */
 }
+/* While something slides, Firefox draws its text a bit lower, so every row would jump when it stops.
+   It does not when it gets each place from a variable. Chrome has no such trouble, and slides better without. */
+@property --slide { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@supports (-moz-appearance: none) {
+	.flap > div { --slide: var(--away, 0px); translate: var(--slide); transition: --slide 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+	.out .flap > div { --slide: 0px; translate: var(--slide); transition: --slide 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+	.out .flap ~ .flap > div { --slide: -0.02px; } /* in windows of an odd width 0 is just past the middle of a pixel, and it would jump there */
+}
 .flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
 .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .flap div > div + div { margin-top: 1.7cqh; }

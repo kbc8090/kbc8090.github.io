@@ -627,6 +627,12 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 :where(.linux) .hero ~ :is(.keys, .mouse) { display: none; } 
 }
+@property --slide { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@supports (-moz-appearance: none) {
+:where(.linux) .flap > div { --slide: var(--away, 0px); translate: var(--slide); transition: --slide 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+:where(.linux) .out .flap > div { --slide: 0px; translate: var(--slide); transition: --slide 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+:where(.linux) .out .flap ~ .flap > div { --slide: -0.02px; } 
+}
 :where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
 :where(.linux) .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 :where(.linux) .flap div > div + div { margin-top: 1.7cqh; }
