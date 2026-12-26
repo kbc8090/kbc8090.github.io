@@ -186,9 +186,12 @@ function startList({ main, title: name }) {
 		for (const el of [sheet, ...sheet.children]) for (const animation of el.getAnimations()) animation.cancel();
 	}
 
-	/* ---------- The posts you can see are fetched ahead, so a click does not have to wait ---------- */
+	/* ---------- The posts you can see are fetched ahead, while the browser has nothing else to do ---------- */
+	const idle = window.requestIdleCallback ?? ((job) => setTimeout(job, 200)); // Safari has none
 	const onScreen = new IntersectionObserver((seen) => {
-		for (const { isIntersecting, target } of seen) if (isIntersecting) load(target.pathname).catch(() => {}); // the click will find out
+		for (const { isIntersecting, target } of seen) if (isIntersecting) idle(() => {
+			if (!document.hidden) load(target.pathname).catch(() => {}); // the click will find out
+		});
 	});
 	const lookAgain = () => {
 		onScreen.disconnect();
