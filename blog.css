@@ -65,7 +65,7 @@ article h1, article h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.25
 article h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.3; }
 article :is(h1, h2, h3) + * { margin-top: 0.4em; }
 article strong { color: var(--ink); font-weight: 650; }
-article em { font-synthesis: style; } /* most of the fonts have no italics, so let the browser slant them */
+article em { font-synthesis: style; } /* the font has no italics, so let the browser slant it */
 article a { color: var(--ink); text-decoration-color: var(--c1); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color 0.2s; }
 article a:hover { color: var(--c1); }
 article ul, article ol { padding-left: 1.3em; }
