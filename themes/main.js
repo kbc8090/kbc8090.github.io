@@ -260,30 +260,35 @@ document.addEventListener('prerenderingchange', savedMode);
 const themes = document.querySelector('.themes');
 const themeChoices = [...themes.querySelectorAll('input')];
 const themeButton = themes.querySelector('summary');
+let wave;
 const reshaped = []; // to run when the boxes may have other corners
 const colorKey = () => (root.dataset.theme === 'glass' ? 'colors' : `colors-${root.dataset.theme}`);
 const recipes = {
 	// Two colors that belong to nothing but chance
 	glass: () => ({ h1: between(0, 360), l1: between(0.64, 0.92), k1: between(0.04, 0.29), h2: between(0, 360), l2: between(0.64, 0.92), k2: between(0.04, 0.29) }),
-	// Two strong neighbors, and the night between them
-	aurora: () => {
-		const h = between(0, 360);
-		const turn = between(45, 95) * (Math.random() < 0.5 ? -1 : 1);
-		return { h1: h, l1: between(0.7, 0.82), k1: between(0.13, 0.22), h2: (h + 360 + turn) % 360, l2: between(0.7, 0.82), k2: between(0.13, 0.22), tint: (h + 360 + turn / 2) % 360, tk: 0.045 };
-	},
 	// A hot color that cools down into another; the page itself stays gray
 	edge: () => {
 		const h = between(0, 360);
 		return { h1: h, l1: between(0.78, 0.9), k1: between(0.13, 0.24), h2: (h + 360 + between(35, 150) * (Math.random() < 0.5 ? -1 : 1)) % 360, l2: between(0.62, 0.76), k2: between(0.15, 0.26), tint: h, tk: 0.004 };
 	},
-	// One color for the whole page, and a neighbor on the color wheel
-	soft: () => {
-		const h = between(0, 360);
-		return { h1: h, l1: between(0.8, 0.88), k1: between(0.08, 0.14), h2: (h + 360 + between(45, 110) * (Math.random() < 0.5 ? -1 : 1)) % 360, l2: between(0.8, 0.88), k2: between(0.08, 0.14), tint: h, tk: between(0.022, 0.05) };
+	// Any two bright lights
+	dots: () => ({ h1: between(0, 360), l1: between(0.76, 0.9), k1: between(0.12, 0.26), h2: between(0, 360), l2: between(0.7, 0.86), k2: between(0.12, 0.26), tint: between(0, 360), tk: 0.01 }),
+	// The finish of the metal, from plain steel to strongly dyed, and a polished color that goes with it
+	metal: () => {
+		const dye = between(0, 360);
+		return { h1: (dye + 360 + between(-60, 60)) % 360, l1: between(0.74, 0.86), k1: between(0.07, 0.16), h2: (dye + 360 + between(-60, 60)) % 360, l2: between(0.8, 0.9), k2: between(0.05, 0.12), tint: dye, tk: between(0.004, 0.06) };
 	},
+	// Two colors far enough apart to blend into a third
+	grain: () => {
+		const h = between(0, 360);
+		const turn = between(60, 150) * (Math.random() < 0.5 ? -1 : 1);
+		return { h1: h, l1: between(0.72, 0.84), k1: between(0.1, 0.2), h2: (h + 360 + turn) % 360, l2: between(0.68, 0.8), k2: between(0.1, 0.2), tint: (h + 360 + turn) % 360, tk: 0.018 };
+	},
+	// A gray with a hint of color, and any two lights under the boxes
+	float: () => ({ h1: between(0, 360), l1: between(0.72, 0.88), k1: between(0.1, 0.22), h2: between(0, 360), l2: between(0.68, 0.84), k2: between(0.1, 0.22), tint: between(0, 360), tk: between(0.006, 0.026) }),
 };
 function setTheme(name) {
-	const choice = themeChoices.find((c) => c.value === name) ?? themeChoices[0];
+	const choice = themeChoices.find((c) => c.value === name) ?? themeChoices[1];
 	choice.checked = true;
 	root.dataset.theme = choice.value;
 	themeButton.querySelector('span').textContent = choice.dataset.name;
@@ -304,6 +309,7 @@ function pickTheme(name) {
 	const melt = document.startViewTransition(() => setTheme(name));
 	switching = melt;
 	melt.finished.finally(() => switching === melt && root.classList.remove('switching'));
+	melt.finished.then(() => wave?.());
 }
 themes.addEventListener('change', ({ target }) => pickTheme(target.value));
 async function closeThemes() {
@@ -325,18 +331,91 @@ themes.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeTheme
 const tryIt = document.querySelector('.try');
 tryIt.addEventListener('click', (e) => e.target.value && pickTheme(e.target.value));
 setTheme(root.dataset.theme);
-// Edge: the light between the projects
+/* What the themes do with the pointer. All of it happens once per frame, and only while the pointer moves. */
+{
+const pointer = { x: -999, y: -999 };
+let queued = false;
+let ring; // the wave that is under way
+const LINES = '.menu, main, .cards, .posts .card, .boxed, .hero, .sheet';
+const REACH = 340;
+const lines = () => [...document.querySelectorAll(LINES)].map((el) => [el, el.getBoundingClientRect()]);
+const lightUp = () => {
+	const all = lines(); // first look, then change
+	for (const [el, box] of all) {
+		const near = pointer.x > box.left - REACH && pointer.x < box.right + REACH && pointer.y > box.top - REACH && pointer.y < box.bottom + REACH;
+		el.classList.toggle('lit', near);
+		if (!near) continue;
+		el.style.setProperty('--mx', `${pointer.x - box.left}px`);
+		el.style.setProperty('--my', `${pointer.y - box.top}px`);
+		if (el.localName === 'main') el.style.setProperty('--w', `${box.width - 1}px`);
+	}
+}
+// A wave of light through all the lines you see
+const pulse = (x, y) => {
+	const mine = (ring = {});
+	const start = performance.now();
+	const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 260;
+	const all = lines().filter(([, box]) => box.bottom > 0 && box.top < innerHeight);
+	const top = scrollY;
+	const frame = (now) => {
+		const t = Math.min(1, Math.max(0, now - start) / 1000);
+		if (mine !== ring || t === 1) {
+			for (const [el] of all) if (mine === ring) el.classList.remove('pulse');
+			return;
+		}
+		for (const [el, box] of all) {
+			el.style.setProperty('--ring', `${far * (1 - (1 - t) ** 1.6)}px`);
+			el.style.setProperty('--fade', `${100 * (1 - t ** 3)}%`);
+			el.style.setProperty('--cx', `${x - box.left}px`);
+			el.style.setProperty('--cy', `${y - box.top + (el.matches('.menu') ? 0 : scrollY - top)}px`);
+			if (el.localName === 'main') el.style.setProperty('--w', `${box.width - 1}px`);
+			el.classList.add('pulse');
+		}
+		requestAnimationFrame(frame);
+	};
+	requestAnimationFrame(frame);
+}
+let held;
+const follow = {
+	edge: lightUp,
+	dots() {
+		const lamp = document.querySelector('.lamp');
+		if (!lamp) return;
+		const torch = lamp.querySelector('.torch') ?? lamp.appendChild(Object.assign(document.createElement('b'), { className: 'torch' }));
+		torch.style.transform = `translate(${pointer.x}px, ${pointer.y}px)`;
+	},
+	float() {
+		const card = document.elementFromPoint(pointer.x, pointer.y)?.closest('.cards .card');
+		if (held && held !== card) {
+			held.classList.remove('held');
+			for (const name of ['--tx', '--ty', '--ts']) held.style.removeProperty(name);
+		}
+		held = card;
+		if (!card) return;
+		const box = card.getBoundingClientRect();
+		card.classList.add('held');
+		card.style.setProperty('--ty', `${((pointer.x - box.left) / box.width - 0.5) * 22}deg`);
+		card.style.setProperty('--tx', `${((pointer.y - box.top) / box.height - 0.5) * -16}deg`);
+		card.style.setProperty('--ts', 1.05);
+	},
+};
+const followSoon = () => {
+	if (queued || !follow[root.dataset.theme]) return;
+	queued = true;
+	requestAnimationFrame(() => { queued = false; follow[root.dataset.theme]?.(); });
+}
 addEventListener('pointermove', (e) => {
-	if (root.dataset.theme !== 'edge' || e.pointerType === 'touch') return;
-	const cards = e.target.closest?.('.cards');
-	document.querySelector('.cards.lit:not(:hover)')?.classList.remove('lit');
-	if (!cards) return;
-	const box = cards.getBoundingClientRect();
-	cards.style.setProperty('--mx', `${e.clientX - box.left}px`);
-	cards.style.setProperty('--my', `${e.clientY - box.top}px`);
-	cards.classList.add('lit');
+	if (e.pointerType === 'touch') return;
+	[pointer.x, pointer.y] = [e.clientX, e.clientY];
+	followSoon();
 }, { passive: true });
-
+addEventListener('scroll', followSoon, { passive: true });
+root.addEventListener('pointerleave', () => { pointer.x = pointer.y = -999; followSoon(); });
+// It greets you with one, too
+wave = () => root.dataset.theme === 'edge' && pulse(innerWidth / 2, 0);
+setTimeout(wave, 350);
+addEventListener('click', (e) => { if (root.dataset.theme === 'edge' && e.isTrusted && e.clientX + e.clientY && !e.target.closest('.try, .themes')) pulse(e.clientX, e.clientY); });
+}
 /* ---------- Font picker ---------- */
 const fonts = document.querySelector('.fonts:not(.themes)');
 const fontList = fonts.querySelector('fieldset');

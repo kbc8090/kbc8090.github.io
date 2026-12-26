@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="aurora" data-mode="dim">
+<html lang="en" data-theme="edge" data-mode="dim">
 <head>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
@@ -20,7 +20,7 @@
 <link rel="dns-prefetch" href="https://github.com">
 <link rel="icon" href="/favicon.png" type="image/png">
 <!-- The brightness, the font and the random colors that were picked, if any, before anything is drawn -->
-<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.dataset.theme = localStorage.theme || "aurora"; root.style.cssText = sessionStorage[root.dataset.theme === "glass" ? "colors" : "colors-" + root.dataset.theme] || ""; } catch {}</script>
+<script>try { const root = document.documentElement; root.dataset.mode = localStorage.mode || "dim"; root.dataset.font = localStorage.font || "bricolage"; root.dataset.theme = localStorage.theme || "edge"; root.style.cssText = sessionStorage[root.dataset.theme === "glass" ? "colors" : "colors-" + root.dataset.theme] || ""; } catch {}</script>
 <style>
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -565,88 +565,181 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 [data-mode="light"][data-theme]:not([data-theme="glass"]) { --t: 0.24; --soft: color-mix(in oklab, var(--ink) 84%, var(--panel)); }
 
-/* Aurora: strong color that drifts behind clear glass with a bright rim. */
-[data-theme="aurora"] { --h1: 262; --l1: 0.76; --k1: 0.17; --h2: 12; --l2: 0.75; --k2: 0.18; --tint: 305; --tk: 0.05; --round: 22px;
-	--pane: #ffffff12; --boxed: #ffffff14; --line: #ffffff24; --rim: #ffffff26; --top: #ffffff66; --glass: #ffffff1c; --lens: blur(14px) saturate(1.7); }
-[data-theme="aurora"][data-mode="dark"] { --a: 0.15; --b: 0.23; --e: 0.4; --lamp: 48%; --light: 0.52; --boxed: oklch(0.24 0.05 var(--tint) / 0.72); --sheet: oklch(0.2 0.045 var(--tint) / 0.72); --lens: blur(14px) saturate(1.7) brightness(0.7); }
-[data-theme="aurora"][data-mode="dim"] { --a: 0.25; --b: 0.33; --e: 0.5; --lamp: 50%; --light: 0.56; --boxed: oklch(0.34 0.055 var(--tint) / 0.72); --sheet: oklch(0.29 0.05 var(--tint) / 0.74); --lens: blur(14px) saturate(1.7) brightness(0.78); }
-[data-theme="aurora"][data-mode="light"] { --a: 0.95; --b: 0.985; --e: 0.8; --lamp: 62%; --least: 0.78; --most: 0.52; --tk: 0.022; --pane: #ffffff80; --boxed: #ffffffb3; --sheet: #ffffffb8; --line: #ffffffb8; --rim: #ffffff99; --top: #fff; --glass: #ffffff73; --lens: blur(14px) saturate(1.7) contrast(0.5) brightness(1.3); }
-[data-theme="aurora"] :is(.menu, .menu::before, .card, .boxed, .sheet, .hero img, .fonts fieldset) { border-radius: var(--round); }
-[data-theme="aurora"] .menu::before { clip-path: inset(32px round var(--round)); }
-[data-theme="aurora"] .menu::after { box-shadow: inset 0 1px var(--top), inset 0 0 0 1px var(--rim); }
-[data-theme="aurora"] .menu a, [data-theme="aurora"] .modes, [data-theme="aurora"] .modes::before, [data-theme="aurora"] .btn { border-radius: 14px; }
-[data-theme="aurora"] .menu [aria-current]:not(:hover) { background: #ffffff24; box-shadow: inset 0 1px var(--top), inset 0 0 0 1px var(--rim); }
-/* Light falls on the glass from above */
-[data-theme="aurora"] .card { box-shadow: inset 0 1px var(--top), 0 18px 40px -18px color-mix(in srgb, var(--cast) 60%, transparent); }
-[data-theme="aurora"] .cards .card, [data-theme="aurora"] .posts .card { background: linear-gradient(170deg, var(--rim), transparent 45%) padding-box, var(--pane) padding-box; transition: background-color 0.25s, border-color 0.25s; }
-[data-theme="aurora"] .posts .card { background-color: var(--sheet); }
-[data-theme="aurora"] .card:hover { border-color: var(--top); }
-[data-theme="aurora"] .boxed { box-shadow: inset 0 1px var(--top), 0 24px 60px color-mix(in srgb, var(--cast) 40%, transparent); }
-
-/* Edge: next to no color, but for the light that runs along thin lines under the pointer. */
-[data-theme="edge"] { --h1: 70; --l1: 0.82; --k1: 0.16; --h2: 12; --l2: 0.68; --k2: 0.2; --tint: 270; --tk: 0.004; --shade: none; --small-shade: none; --burn: var(--c1), var(--c2) 38%, transparent 72%; }
-[data-theme="edge"][data-mode="dark"] { --a: 0.1; --b: 0.14; --e: 0.27; --glass: oklch(0.1 0.004 var(--tint) / 0.72); }
-[data-theme="edge"][data-mode="dim"] { --a: 0.2; --b: 0.235; --e: 0.35; --glass: oklch(0.2 0.004 var(--tint) / 0.72); }
-[data-theme="edge"][data-mode="light"] { --a: 0.965; --b: 1; --e: 0.87; --glass: oklch(1 0 0 / 0.72); --most: 0.62; }
+/* Edge: the page is one sheet of thin lines. They are gray, until light runs along them: under the pointer,
+   and in a wave from every click (see main.js, which puts .lit and .pulse on what they reach). */
+/* These stay on the box they are set on. If everything in it got them too, each move would restyle all of that. */
+@property --mx { syntax: "*"; inherits: false; }
+@property --my { syntax: "*"; inherits: false; }
+@property --cx { syntax: "*"; inherits: false; }
+@property --cy { syntax: "*"; inherits: false; }
+@property --ring { syntax: "*"; inherits: false; }
+@property --w { syntax: "*"; inherits: false; }
+@property --fade { syntax: "*"; inherits: false; }
+@property --near { syntax: "*"; inherits: false; }
+@property --far { syntax: "*"; inherits: false; }
+[data-theme="edge"] { --h1: 70; --l1: 0.82; --k1: 0.16; --h2: 12; --l2: 0.68; --k2: 0.2; --tint: 270; --tk: 0.004; --shade: none; --small-shade: none; }
+[data-theme="edge"][data-mode="dark"] { --a: 0.1; --b: 0.13; --e: 0.27; --glass: oklch(0.1 0.004 var(--tint) / 0.8); }
+[data-theme="edge"][data-mode="dim"] { --a: 0.2; --b: 0.228; --e: 0.35; --glass: oklch(0.2 0.004 var(--tint) / 0.8); }
+[data-theme="edge"][data-mode="light"] { --a: 0.965; --b: 0.99; --e: 0.86; --glass: oklch(1 0 0 / 0.72); --most: 0.62; }
 [data-theme="edge"] .lamp { display: none; }
+[data-theme="edge"] .snakes { --gleam: var(--c1); }
 [data-theme="edge"] h1 { letter-spacing: -0.04em; }
-/* A plain bar on the top edge, as wide as the window, its links in line with the page */
-[data-theme="edge"] .menu { top: 0; width: 100%; margin-top: 0; border-radius: 0; box-shadow: none; }
-[data-theme="edge"] .menu::before { inset: 0 0 -32px; clip-path: inset(0 0 32px); --lens: blur(12px); }
-[data-theme="edge"] .menu::after { inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent 12%, var(--c1), var(--c2), transparent 88%) no-repeat, var(--line); box-shadow: none; opacity: 0.8; }
+[data-theme="edge"] :is(.menu, main, .cards, .card, .boxed, .hero, .sheet) { --near: linear-gradient(#0000 0 0); --far: var(--near); --ox: 0px; --oy: 0px; }
+[data-theme="edge"] .lit { --near: radial-gradient(340px circle at calc(var(--mx) + var(--ox)) calc(var(--my) + var(--oy)), var(--c1), var(--c2) 40%, transparent 75%); }
+[data-theme="edge"] .pulse { --far: radial-gradient(circle at calc(var(--cx) + var(--ox)) calc(var(--cy) + var(--oy)), transparent calc(var(--ring) - 260px), color-mix(in srgb, var(--c2) var(--fade), transparent) calc(var(--ring) - 110px), color-mix(in srgb, var(--c1) var(--fade), transparent) calc(var(--ring) - 25px), transparent var(--ring)); }
+/* The menu: a plain bar on the top edge, as wide as the window, its links in line with the page */
+[data-theme="edge"] .menu { --oy: -53px; top: 0; width: 100%; margin-top: 0; border-radius: 0; box-shadow: none; }
+[data-theme="edge"] .menu::before { inset: 0 0 -32px; clip-path: inset(0 0 32px); --lens: blur(12px) brightness(0.6); }
+[data-mode="light"][data-theme="edge"] .menu::before { --lens: blur(12px); }
+[data-theme="edge"] .menu::after { inset: auto 0 0; height: 1px; border-radius: 0; background: var(--far), var(--near), var(--line); box-shadow: none; }
 [data-theme="edge"] .menu nav { max-width: 1160px; height: 54px; margin-inline: auto; padding-inline: 24px 14px; }
 [data-theme="edge"] .menu .flood::before { display: none; }
-[data-theme="edge"] .menu a:not(.brand) { padding-block: 5px; border-radius: 7px; color: var(--soft); }
-[data-theme="edge"] .menu .flood:is(:hover, :focus-visible, [aria-current]) { background: color-mix(in srgb, var(--gleam) 9%, transparent); box-shadow: none; color: var(--ink); text-shadow: none; }
-[data-theme="edge"] :is(.modes, .modes::before, .btn, summary) { border-radius: 8px; }
-[data-theme="edge"] :is(.boxed, .sheet, .hero img, .fonts fieldset) { border-radius: 12px; }
-[data-theme="edge"] :is(.boxed, .sheet, .fonts fieldset) { box-shadow: none; }
-[data-theme="edge"] .hero img { box-shadow: 0 0 0 1px var(--line); }
-[data-theme="edge"] .solid { border: 1px solid var(--ink); background: linear-gradient(var(--ink) 0 0) padding-box, linear-gradient(90deg, var(--c1), var(--c2)) border-box; box-shadow: none; transition: none; }
-[data-theme="edge"] .solid:is(:hover, :focus-visible) { border-color: transparent; background: linear-gradient(var(--panel) 0 0) padding-box, linear-gradient(90deg, var(--c1), var(--c2)) border-box; box-shadow: none; }
-/* The projects share their lines, like the grid behind the page. The light lies under the boxes and shows in the gaps. */
-[data-theme="edge"] .cards { gap: 1px; padding: 1px; overflow: hidden; border-radius: 12px; background: var(--line); }
-[data-theme="edge"] .cards.lit { background: radial-gradient(300px circle at var(--mx) var(--my), var(--burn)), var(--line); }
-[data-theme="edge"] .cards .card { padding: 25px 27px 27px; border: 0; border-radius: 0; background: var(--panel); }
-[data-theme="edge"] .cards .card:first-child { border-top-left-radius: 11px; } [data-theme="edge"] .cards .card:nth-child(2) { border-top-right-radius: 11px; }
-[data-theme="edge"] .cards .card:nth-last-child(2) { border-bottom-left-radius: 11px; } [data-theme="edge"] .cards .card:last-child { border-bottom-right-radius: 11px; }
+[data-theme="edge"] .menu a:not(.brand) { padding-block: 5px; border-radius: 0; color: var(--soft); }
+[data-theme="edge"] .menu .flood, [data-theme="edge"] .menu .flood:is(:hover, :focus-visible, [aria-current]) { overflow: visible; background: none; box-shadow: none; text-shadow: none; }
+[data-theme="edge"] .menu .flood:is(:hover, :focus-visible, [aria-current]) { color: var(--ink); }
+/* Where you are: a stretch of the line stays lit */
+[data-theme="edge"] .menu [aria-current]::after { content: ""; inset: auto 14px -10px; height: 2px; border: 0; border-radius: 0; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+[data-theme="edge"] :is(.modes, .modes::before) { border-radius: 5px; }
+[data-theme="edge"] :is(summary, .fonts fieldset, .fonts label, .close, .tip, article pre, article img) { border-radius: 3px; }
+[data-theme="edge"] .fonts fieldset { box-shadow: none; }
+[data-theme="edge"] .menu::after, [data-theme="edge"] main::before, [data-theme="edge"] main::after { --mx: inherit; --my: inherit; --cx: inherit; --cy: inherit; --ring: inherit; --w: inherit; --fade: inherit; --near: inherit; --far: inherit; }
+/* Two lines down the sides of the page */
+[data-theme="edge"] main { position: relative; }
+[data-theme="edge"] main::before, [data-theme="edge"] main::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--far), var(--near), var(--line); pointer-events: none; }
+[data-theme="edge"] main::after { left: auto; right: 0; --near: linear-gradient(#0000 0 0); --far: var(--near); }
+[data-theme="edge"] main.lit::after { --near: radial-gradient(340px circle at calc(var(--mx) - var(--w)) var(--my), var(--c1), var(--c2) 40%, transparent 75%); }
+[data-theme="edge"] main.pulse::after { --far: radial-gradient(circle at calc(var(--cx) - var(--w)) var(--cy), transparent calc(var(--ring) - 260px), color-mix(in srgb, var(--c2) var(--fade), transparent) calc(var(--ring) - 110px), color-mix(in srgb, var(--c1) var(--fade), transparent) calc(var(--ring) - 25px), transparent var(--ring)); }
+/* The home page: everything between them is a cell of the same sheet */
+[data-theme="edge"] main:not(.linux, .blog) :is(.hero, .boxed, .cards) { max-width: none; margin-inline: -24px; }
+[data-theme="edge"] :is(.boxed, .sheet, main:not(.linux, .blog) .hero, .posts .card) { border: 1px solid transparent; border-radius: 0; background: linear-gradient(var(--panel) 0 0) padding-box, var(--far) border-box, var(--near) border-box, linear-gradient(var(--line) 0 0) border-box; box-shadow: none; transition: none; }
+[data-theme="edge"] main:not(.linux, .blog) .hero { margin-top: 34px; padding: 38px 24px; background: linear-gradient(var(--bg) 0 0) padding-box, var(--far) border-box, var(--near) border-box, linear-gradient(var(--line) 0 0) border-box; }
+[data-theme="edge"] .hero img { max-width: 820px; margin-inline: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+[data-theme="edge"] .boxed { margin-top: -1px; padding-block: 30px 28px; }
+[data-theme="edge"] .boxed p { max-width: 640px; margin-inline: auto; }
+[data-theme="edge"] #projects { position: relative; padding-top: 44px; }
+[data-theme="edge"] .cards { gap: 1px; padding: 1px; background: var(--far), var(--near), var(--line); }
+[data-theme="edge"] .cards .card { padding: 25px 27px 27px; border: 0; border-radius: 0; background: var(--panel); transition: none; }
+[data-theme="edge"] .cards .card:hover { background: oklch(calc(var(--b) + 0.018) var(--tk) var(--tint)); }
+[data-mode="light"][data-theme="edge"] .cards .card:hover { background: #fff; }
 [data-theme="edge"] .card::after { content: none; }
-[data-theme="edge"] .posts .card { border-color: transparent; border-radius: 12px; background: linear-gradient(var(--panel) 0 0) padding-box, linear-gradient(var(--line) 0 0) border-box; transition: none; }
-[data-theme="edge"] .posts .card:hover { background: linear-gradient(var(--panel) 0 0) padding-box, radial-gradient(300px circle at var(--x, 50%) var(--y, 50%), var(--burn)) border-box, linear-gradient(var(--line) 0 0) border-box; }
-[data-theme="edge"] .pic img { box-shadow: 0 0 0 1px var(--line); }
-@media (max-width: 760px) { [data-theme="edge"] .cards .card { border-radius: 0 !important; } }
+[data-theme="edge"] .pic img { border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+[data-theme="edge"] .desk { border-radius: 0; }
+/* The button: a bright spot runs round its edge while you point at it */
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes turn { to { --turn: 360deg; } }
+[data-theme="edge"] .solid { border: 1px solid transparent; border-radius: 3px; background: linear-gradient(var(--ink) 0 0) padding-box, linear-gradient(var(--ink) 0 0) border-box; box-shadow: none; transition: none; }
+[data-theme="edge"] .solid:is(:hover, :focus-visible) { color: var(--ink); background: linear-gradient(var(--panel) 0 0) padding-box, conic-gradient(from var(--turn), var(--c1), var(--c2) 18%, var(--line) 38% 78%, var(--c1)) border-box; box-shadow: none; animation: turn 1.6s linear infinite; }
 
-/* Soft: one color tints the whole page. No edges, round shapes that draw in under the pointer. */
-[data-theme="soft"] { --h1: 165; --l1: 0.85; --k1: 0.1; --h2: 90; --l2: 0.86; --k2: 0.1; --tint: 170; --tk: 0.026; --round: 28px; }
-[data-theme="soft"][data-mode="dark"] { --a: 0.155; --b: 0.215; --e: 0.3; --glass: oklch(0.34 calc(var(--tk) * 1.4) var(--tint) / 0.55); }
-[data-theme="soft"][data-mode="dim"] { --a: 0.24; --b: 0.3; --e: 0.38; --glass: oklch(0.44 calc(var(--tk) * 1.4) var(--tint) / 0.55); }
-[data-theme="soft"][data-mode="light"] { --a: 0.965; --b: 0.92; --e: 0.85; --float: oklch(0.985 calc(var(--tk) * 0.4) var(--tint)); }
-[data-theme="soft"] .menu, [data-theme="soft"] .menu a, [data-theme="soft"] .btn, [data-theme="soft"] summary, [data-theme="soft"] .modes, [data-theme="soft"] .modes::before, [data-theme="soft"] .close { border-radius: 30px; }
-[data-theme="soft"] .menu::before { clip-path: inset(32px round 30px); }
-[data-theme="soft"] .menu::after { box-shadow: none; }
-[data-theme="soft"] .menu nav { padding-inline: 28px 14px; }
-[data-theme="soft"] .menu [aria-current]:not(:hover) { background: color-mix(in srgb, var(--fill) 26%, transparent); box-shadow: none; }
-[data-theme="soft"] .hero img { border-radius: var(--round); }
-[data-theme="soft"] :is(.boxed, .sheet, .fonts fieldset) { border-color: transparent; border-radius: var(--round); }
-[data-theme="soft"] summary, [data-theme="soft"] .fonts label { border-color: transparent; border-radius: 20px; }
-[data-theme="soft"] { --own1: oklch(var(--l1) var(--k1) var(--h1)); --own2: oklch(var(--l2) var(--k2) var(--h2)); --dab: 11%; }
-[data-theme="soft"][data-mode="light"] { --dab: 34%; }
-[data-theme="soft"] :is(.cards, .posts) .card { --own: var(--own1); border-color: transparent; border-radius: var(--round); background: color-mix(in oklab, var(--own) var(--dab), var(--panel)) border-box; transition: border-radius 0.3s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s; }
-[data-theme="soft"] .posts li:nth-child(even) .card, [data-theme="soft"] .cards .card:is(:nth-child(4n + 2), :nth-child(4n + 3)) { --own: var(--own2); }
-[data-theme="soft"] :is(.cards, .posts) .card:hover { border-color: transparent; border-radius: 12px; background-color: color-mix(in oklab, var(--own) calc(var(--dab) * 2), var(--panel)); }
-[data-theme="soft"] .card::after { content: none; }
-[data-theme="soft"] .pic img { box-shadow: 0 14px 36px color-mix(in srgb, var(--cast) 45%, transparent); }
-[data-theme="soft"] .solid { background: var(--c1); color: var(--on); box-shadow: none; transition: border-radius 0.3s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s; }
-[data-theme="soft"] .solid:is(:hover, :focus-visible) { border-radius: 12px; background: var(--c2); color: var(--on); text-shadow: none; box-shadow: none; }
-[data-mode="light"][data-theme="soft"] .solid { --on: #fff; }
-[data-mode="light"][data-theme="soft"] { --most: 0.5; }
+/* Dots: a field of tiny lights. The two colors drift through it, and the pointer lights it up too. */
+[data-theme="dots"] { --h1: 145; --l1: 0.84; --k1: 0.19; --h2: 235; --l2: 0.74; --k2: 0.15; --tint: 220; --tk: 0.01; --dot: radial-gradient(circle at 50% 50%, #000 1.05px, #0000 1.6px) 0 0 / 10px 10px; }
+[data-theme="dots"][data-mode="dark"] { --a: 0.12; --b: 0.165; --e: 0.29; --lamp: 100%; --light: 0.78; --base: #ffffff17; --glass: oklch(0.19 0.012 var(--tint) / 0.72); }
+[data-theme="dots"][data-mode="dim"] { --a: 0.215; --b: 0.26; --e: 0.37; --lamp: 100%; --light: 0.8; --base: #ffffff1c; --glass: oklch(0.29 0.014 var(--tint) / 0.72); }
+[data-theme="dots"][data-mode="light"] { --a: 0.955; --b: 1; --e: 0.87; --lamp: 100%; --least: 0.55; --light: 0.72; --base: #0b122626; --glass: #ffffffa6; --most: 0.55; }
+[data-theme="dots"] .lamp { background: var(--base); -webkit-mask: var(--dot); mask: var(--dot); }
+[data-theme="dots"] .lamp::after { content: none; }
+[data-theme="dots"] :is(.spot, .snakes) { display: none; }
+.lamp .torch { display: none; }
+[data-theme="dots"] .lamp .torch { display: block; position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(closest-side, var(--gleam), color-mix(in srgb, var(--mid) 60%, transparent) 45%, transparent); opacity: 0.85; will-change: transform; }
+[data-theme="dots"] .card { isolation: isolate; }
+[data-theme="dots"] .card::after { z-index: -1; background: radial-gradient(230px circle at var(--x, 50%) var(--y, 0%), var(--c1), color-mix(in srgb, var(--c2) 60%, transparent) 50%, transparent); -webkit-mask: var(--dot); mask: var(--dot); }
+[data-theme="dots"] .card:hover::after { opacity: 0.75; }
+[data-mode="light"][data-theme="dots"] .card:hover::after { opacity: 0.5; }
+[data-theme="dots"] .menu [aria-current]:not(:hover) { background: color-mix(in srgb, var(--gleam) 10%, transparent); box-shadow: none; }
+
+/* Metal: every plate is brushed metal with a cut edge, and light slides over it with the pointer. */
+[data-theme="metal"] { --h1: 48; --l1: 0.77; --k1: 0.12; --h2: 85; --l2: 0.86; --k2: 0.09; --tint: 55; --tk: 0.011; --on: #0d0c0b;
+	--hi: oklch(calc(var(--b) + 0.2) var(--tk) var(--tint)); --lo: oklch(calc(var(--b) - 0.1) var(--tk) var(--tint));
+	--brush: repeating-linear-gradient(90deg, #ffffff04 0 1px, #00000005 1px 2px, #ffffff02 2px 3px, #0000 3px 5px, #00000006 5px 6px, #0000 6px 7px);
+	--plate: var(--brush), linear-gradient(168deg, oklch(calc(var(--b) + 0.075) var(--tk) var(--tint)), var(--panel) 38%, oklch(calc(var(--b) - 0.03) var(--tk) var(--tint)) 70%, oklch(calc(var(--b) + 0.03) var(--tk) var(--tint)));
+	--cut: linear-gradient(180deg, var(--hi), var(--line) 30%, var(--lo)); }
+[data-theme="metal"][data-mode="dark"] { --a: 0.13; --b: 0.215; --e: 0.33; }
+[data-theme="metal"][data-mode="dim"] { --a: 0.215; --b: 0.315; --e: 0.43; }
+[data-theme="metal"][data-mode="light"] { --a: 0.83; --b: 0.9; --e: 0.78; --hi: #fff; --lo: oklch(0.7 var(--tk) var(--tint)); --most: 0.46; --shade: 0 1px 0 #fff9; --small-shade: 0 1px 0 #fff9; }
+[data-theme="metal"] .lamp i { display: none; }
+[data-theme="metal"] .lamp { background: radial-gradient(75vw 46vh at 50% -6vh, oklch(calc(var(--a) + 0.11) calc(var(--tk) * 1.6) var(--tint)), transparent); }
+[data-theme="metal"] :is(.card, .boxed, .sheet, .fonts fieldset, summary) { border: 1px solid transparent; background: var(--plate) padding-box, var(--cut) border-box; box-shadow: 0 1px 0 #0003, 0 16px 34px -16px color-mix(in srgb, var(--cast) 80%, transparent); }
+[data-theme="metal"] :is(.card, .boxed, .sheet, .fonts fieldset) { border-radius: 14px; }
+[data-theme="metal"] .card { overflow: hidden; }
+[data-theme="metal"] .card::after { inset: -1px; background: radial-gradient(190px 620px at var(--x, 50%) var(--y, 0%), color-mix(in oklab, var(--c2) 34%, #fff0), transparent); }
+[data-mode="light"][data-theme="metal"] .card::after { background: radial-gradient(190px 620px at var(--x, 50%) var(--y, 0%), #ffffffb0, transparent); z-index: 0; }
+[data-theme="metal"] .menu::before { inset: 0; clip-path: none; border-radius: 16px; background: var(--plate); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="metal"] .menu { border-radius: 16px; box-shadow: 0 14px 30px -10px #000a; }
+[data-theme="metal"] .menu::after { box-shadow: inset 0 1px var(--hi), inset 0 0 0 1px var(--line), inset 0 -1px var(--lo); }
+[data-theme="metal"] .menu [aria-current]:not(:hover) { background: var(--lo); box-shadow: inset 0 1px 3px #0007, 0 1px var(--hi); }
+[data-theme="metal"] .modes { background: var(--lo); box-shadow: inset 0 1px 3px #0006, 0 1px var(--hi); }
+[data-theme="metal"] .modes::before { background: var(--plate); box-shadow: inset 0 1px var(--hi), 0 1px 3px #0008; }
+[data-theme="metal"] .solid { overflow: hidden; border: 1px solid transparent; background: linear-gradient(180deg, color-mix(in oklab, var(--c1) 62%, #fff), var(--c1) 45%, color-mix(in oklab, var(--c1) 78%, #000)) padding-box, linear-gradient(180deg, #fffc, color-mix(in oklab, var(--c1) 45%, #000)) border-box; color: var(--on); box-shadow: 0 8px 20px -8px #000a; }
+[data-mode="light"][data-theme="metal"] .solid { color: #fff; }
+/* A gleam slides across it */
+[data-theme="metal"] .solid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, #fffc 50%, transparent 62%); transform: translateX(-110%); }
+[data-theme="metal"] .solid:is(:hover, :focus-visible) { color: var(--on); text-shadow: none; box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--c1) 45%, #000); }
+[data-mode="light"][data-theme="metal"] .solid:is(:hover, :focus-visible) { color: #fff; }
+[data-theme="metal"] .solid:is(:hover, :focus-visible)::after { transform: translateX(110%); transition: transform 0.55s cubic-bezier(0.3, 0, 0.2, 1); }
+
+/* Grain: matte boxes, each a grainy blend of the two colors. */
+[data-theme="grain"] { --h1: 38; --l1: 0.77; --k1: 0.16; --h2: 285; --l2: 0.7; --k2: 0.16; --tint: 300; --tk: 0.018; --round: 20px;
+	--noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+	--pit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+	--d1: oklch(var(--deep) calc(var(--k1) * var(--rich)) var(--h1)); --d2: oklch(calc(var(--deep) - 0.05) calc(var(--k2) * var(--rich)) var(--h2)); --rich: 0.72; }
+[data-theme="grain"][data-mode="dark"] { --a: 0.14; --b: 0.2; --e: 0.3; --deep: 0.36; --lamp: 26%; --glass: oklch(0.26 0.03 var(--tint) / 0.66); --speck: 0.13; }
+[data-theme="grain"][data-mode="dim"] { --a: 0.225; --b: 0.28; --e: 0.38; --deep: 0.405; --lamp: 26%; --glass: oklch(0.34 0.03 var(--tint) / 0.66); --speck: 0.15; }
+[data-theme="grain"][data-mode="light"] { --a: 0.955; --b: 0.93; --e: 0.86; --deep: 0.87; --rich: 0.62; --lamp: 34%; --glass: #ffffff8c; --speck: 0.22; --most: 0.52; }
+[data-theme="grain"] .lamp::after { background: var(--noise); opacity: var(--speck); }
+[data-mode="light"][data-theme="grain"] .lamp::after { background: var(--pit); }
+[data-theme="grain"] :is(.card, .boxed) { isolation: isolate; border-color: transparent; border-radius: var(--round); }
+[data-theme="grain"] :is(.cards, .posts) .card { --way: 125deg; overflow: hidden; background: linear-gradient(var(--way), var(--d1), var(--d2) 85%) border-box; }
+[data-theme="grain"] .posts li:nth-child(even) .card, [data-theme="grain"] .cards .card:is(:nth-child(4n + 2), :nth-child(4n + 3)) { --way: 305deg; }
+[data-theme="grain"] .boxed { background: linear-gradient(100deg, var(--d1), var(--d2)) border-box; }
+[data-theme="grain"] :is(.cards .card, .posts .card, .boxed)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--noise), var(--pit); opacity: calc(var(--speck) * 1.7); pointer-events: none; }
+[data-theme="grain"] .card::after { z-index: -1; background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--c1) 45%, transparent), transparent); }
+[data-theme="grain"] .card p, [data-theme="grain"] .boxed p:not(.go) { color: color-mix(in oklab, var(--ink) 90%, var(--d1)); }
+[data-theme="grain"] .posts .when { color: var(--ink); text-shadow: var(--small-shade); opacity: 0.85; }
+[data-theme="grain"] .posts h2 { color: var(--ink); }
+[data-theme="grain"] .sheet { border-color: transparent; border-radius: var(--round); }
+[data-theme="grain"] .btn, [data-theme="grain"] summary { border-radius: 30px; }
+[data-theme="grain"] .solid { background: linear-gradient(100deg, var(--c1), var(--c2)); color: var(--on); box-shadow: none; background-size: 200% 100%; transition: background-position 0.4s; }
+[data-mode="light"][data-theme="grain"] .solid { color: #fff; }
+[data-theme="grain"] .solid:is(:hover, :focus-visible) { background-position: 100% 0; color: var(--on); text-shadow: none; box-shadow: none; }
+[data-mode="light"][data-theme="grain"] .solid:is(:hover, :focus-visible) { color: #fff; }
+
+/* Float: the menu is a dock at the bottom, and the pictures stand up from the page. */
+[data-theme="float"] { --h1: 200; --l1: 0.82; --k1: 0.13; --h2: 330; --l2: 0.72; --k2: 0.19; --tint: 255; --tk: 0.017; --round: 24px; }
+[data-theme="float"][data-mode="dark"] { --a: 0.125; --b: 0.175; --e: 0.27; --glass: oklch(0.28 0.02 var(--tint) / 0.6); --lamp: 15%; }
+[data-theme="float"][data-mode="dim"] { --a: 0.22; --b: 0.272; --e: 0.37; --glass: oklch(0.35 0.02 var(--tint) / 0.66); --lamp: 15%; }
+[data-theme="float"][data-mode="light"] { --a: 0.945; --b: 0.995; --e: 0.9; --glass: #ffffff8c; --most: 0.56; }
+[data-theme="float"] .menu { position: fixed; top: auto; bottom: 18px; left: 50%; width: max-content; max-width: calc(100vw - 20px); margin: 0; translate: -50%; border-radius: 22px; box-shadow: 0 24px 50px -10px color-mix(in srgb, var(--cast) 90%, transparent), 0 4px 12px color-mix(in srgb, var(--cast) 45%, transparent); }
+[data-theme="float"] .menu::before { clip-path: inset(32px round 22px); }
+[data-theme="float"] .menu nav { padding: 0 12px 0 22px; }
+[data-theme="float"] .menu .brand { margin-right: 14px; }
+[data-theme="float"] .menu a { border-radius: 13px; }
+[data-theme="float"] .menu .tip { top: auto; bottom: calc(100% + 18px); transform: translateY(4px); }
+[data-theme="float"] .menu :is(label:hover, .colors:hover, .colors:focus-visible) .tip { transform: none; }
+[data-theme="float"] body { padding-bottom: 74px; }
+[data-theme="float"] .intro { padding-top: clamp(34px, 4vw, 52px); }
+[data-theme="float"] .linux .intro { padding-top: 30px; }
+[data-theme="float"] :is(.card, .boxed, .sheet, .fonts fieldset) { border-color: transparent; border-radius: var(--round); background: linear-gradient(180deg, oklch(calc(var(--b) + 0.03) var(--tk) var(--tint)), var(--panel) 60%) border-box; box-shadow: inset 0 1px color-mix(in srgb, #fff 9%, transparent), 0 2px 4px color-mix(in srgb, var(--cast) 40%, transparent), 0 26px 50px -22px color-mix(in srgb, var(--cast) 95%, transparent); }
+[data-theme="float"] .cards { gap: 20px; }
+[data-theme="float"] .card { --under: color-mix(in oklch, var(--c1), var(--c2) var(--part, 0%)); transition: box-shadow 0.35s; }
+[data-theme="float"] :is(.cards .card:nth-child(even), .posts li:nth-child(even) .card) { --part: 100%; }
+[data-theme="float"] .card:hover { border-color: transparent; box-shadow: inset 0 1px color-mix(in srgb, #fff 14%, transparent), 0 2px 4px color-mix(in srgb, var(--cast) 40%, transparent), 0 30px 60px -18px color-mix(in srgb, var(--under) 55%, transparent); }
+[data-theme="float"] .card::after { content: none; }
+[data-theme="float"] .cards .pic { perspective: 900px; }
+[data-theme="float"] .cards .pic img { border-radius: 12px; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) scale(var(--ts, 1)); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1); box-shadow: 0 14px 26px -10px color-mix(in srgb, var(--cast) 90%, transparent); }
+[data-theme="float"] .cards :is(h3, p) { position: relative; z-index: 1; }
+[data-theme="float"] .cards .card.held .pic img { transition-duration: 0.12s; }
+[data-theme="float"] main:not(.linux) .hero { perspective: 1400px; }
+[data-theme="float"] main:not(.linux) .hero img { border-radius: 18px; }
+/* The player leans back at first, and stands up as you scroll to it */
+@keyframes stand { from { transform: rotateX(26deg) scale(0.93); } to { transform: none; } }
+@supports (animation-timeline: scroll()) { [data-theme="float"] main:not(.linux) .hero img { transform-origin: 50% 0; animation: stand linear both; animation-timeline: scroll(root); animation-range: 0px 420px; } }
+[data-theme="float"] .btn, [data-theme="float"] summary { border-radius: 14px; }
 
 /* While a post opens, the sheet behind this has the looks */
 [data-theme] .cover .card { border-color: transparent !important; background: none !important; box-shadow: none !important; }
 
 /* The pickers, side by side in the footer */
 .picks { display: flex; gap: 10px; }
-.themes fieldset { grid-template-columns: repeat(4, 1fr); width: min(480px, 100vw - 48px); }
+.themes fieldset { grid-template-columns: repeat(6, 1fr); width: min(680px, 100vw - 48px); }
 .themes label { padding: 8px 8px 6px; }
 /* A tiny page in each theme's own shapes */
 .mini { position: relative; display: block; height: 62px; margin-bottom: 5px; overflow: hidden; border-radius: 6px; background: var(--ba); pointer-events: none; }
@@ -654,11 +747,16 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 .mini::after { content: ""; position: absolute; left: 9px; top: 24px; width: calc(50% - 12px); height: 28px; border-radius: var(--rb); background: var(--pa); box-shadow: calc(100% + 6px) 0 red; box-shadow: var(--ed, none); }
 .mini i { position: absolute; right: 9px; top: 24px; width: calc(50% - 12px); height: 28px; border-radius: var(--rb); background: var(--pb, var(--pa)); box-shadow: var(--ed, none); }
 [data-pick="glass"] .mini { --ba: radial-gradient(circle at 12% 60%, #12594f, transparent 55%), radial-gradient(circle at 92% 40%, #4b2a78, transparent 55%), #1b1f28; --me: #ffffff2b; --pa: #ffffff17; --ed: inset 0 0 0 1px #ffffff1c; --ra: 4px; --rb: 4px; }
-[data-pick="aurora"] .mini { --ba: radial-gradient(circle at 8% 70%, #3f63d8, transparent 62%), radial-gradient(circle at 95% 30%, #c8486a, transparent 62%), #2c1f3d; --me: #ffffff3d; --pa: #ffffff2e; --ed: inset 0 1px #ffffff80, inset 0 0 0 1px #ffffff2e; --ra: 5px; --rb: 7px; }
-[data-pick="edge"] .mini { --ba: #0b0b0d; --me: #1a1a1d; --pa: #131316; --ed: inset 0 0 0 1px #38383d; --ra: 0; --rb: 2px; }
-[data-pick="edge"] .mini::before { inset: 0 0 auto; box-shadow: 0 1px #f0923c; }
-[data-pick="edge"] .mini i { box-shadow: inset 1px 1px #f0923c, inset -1px -1px #38383d; }
-[data-pick="soft"] .mini { --ba: #16281f; --me: #34503f; --pa: #2f5a47; --pb: #575a2c; --ra: 9px; --rb: 10px; }
+[data-pick="edge"] .mini { --ba: linear-gradient(90deg, #0000 48%, #f0923c 48% 49.5%, #0000 49.5%), linear-gradient(#0000 57%, #e5556a 57% 59%, #0000 59%), #0d0d0f; --me: #0d0d0f; --pa: none; }
+[data-pick="edge"] .mini { border-radius: 0; box-shadow: inset 0 0 0 1px #38383d; }
+[data-pick="edge"] .mini::before { inset: 1px 1px auto; border-bottom: 1px solid #38383d; }
+[data-pick="edge"] .mini i { display: none; }
+[data-pick="dots"] .mini { --ba: #111416; --me: #1f2528; --pa: #1c2124; --ed: inset 0 0 0 1px #343c40; --ra: 4px; --rb: 4px; background: radial-gradient(circle, #ffffff30 0.8px, #0000 1.3px) 0 0 / 6px 6px, radial-gradient(circle at 15% 60%, #2f9b54, transparent 50%), radial-gradient(circle at 90% 40%, #2b7fb8, transparent 50%), #111416; }
+[data-pick="metal"] .mini { --ba: #221f1d; --me: linear-gradient(#6d645d, #3e3935); --pa: linear-gradient(160deg, #6a625b, #3d3834 50%, #544d47); --ed: inset 0 1px #a89c91; --ra: 3px; --rb: 4px; }
+[data-pick="grain"] .mini { --ba: #211a2b; --me: #4a3f55; --pa: linear-gradient(125deg, #8f4a2c, #46367d); --pb: linear-gradient(305deg, #8f4a2c, #46367d); --ra: 4px; --rb: 6px; }
+[data-pick="float"] .mini { --ba: #171b24; --me: #4b5568; --pa: linear-gradient(#333c4d, #262d3b); --ed: 0 5px 8px -2px #000; --ra: 4px; --rb: 6px; }
+[data-pick="float"] .mini::before { inset: auto 26% 5px; height: 8px; z-index: 1; }
+[data-pick="float"] .mini::after, [data-pick="float"] .mini i { top: 10px; }
 
 /* Only for this mockup: switch from anywhere on the page */
 .try { position: fixed; left: 14px; bottom: 14px; z-index: 20; display: grid; gap: 2px; padding: 5px; border-radius: 12px; background: #14161ce6; box-shadow: 0 0 0 1px #ffffff24; color: #e8ebf2; font-size: 0.9375rem; text-shadow: none; }
@@ -666,10 +764,10 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 .try button:hover { background: #ffffff17; }
 .try button[aria-pressed="true"] { background: #ffffff2e; }
 .covered .try { display: none; }
-@media (max-width: 600px) { .picks { order: -1; grid-column: 1 / -1; justify-self: center; } .try { display: flex; left: 50%; bottom: 8px; translate: -50%; } .themes fieldset { grid-template-columns: 1fr 1fr; left: 0; translate: -12px; } .picks .fonts:not(.themes) fieldset { left: auto; right: 0; translate: 12px; } }
+@media (max-width: 600px) { .picks { order: -1; grid-column: 1 / -1; justify-self: center; } .try { display: flex; left: 50%; bottom: 8px; translate: -50%; } .try button { padding-inline: 9px; } [data-theme="float"] .try { bottom: 84px; } .themes fieldset { grid-template-columns: repeat(3, 1fr); left: 0; translate: -12px; } .picks .fonts:not(.themes) fieldset { left: auto; right: 0; translate: 12px; } }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="/themes/main.js?v=38" data-v="ca608a2c" defer></script>
+<script src="/themes/main.js?v=38" data-v="c87b433a" defer></script>
 <!-- Loads the old site in the background when someone is about to click it. main.js does so for the other pages. -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/old/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -764,12 +862,14 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
 	<div class="picks">
 	<details class="fonts themes">
-		<summary>Theme: <span>Aurora</span></summary>
+		<summary>Theme: <span>Edge</span></summary>
 		<fieldset aria-label="Theme">
 			<label data-pick="glass"><input type="radio" name="theme" value="glass" data-name="Glass"><span class="mini" aria-hidden="true"><i></i></span>Glass</label>
-			<label data-pick="aurora"><input type="radio" name="theme" value="aurora" data-name="Aurora"><span class="mini" aria-hidden="true"><i></i></span>Aurora</label>
 			<label data-pick="edge"><input type="radio" name="theme" value="edge" data-name="Edge"><span class="mini" aria-hidden="true"><i></i></span>Edge</label>
-			<label data-pick="soft"><input type="radio" name="theme" value="soft" data-name="Soft"><span class="mini" aria-hidden="true"><i></i></span>Soft</label>
+			<label data-pick="dots"><input type="radio" name="theme" value="dots" data-name="Dots"><span class="mini" aria-hidden="true"><i></i></span>Dots</label>
+			<label data-pick="metal"><input type="radio" name="theme" value="metal" data-name="Metal"><span class="mini" aria-hidden="true"><i></i></span>Metal</label>
+			<label data-pick="grain"><input type="radio" name="theme" value="grain" data-name="Grain"><span class="mini" aria-hidden="true"><i></i></span>Grain</label>
+			<label data-pick="float"><input type="radio" name="theme" value="float" data-name="Float"><span class="mini" aria-hidden="true"><i></i></span>Float</label>
 		</fieldset>
 	</details>
 	<details class="fonts">
@@ -800,6 +900,6 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	</div>
 	<a href="/old/">The old site</a>
 </footer>
-<div class="try" role="group" aria-label="Theme"><button type="button" value="glass">Glass</button><button type="button" value="aurora">Aurora</button><button type="button" value="edge">Edge</button><button type="button" value="soft">Soft</button></div>
+<div class="try" role="group" aria-label="Theme"><button type="button" value="glass">Glass</button><button type="button" value="edge">Edge</button><button type="button" value="dots">Dots</button><button type="button" value="metal">Metal</button><button type="button" value="grain">Grain</button><button type="button" value="float">Float</button></div>
 </body>
 </html>
