@@ -61,7 +61,7 @@
 @media (scripting: none) { .demo { display: none; } }
 
 /* An arrow to that button, from the moment you use the desktop until you have found it */
-.hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; } /* after the lists on both sides */
 .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
 .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
@@ -70,8 +70,8 @@
 /* What the keys and the mouse do: two lists that wait behind the desktop and come out on both sides
    once you click it. Only where there is room for them. The outer element keeps its place, for the snakes. */
 .flap { display: none; }
-@media (min-width: 1520px) and (hover: hover) {
-	.flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+@media (min-width: 1620px) and (hover: hover) {
+	.flap { --wide: min(50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 500px; visibility: hidden; transition: visibility 0.28s; }
 	.flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
 	.out .flap { width: var(--wide); /* what the snakes keep out of */ visibility: visible; transition: none; }
 	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
@@ -85,14 +85,14 @@
 }
 /* All rows are whole pixels high, or Firefox moves some of them by one when the slide is over */
 .flap > div > * { --row: round(4.2cqh, 1px); }
-.flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
+.flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: 1.0625rem; font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
 .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .flap div > div + div { margin-top: round(1.7cqh, 1px); }
-.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: var(--row); }
-.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
+.flap h4 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 650; line-height: var(--row); }
+.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: 1rem; line-height: var(--row); white-space: nowrap; }
 .flap span { margin-right: auto; }
 .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-.flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
+.flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
 .flap b { cursor: default; }
 .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
 .flap p:has(button:only-of-type):hover { color: var(--ink); }
@@ -245,13 +245,13 @@
 
 /* What to press, also for a tap. This and the list below it are for windows too narrow for the ones that slide out. */
 .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
-.keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 1rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
 .keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
 .keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
 .keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }
 
 /* What the mouse does, by where it is. Pointing at a group shows the place. */
-.mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 0.9375rem; line-height: 1.5; }
+.mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 1rem; line-height: 1.5; }
 .mouse dt { color: var(--ink); font-weight: 650; }
 .mouse dd { margin: 2px 0 0; color: var(--soft); }
 .mouse b { color: var(--c1); font-weight: 650; }
@@ -262,7 +262,7 @@
 /* ---------- The rest of the page ---------- */
 .changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
 .changes h3 { color: color-mix(in oklab, var(--c1) 40%, var(--ink)); font-size: 1.0625rem; font-weight: 650; }
-.changes li { margin-top: 10px; color: var(--text); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.changes li { margin-top: 10px; color: var(--text); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 .changes .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 .shots a { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--pane); transition: border-color 0.25s; }
@@ -272,11 +272,11 @@
 .linux .card { padding: 12px 12px 18px; }
 .linux .card :is(h3, p) { margin-inline: 8px; }
 .linux .card h3 { margin-top: 14px; font-size: 1.125rem; }
-.linux .card p { font-size: 0.9375rem; line-height: 1.45; }
+.linux .card p { font-size: 1rem; line-height: 1.45; }
 .sketch { display: block; width: 100%; height: auto; border-radius: 9px; }
 .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 34px; margin-top: 14px; }
 .tools a { font-weight: 650; }
-.tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+.tools p { margin-top: 4px; color: var(--soft); font-size: 1rem; line-height: 1.45; }
 
 @media (hover: none) { /* no keyboard there */
 	.keys kbd, .grow span, .mouse { display: none; }

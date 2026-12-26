@@ -321,7 +321,7 @@ a { color: inherit; }
 	border-radius: 10px;
 	background: var(--float);
 	color: var(--ink);
-	font-size: 0.9375rem;
+	font-size: 1rem;
 	font-weight: 500;
 	white-space: nowrap;
 	opacity: 0;
@@ -456,7 +456,7 @@ h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02
 .pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px color-mix(in srgb, var(--cast) 60%, transparent); }
 .pic .tall { height: 280px; }
 
-footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 1rem; }
 footer a:hover { color: var(--ink); }
 footer a:last-child { justify-self: end; }
 
@@ -538,13 +538,13 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.colors { width: 38px; }
 }
 @media (max-width: 420px) {
-	.menu nav { gap: 0; padding-left: 13px; font-size: 0.9375rem; }
+	.menu nav { gap: 0; padding-left: 13px; }
 	.menu a { padding-inline: 6px; }
 	.menu .brand { font-size: 1.125rem; }
 	.modes { width: 32px; margin-left: 2px; }
 }
 @media (max-width: 374px) {
-	.menu nav { padding-left: 11px; font-size: 0.875rem; }
+	.menu nav { padding-left: 11px; }
 	.menu a { padding-inline: 4.5px; }
 	.menu .brand { font-size: 1rem; }
 }
@@ -612,14 +612,14 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .desk:hover:not(:focus-within, .whole) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 20%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 @media (scripting: none) {
 :where(.linux) .demo { display: none; } }
-:where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+:where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 :where(.linux) .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; }
 :where(.linux) .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
 :where(.linux) .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
 @keyframes here { 50% { translate: 0 -5px; } }
 :where(.linux) .flap { display: none; }
-@media (min-width: 1520px) and (hover: hover) {
-:where(.linux) .flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
+@media (min-width: 1620px) and (hover: hover) {
+:where(.linux) .flap { --wide: min(50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 500px; visibility: hidden; transition: visibility 0.28s; }
 :where(.linux) .flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
 :where(.linux) .out .flap { width: var(--wide);  visibility: visible; transition: none; }
 :where(.linux) .flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
@@ -631,14 +631,14 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .out .flap > div { transition: translate 0.36s cubic-bezier(0.22, 0.75, 0.45, 0.95); }
 }
 :where(.linux) .flap > div > * { --row: round(4.2cqh, 1px); }
-:where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
+:where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: 1.0625rem; font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
 :where(.linux) .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 :where(.linux) .flap div > div + div { margin-top: round(1.7cqh, 1px); }
-:where(.linux) .flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: var(--row); }
-:where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
+:where(.linux) .flap h4 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 650; line-height: var(--row); }
+:where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: 1rem; line-height: var(--row); white-space: nowrap; }
 :where(.linux) .flap span { margin-right: auto; }
 :where(.linux) .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
+:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
 :where(.linux) .flap b { cursor: default; }
 :where(.linux) .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; }
 :where(.linux) .flap p:has(button:only-of-type):hover { color: var(--ink); }
@@ -770,11 +770,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 @keyframes third { 0%, 76% { opacity: 0; } }
 :where(.linux) .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
-:where(.linux) .keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+:where(.linux) .keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 1rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
 :where(.linux) .keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
 :where(.linux) .keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
 :where(.linux) .keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }
-:where(.linux) .mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 0.9375rem; line-height: 1.5; }
+:where(.linux) .mouse { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin: 24px 8px 0; text-align: left; font-size: 1rem; line-height: 1.5; }
 :where(.linux) .mouse dt { color: var(--ink); font-weight: 650; }
 :where(.linux) .mouse dd { margin: 2px 0 0; color: var(--soft); }
 :where(.linux) .mouse b { color: var(--c1); font-weight: 650; }
@@ -783,7 +783,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .hero:has(~ .mouse [data-on="other"]:hover, [data-on="other"]:hover) .symbol { outline: 2px solid #ffa066; outline-offset: -2px; }
 :where(.linux) .changes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 30px; margin-top: 18px; padding: 24px 28px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet) padding-box; }
 :where(.linux) .changes h3 { color: color-mix(in oklab, var(--c1) 40%, var(--ink)); font-size: 1.0625rem; font-weight: 650; }
-:where(.linux) .changes li { margin-top: 10px; color: var(--text); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+:where(.linux) .changes li { margin-top: 10px; color: var(--text); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 :where(.linux) .changes .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 :where(.linux) .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 :where(.linux) .shots a { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--pane); transition: border-color 0.25s; }
@@ -793,11 +793,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 .linux .card { padding: 12px 12px 18px; }
 .linux .card :is(h3, p) { margin-inline: 8px; }
 .linux .card h3 { margin-top: 14px; font-size: 1.125rem; }
-.linux .card p { font-size: 0.9375rem; line-height: 1.45; }
+.linux .card p { font-size: 1rem; line-height: 1.45; }
 :where(.linux) .sketch { display: block; width: 100%; height: auto; border-radius: 9px; }
 :where(.linux) .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 34px; margin-top: 14px; }
 :where(.linux) .tools a { font-weight: 650; }
-:where(.linux) .tools p { margin-top: 4px; color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
+:where(.linux) .tools p { margin-top: 4px; color: var(--soft); font-size: 1rem; line-height: 1.45; }
 @media (hover: none) {
 :where(.linux) .keys kbd, :where(.linux) .grow span, :where(.linux) .mouse { display: none; }
 :where(.linux) .desk.whole { --grow: 34px; }

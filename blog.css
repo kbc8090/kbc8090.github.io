@@ -7,8 +7,8 @@ body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --name: oklch(var(--title) calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
 .posts h2, .sheet h1 { color: var(--name); }
-.when { color: var(--date); font-size: 0.875rem; text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) var(--halo), transparent); }
-.blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
+.when { color: var(--date); text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) var(--halo), transparent); }
+.blog .go { margin-top: 18px; font-weight: 600; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the page's title, for screen readers */
@@ -16,8 +16,8 @@ body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
 .posts .card { height: 100%; padding: 20px 22px 18px; background-color: var(--sheet); }
 /* Whole pixels per line, or some lines would jump by one when a post turns back into its box */
 .posts h2 { font-size: 1.125rem; line-height: 1.25; line-height: round(1.25em, 1px); letter-spacing: -0.01em; }
-.posts p { margin-top: 8px; color: var(--text); font-size: 0.9375rem; line-height: round(1.5em, 1px); }
-.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); font-size: 0.875rem; } /* always at the bottom of its box */
+.posts p { margin-top: 8px; color: var(--text); font-size: 1rem; line-height: round(1.5em, 1px); }
+.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); } /* always at the bottom of its box */
 
 /* A post opening from the list, or going back to it (see blog.js) */
 .blog { position: relative; margin-left: round(down, max(0px, 50% - 580px), 1px); /* in the middle, but never on half a pixel */ }
@@ -76,10 +76,10 @@ article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11
 /* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
 article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--c2); }
 article blockquote > * + * { margin-top: 0.8em; }
-article code { padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in srgb, var(--gleam) 8%, transparent); font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
+article code { padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in srgb, var(--gleam) 8%, transparent); font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 1rem; }
 article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--well); line-height: 1.5; }
-article pre code { padding: 0; background: none; font-size: 0.85rem; }
+article pre code { padding: 0; background: none; }
 article img { border-radius: 12px; }
 article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line); }
-article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
+article table { display: block; overflow-x: auto; border-collapse: collapse; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
