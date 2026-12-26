@@ -85,9 +85,10 @@ addEventListener("pageshow", (e) => {
 	--cast: #000; /* shadows of boxes */
 	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
 	--small-shade: 1px 1px 3px #000; /* and everything else */
-	--haze: 1; /* strength of the background glow */
-	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lamp: 23.8%; /* strength of the background glow */
 	--lift: 1; /* how much lighter its colors are than on black */
+	--least: 0; /* and how dark or light they can get, */
+	--light: 0.6; /* so that text over them stays readable */
 	--halo: 50%; /* and of the glow around dates */
 	--most: 1; /* the lightest that the two colors below can get */
 	--title: 0.89; /* lightness of the titles in the blog */
@@ -101,8 +102,8 @@ addEventListener("pageshow", (e) => {
 	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
 	--on: #08090c; /* text on the two colors */
 	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
-	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
-	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
+	--g1: oklch(clamp(var(--least), var(--l1) * 0.8 * var(--lift), var(--light)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(clamp(var(--least), var(--l2) * 0.84 * var(--lift), var(--light)) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
 	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
@@ -115,7 +116,7 @@ addEventListener("pageshow", (e) => {
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
-	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-x: clip; /* on both html and body, so nothing makes the page wider but sticky still works */
 	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
 	scroll-behavior: smooth; /* for the links within the page */
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
@@ -139,8 +140,8 @@ addEventListener("pageshow", (e) => {
 	--cast: #0009;
 	--shade: 2px 2px 4px #000a;
 	--small-shade: 1px 1px 2px #000a;
-	--haze: 0.8;
-	--hero-haze: 0.8;
+	--lamp: 21%;
+	--light: 0.58;
 	--track: 0.25;
 }
 [data-mode="light"] {
@@ -163,9 +164,10 @@ addEventListener("pageshow", (e) => {
 	--cast: #2b3a5e59;
 	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
 	--small-shade: 0 1px 2px #1d274026;
-	--haze: 2.2; /* white swallows color, so there is more of it here */
-	--hero-haze: 1.25;
+	--lamp: 29.2%; /* white swallows color, so there is more of it here */
 	--lift: 1.2;
+	--least: 0.8;
+	--light: 1;
 	--halo: 20%;
 	--most: 0.6;
 	--title: 0.36;
@@ -203,6 +205,16 @@ addEventListener("pageshow", (e) => {
 }
 
 :root { overflow-y: auto; transition: none; }
+/* ---------- Glow: two colors that drift about, each on its own side of the page ----------
+   Two balls each, which circle each other. main.js puts them there just after the first paint, and moves them.
+   They stay in the window while the page scrolls over them. */
+.lamp { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; /* does not change with a phone's address bar */ z-index: -1; overflow: hidden; contain: strict; pointer-events: none; animation: glow 1s ease-out; }
+@keyframes glow { from { opacity: 0; } }
+.lamp i { --of: var(--g1); --much: var(--lamp); position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--of) calc(var(--much) * 1), transparent), color-mix(in srgb, var(--of) calc(var(--much) * 0.94), transparent) 12%, color-mix(in srgb, var(--of) calc(var(--much) * 0.76), transparent) 25%, color-mix(in srgb, var(--of) calc(var(--much) * 0.52), transparent) 40%, color-mix(in srgb, var(--of) calc(var(--much) * 0.29), transparent) 55%, color-mix(in srgb, var(--of) calc(var(--much) * 0.12), transparent) 70%, color-mix(in srgb, var(--of) calc(var(--much) * 0.03), transparent) 85%, transparent); will-change: transform; }
+.lamp .second { --of: var(--g2); --much: calc(var(--lamp) * 0.88); }
+/* Noise, far too faint to see. It stops dark gradients showing bands. */
+.lamp::after { content: ""; position: absolute; inset: 0; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="); }
+
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
 
@@ -218,10 +230,7 @@ addEventListener("pageshow", (e) => {
 body {
 	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
 	display: grid; place-content: center; justify-items: center; gap: 20px;
-	background:
-		radial-gradient(60vmax 40vmax at 30% 40%, color-mix(in srgb, var(--g1) calc(var(--haze) * 18%), transparent), transparent),
-		radial-gradient(60vmax 40vmax at 70% 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 19%), transparent), transparent),
-		var(--bg);
+	background: var(--bg);
 	color: var(--ink); text-align: center;
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; text-shadow: var(--shade); }
@@ -240,6 +249,9 @@ const between = (a, b) => a + Math.random() * (b - a);
 const css = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)); // a number set in index.html
 const CELL = 28; // size of the background grid's squares, in pixels
 const onPage = []; // what to do each time a page has come in, also the first one
+
+/* ---------- What can wait until the page has been drawn once ---------- */
+const later = (job) => requestAnimationFrame(() => setTimeout(job));
 
 /* ---------- Faint light on the background grid, under the pointer ----------
    Drawn once, soft edge and all, and from then on only moved. It goes from square to square, so its
@@ -309,13 +321,15 @@ if (matchMedia('(any-hover: hover)').matches) {
 }
 
 /* ---------- One clock for everything that moves ----------
-   Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, when there is a post to read, when the desktop on the
-   Linux page covers everything, and when nobody has touched the page for a while. */
+   The snakes and the glow step together, so the screen is redrawn once per step and not three times.
+   It stops when the tab is hidden, when the desktop on the Linux page covers everything, and when
+   nobody has touched the page for a while. Where there is a post to read, only the glow goes on. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
-const steps = [];
-const still = () => document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
+const steps = [];  // the snakes
+const always = []; // the glow
+const reading = () => root.classList.contains('reading');
+const still = () => document.hidden || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {
@@ -324,9 +338,9 @@ function tick(now) {
 	}
 	const dt = Math.min(Math.max(now - before, 0) / 1000, 0.1); // never backwards, and no leaps after a pause
 	before = now;
-	for (const step of steps) step(now, dt);
+	for (const step of reading() ? always : [...steps, ...always]) step(now, dt);
 	// Not on every frame: fast screens would redraw far more often than anyone can see
-	setTimeout(() => requestAnimationFrame(tick), 1000 / FPS - 8);
+	setTimeout(() => requestAnimationFrame(tick), 1000 / (reading() ? 10 : FPS) - 8);
 }
 function wake() {
 	touched = performance.now();
@@ -338,6 +352,74 @@ function wake() {
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
 onPage.push(wake);
+
+/* ---------- The glow: two colors that drift about, each on its own side of the page ----------
+   Each side has two balls that circle each other, now one and now two, so its shape keeps changing. They are drawn
+   once, and from then on only moved. They are so soft and slow that ten moves a second look the same as moving them on
+   every frame, and cost far less. */
+later(() => {
+	const PAUSE = 0.1; // seconds between two moves
+	const SIZES = [0.86, 0.7]; // how big the two are, compared to the size below
+	const lamp = document.createElement('div');
+	lamp.className = 'lamp';
+	lamp.setAttribute('aria-hidden', 'true');
+	// From -1 to 1 and back, over and over, but hardly ever the same way: two waves of different lengths, in seconds
+	const drift = (...lengths) => {
+		const waves = lengths.map((length, i) => [i ? 0.38 : 0.62, Math.PI * 2 / length, between(0, Math.PI * 2)]);
+		return (time) => waves.reduce((sum, [much, speed, start]) => sum + much * Math.sin(time * speed + start), 0);
+	};
+	const sides = [-1, 1].map((way) => ({
+		way,
+		balls: SIZES.map((share) => {
+			const el = document.createElement('i');
+			if (way > 0) el.className = 'second';
+			lamp.append(el);
+			return { el, share };
+		}),
+		across: drift(109, 74),
+		down: drift(91, 56),
+		apart: drift(39, 26),
+		turned: between(0, Math.PI * 2),
+	}));
+	let time = 0, waited = 0, half, tall, size;
+
+	const move = () => {
+		const whole = (n) => Math.round(n * devicePixelRatio) / devicePixelRatio;
+		for (const { way, balls, across, down, apart, turned } of sides) {
+			const angle = way * time * Math.PI * 2 / 61 + turned;
+			const gap = size * (0.34 + 0.2 * apart(time));
+			balls.forEach(({ el, share }, i) => {
+				const turn = i ? -gap : gap;
+				// From as near to the middle as it can come with only its faint edge over it, to the edge of the window
+				const near = Math.min(0.64 * size * share, half);
+				const out = 0.5 + 0.34 * across(time) + turn * Math.cos(angle) / half;
+				const x = half + way * (near + (half * 1.04 - near) * Math.min(Math.max(out, 0), 1));
+				const y = tall * (0.5 + 0.36 * down(time)) + turn * Math.sin(angle);
+				el.style.transform = `translate(${whole(x)}px,${whole(y)}px)`;
+			});
+		}
+	};
+	always.push((now, dt) => {
+		time += dt;
+		waited += dt;
+		if (waited < PAUSE - 0.01) return;
+		waited = 0;
+		move();
+	});
+	// Also runs once at the start
+	new ResizeObserver(() => {
+		half = lamp.clientWidth / 2;
+		tall = lamp.clientHeight;
+		size = Math.min(Math.max(half * 0.66, 210), 660, Math.max(tall * 0.75, 300));
+		for (const { el, share } of sides.flatMap(({ balls }) => balls)) {
+			const radius = Math.round(size * share);
+			el.style.width = el.style.height = `${radius * 2}px`;
+			el.style.margin = `${-radius}px`;
+		}
+		move();
+	}).observe(lamp);
+	document.body.prepend(lamp);
+});
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
 {

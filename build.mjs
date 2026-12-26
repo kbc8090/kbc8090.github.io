@@ -19,7 +19,7 @@ const home = readFileSync('index.html', 'utf8');
 const take = (pattern) => home.match(pattern)?.[0] ?? stop(`build.mjs could not find ${pattern} in index.html`);
 const styles = take(/(?<=<style>)[^]*?(?=<\/style>)/);
 const looks = take(/(?<=<style>)[^]*?(?=\n\*, \*::before)/); // only the fonts, the colors and the three modes
-const grid = take(/\/\* -{10} Background grid[^]*?(?=\/\* -{10} Floating menu)/); // how the light and the snakes look
+const grid = take(/\/\* -{10} Glow[^]*?(?=\/\* -{10} Floating menu)/); // how the glow, the light and the snakes look
 const pickFont = take(/<script>try [^]*?<\/script>/);
 const script = take(/main\.js\?v=\d+/);
 const version = (text) => createHash('sha1').update(text).digest('hex').slice(0, 8);
@@ -48,7 +48,7 @@ writeFileSync('golf/golf.js', golf);
 const golfHead = `<style data-golf>${readFileSync('golf/golf.css', 'utf8')}</style>\n<script type="module" src="/golf/golf.js?v=${version(golf)}"></script>\n`;
 const parts = readFileSync('main.js', 'utf8').split(/\n(?=\/\* -{10} )/);
 const part = (title) => parts.find((text) => text.startsWith(`/* ---------- ${title}`)) ?? stop(`build.mjs could not find the part "${title}" in main.js`);
-const background = [parts[0], ...['Faint light on the background grid', 'One clock for everything', 'Snakes that wander'].map(part)].join('\n');
+const background = [parts[0], ...['What can wait', 'Faint light on the background grid', 'One clock for everything', 'The glow: two colors', 'Snakes that wander'].map(part)].join('\n');
 const logo = take(/<svg width="0"[^]*?<\/svg>/);
 const menu = take(/<header class="menu">[^]*?<\/header>/);
 const footer = take(/<footer>[^]*?<\/footer>/);
@@ -224,10 +224,7 @@ ${grid.trim()}
 body {
 	box-sizing: border-box; margin: 0; min-height: 100svh; padding: 24px;
 	display: grid; place-content: center; justify-items: center; gap: 20px;
-	background:
-		radial-gradient(60vmax 40vmax at 30% 40%, color-mix(in srgb, var(--g1) calc(var(--haze) * 18%), transparent), transparent),
-		radial-gradient(60vmax 40vmax at 70% 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 19%), transparent), transparent),
-		var(--bg);
+	background: var(--bg);
 	color: var(--ink); text-align: center;
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; text-shadow: var(--shade); }

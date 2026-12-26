@@ -83,9 +83,10 @@
 	--cast: #000; /* shadows of boxes */
 	--shade: 2px 2px 4px #000; /* shadows of text, the same as on the old site: headings */
 	--small-shade: 1px 1px 3px #000; /* and everything else */
-	--haze: 1; /* strength of the background glow */
-	--hero-haze: 1; /* and of the brighter part behind the player */
+	--lamp: 23.8%; /* strength of the background glow */
 	--lift: 1; /* how much lighter its colors are than on black */
+	--least: 0; /* and how dark or light they can get, */
+	--light: 0.6; /* so that text over them stays readable */
 	--halo: 50%; /* and of the glow around dates */
 	--most: 1; /* the lightest that the two colors below can get */
 	--title: 0.89; /* lightness of the titles in the blog */
@@ -99,8 +100,8 @@
 	--line: color-mix(in srgb, var(--gleam) 11%, transparent);
 	--on: #08090c; /* text on the two colors */
 	/* Deeper versions for the background glow; the light ones go grey when they are this faint */
-	--g1: oklch(calc(var(--l1) * 0.8 * var(--lift)) calc(var(--k1) * 1.23) var(--h1));
-	--g2: oklch(calc(var(--l2) * 0.84 * var(--lift)) calc(var(--k2) * 1.2) var(--h2));
+	--g1: oklch(clamp(var(--least), var(--l1) * 0.8 * var(--lift), var(--light)) calc(var(--k1) * 1.23) var(--h1));
+	--g2: oklch(clamp(var(--least), var(--l2) * 0.84 * var(--lift), var(--light)) calc(var(--k2) * 1.2) var(--h2));
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
 	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
@@ -113,7 +114,7 @@
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
-	overflow-x: clip; /* on both html and body, so the glow is clipped but sticky still works */
+	overflow-x: clip; /* on both html and body, so nothing makes the page wider but sticky still works */
 	overflow-y: scroll; /* a scrollbar on short pages too, or the menu shifts from one page to the next */
 	scroll-behavior: smooth; /* for the links within the page */
 	scrollbar-color: var(--bar) var(--groove); /* the handle, then the track it runs in */
@@ -137,8 +138,8 @@
 	--cast: #0009;
 	--shade: 2px 2px 4px #000a;
 	--small-shade: 1px 1px 2px #000a;
-	--haze: 0.8;
-	--hero-haze: 0.8;
+	--lamp: 21%;
+	--light: 0.58;
 	--track: 0.25;
 }
 [data-mode="light"] {
@@ -161,9 +162,10 @@
 	--cast: #2b3a5e59;
 	--shade: 1px 2px 4px #1d274038; /* solid black would smudge on white */
 	--small-shade: 0 1px 2px #1d274026;
-	--haze: 2.2; /* white swallows color, so there is more of it here */
-	--hero-haze: 1.25;
+	--lamp: 29.2%; /* white swallows color, so there is more of it here */
 	--lift: 1.2;
+	--least: 0.8;
+	--light: 1;
 	--halo: 20%;
 	--most: 0.6;
 	--title: 0.36;
@@ -213,22 +215,15 @@ a { color: inherit; }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 30; padding: 10px 16px; background: var(--ink); color: var(--bg); text-shadow: none; border-radius: 8px; }
 .skip:focus { top: 12px; }
 
-/* ---------- Glow: the light behind the player, carried on down the page.
-   The noise is far too faint to see; it stops dark gradients showing bands.
-   This is slow to draw, so main.js switches it on just after the first paint. ---------- */
-.glow body::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background:
-		url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="),
-		radial-gradient(closest-side, color-mix(in srgb, var(--g1) calc(var(--haze) * 22.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--haze) * 13.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--haze) * 5.3%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--haze) * 1.3%), transparent) 82%, transparent) calc(50% - 560px) 620px / 1300px 1300px repeat-y,
-		radial-gradient(closest-side, color-mix(in srgb, var(--g2) calc(var(--haze) * 20.1%), transparent), color-mix(in srgb, var(--g2) calc(var(--haze) * 12.5%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--haze) * 4.8%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--haze) * 1.2%), transparent) 82%, transparent) calc(50% + 560px) 1160px / 1400px 1400px repeat-y;
-	pointer-events: none;
-	animation: glow 1s ease-out;
-}
+/* ---------- Glow: two colors that drift about, each on its own side of the page ----------
+   Two balls each, which circle each other. main.js puts them there just after the first paint, and moves them.
+   They stay in the window while the page scrolls over them. */
+.lamp { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; /* does not change with a phone's address bar */ z-index: -1; overflow: hidden; contain: strict; pointer-events: none; animation: glow 1s ease-out; }
 @keyframes glow { from { opacity: 0; } }
+.lamp i { --of: var(--g1); --much: var(--lamp); position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--of) calc(var(--much) * 1), transparent), color-mix(in srgb, var(--of) calc(var(--much) * 0.94), transparent) 12%, color-mix(in srgb, var(--of) calc(var(--much) * 0.76), transparent) 25%, color-mix(in srgb, var(--of) calc(var(--much) * 0.52), transparent) 40%, color-mix(in srgb, var(--of) calc(var(--much) * 0.29), transparent) 55%, color-mix(in srgb, var(--of) calc(var(--much) * 0.12), transparent) 70%, color-mix(in srgb, var(--of) calc(var(--much) * 0.03), transparent) 85%, transparent); will-change: transform; }
+.lamp .second { --of: var(--g2); --much: calc(var(--lamp) * 0.88); }
+/* Noise, far too faint to see. It stops dark gradients showing bands. */
+.lamp::after { content: ""; position: absolute; inset: 0; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///8AAAD///8AAAAIKWj8AAAABHRSTlMAAAIDGKxVogAABEtJREFUeNoBQAS/+wFjbWgxu4EDDcMS9Herm1lKBAuQLDKf/QJydMfUJdTGEu4A3X8fd0KV5iM81rtryTYf9ABSPRbwDkgoPbfAvxvGVuhIAuo9OsvoX+5bf+ZD/EEX8icDzRdjPh442dJHff6I+RsMygLOA5r9saIBZeZ0A+2JsU4lAh2fProm0VzuoxI77mTqo8UBigtvrc4wVpQC6g9yrCUR9AON0AIIU5i66Xehk/PvIhHSAaEryavs+dzR0mC2s2+S+EECCLrHQOmY96+Pbe+7Al/XYQS2XCwdF8ugYrJIsI8aB/z+AWv10UDgAli3IK8eMntVrdwD+T4az8P64UpWEeLyrpIHYQDyiHfSXX7rQToY+bs1+ehZATIdZWqsCNnc/bcEnssz3QIEJNkDXKMG1SYiq6IgkA3C0gQPgfCr+zFKHZsQWiYci6lpA0X0BeNA9LP2qQQkFgM3Eb0AS8lHVORbi3nYEvliL5748QMV9VdCgxbDsOnjRUVr5jDkAf4prmJpEA+eTlJKIWOuvPMBy/JIkpMbwUAYMQ/n3KDoigMFiQnslDSRu3UupcLfVffUAGdJUxE5ohjI7Vvx/H+V2BYDtABhIhv0bY8TEwAi4QZl3AL6Cs1PRFS+QD8WNqH/hvgzAxB3GLG+16ScRsbma6gE2+0DCdsHtFJWFkmFE6SBIfvJVgDaGAgzCcvi9dVQAnlu7gLDBBGME0kexvNwt+gm2skHku0EN0EAmGwdCwMiTRwPySM/QwBNFHfeyw/bJejgMpl9wQE3BK2VQPAuBt7+2q80CHlRehQBmy3KGEMK7j1P27u7qDJSwwC3ZFs9slXFuKzgr0nG/of0AgaYxEbixBJIU8LsJP288hcD6LW3lPCj4EPyrorvnAK+1QME3alq1QXG/G5h2Tw47konApo7P96x3ljwq28DNRd+jzMD4ka8jd/TPtjczrBOWmNn+gHeMkvqxQlYGCkZ5WWALqN0AJHwMcM0YpcU3CvVRsxdxdIDSOeW2aLb07b9/GnmJUlpzQAd53MA9eZA8cgXDO/XNzq8AhaSq2jU5XNx7hH9r/3bJRYEYUshKhBVsg8A3x3GJLXcfAOScVA5utMF7kjyOBTFFlN1A/MdB2ixmapRzfE6cv20rAQAa05J0Z908+05zmJuNfIyqgLsEhCHYv0fliCL44UB8CkHAy9+61hFmtyINWoWXwEJ/igCE0yR1XsTx1sD6r2dBTivLwNPZA9Bx67vQPG5bnhJlCryACVhd9Un/kuo+inOn0aSyvMA1hTOegB/5voFhhCX9h4XGwGS7c9x7MZJsBsmNBdpcWzPAeiQyyc7FRcWDcA0BRf1NAwBxsw+9G7DO1dBN0BBBEbcTgHPCQKkBzP2dEWy6qGaLtLZA91+90LXwfa73438XNo4mjcCKvGd/lrwYJj0EAMugx/GFQNYtsKxwIByJkC7XDIJcxkHKe37YPc5jUwAAAAASUVORK5CYII="); }
 
 /* ---------- Background grid ----------
    Never drawn as a whole: it only shows where the light and the snakes from main.js are. */
@@ -321,7 +316,7 @@ a { color: inherit; }
 	border-radius: 10px;
 	background: var(--float);
 	color: var(--ink);
-	font-size: 1rem;
+	font-size: 0.9375rem;
 	font-weight: 500;
 	white-space: nowrap;
 	opacity: 0;
@@ -383,17 +378,6 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 }
 
 .hero { position: relative; max-width: 820px; margin: clamp(26px, 2.8vw, 36px) auto 0; }
-.hero::before {
-	content: "";
-	position: absolute;
-	inset: -26% -36%;
-	z-index: -1;
-	background:
-		radial-gradient(closest-side at 32% 48%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 51.0%), transparent), color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 31.6%), transparent) 30%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 12.2%), transparent) 60%, color-mix(in srgb, var(--g1) calc(var(--hero-haze) * 3.1%), transparent) 82%, transparent),
-		radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 34.0%), transparent), color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 21.1%), transparent) 30%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 8.2%), transparent) 60%, color-mix(in srgb, var(--mid) calc(var(--hero-haze) * 2.0%), transparent) 82%, transparent),
-		radial-gradient(closest-side at 68% 52%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 41.7%), transparent), color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 25.9%), transparent) 30%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 10.0%), transparent) 60%, color-mix(in srgb, var(--g2) calc(var(--hero-haze) * 2.5%), transparent) 82%, transparent);
-	pointer-events: none; /* it can end up in front of the text above */
-}
 .hero img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gleam) 14%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 
 /* ---------- The boxed paragraph with a snake running round its border ---------- */
@@ -456,7 +440,7 @@ h2 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02
 .pic img { max-height: 100%; width: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 20px 50px color-mix(in srgb, var(--cast) 60%, transparent); }
 .pic .tall { height: 280px; }
 
-footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 1rem; }
+footer { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: center; gap: 12px; margin-top: clamp(56px, 6vw, 80px); padding-block: 20px 28px; color: var(--soft); font-size: 0.9375rem; }
 footer a:hover { color: var(--ink); }
 footer a:last-child { justify-self: end; }
 
@@ -538,13 +522,13 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.colors { width: 38px; }
 }
 @media (max-width: 420px) {
-	.menu nav { gap: 0; padding-left: 13px; }
+	.menu nav { gap: 0; padding-left: 13px; font-size: 0.9375rem; }
 	.menu a { padding-inline: 6px; }
 	.menu .brand { font-size: 1.125rem; }
 	.modes { width: 32px; margin-left: 2px; }
 }
 @media (max-width: 374px) {
-	.menu nav { padding-left: 11px; }
+	.menu nav { padding-left: 11px; font-size: 0.875rem; }
 	.menu a { padding-inline: 4.5px; }
 	.menu .brand { font-size: 1rem; }
 }
@@ -557,7 +541,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="/main.js?v=37" defer></script>
+<script src="/main.js?v=38" defer></script>
 <style data-for="blog">
 
 /* ---------- The blog. build.mjs adds this to the home page's styles above. ---------- */
@@ -568,8 +552,8 @@ body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
 /* Titles in a very faded second color, dates in a faded first color with a slight glow */
 .blog { --name: oklch(var(--title) calc(var(--k2) * 0.25) var(--h2)); --date: color-mix(in oklab, var(--c1) 40%, var(--ink)); }
 .posts h2, .sheet h1 { color: var(--name); }
-.when { color: var(--date); text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) var(--halo), transparent); }
-.blog .go { margin-top: 18px; font-weight: 600; }
+.when { color: var(--date); font-size: 0.875rem; text-shadow: var(--small-shade), 0 0 10px color-mix(in srgb, var(--c1) var(--halo), transparent); }
+.blog .go { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; }
 
 /* The list: boxes like the home page's cards, three to a row where there is room */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the page's title, for screen readers */
@@ -577,8 +561,8 @@ body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
 .posts .card { height: 100%; padding: 20px 22px 18px; background-color: var(--sheet); }
 /* Whole pixels per line, or some lines would jump by one when a post turns back into its box */
 .posts h2 { font-size: 1.125rem; line-height: 1.25; line-height: round(1.25em, 1px); letter-spacing: -0.01em; }
-.posts p { margin-top: 8px; color: var(--text); font-size: 1rem; line-height: round(1.5em, 1px); }
-.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); } /* always at the bottom of its box */
+.posts p { margin-top: 8px; color: var(--text); font-size: 0.9375rem; line-height: round(1.5em, 1px); }
+.posts .when { margin-top: auto; padding-top: 16px; color: var(--date); font-size: 0.875rem; } /* always at the bottom of its box */
 
 /* A post opening from the list, or going back to it (see blog.js) */
 .blog { position: relative; margin-left: round(down, max(0px, 50% - 580px), 1px); /* in the middle, but never on half a pixel */ }
@@ -637,12 +621,12 @@ article blockquote { position: relative; margin-inline: 0; padding: 11px 18px 11
 /* Flat on the outside and round on the inside, like the mark beside the selected result in an address bar */
 article blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--c2); }
 article blockquote > * + * { margin-top: 0.8em; }
-article code { padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in srgb, var(--gleam) 8%, transparent); font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 1rem; }
+article code { padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in srgb, var(--gleam) 8%, transparent); font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.86em; }
 article pre { overflow-x: auto; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--well); line-height: 1.5; }
-article pre code { padding: 0; background: none; }
+article pre code { padding: 0; background: none; font-size: 0.85rem; }
 article img { border-radius: 12px; }
 article hr { height: 1px; margin-block: 1.6em; border: 0; background: var(--line); }
-article table { display: block; overflow-x: auto; border-collapse: collapse; }
+article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; }
 article th, article td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); text-align: left; }
 </style>
 <script data-for="blog" src="/blog.js?v=d45b67d3" defer></script>
