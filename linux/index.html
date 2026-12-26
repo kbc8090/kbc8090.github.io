@@ -627,20 +627,18 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 :where(.linux) .hero ~ :is(.keys, .mouse) { display: none; } 
 }
-@property --slide { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @supports (-moz-appearance: none) {
-:where(.linux) .flap > div { --slide: var(--away, 0px); translate: var(--slide); transition: --slide 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
-:where(.linux) .out .flap > div { --slide: 0px; translate: var(--slide); transition: --slide 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
-:where(.linux) .out .flap ~ .flap > div { --slide: -0.02px; } 
+:where(.linux) .out .flap > div { transition: translate 0.36s cubic-bezier(0.22, 0.75, 0.45, 0.95); }
 }
-:where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+:where(.linux) .flap > div > * { --row: round(4.2cqh, 1px); }
+:where(.linux) .flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
 :where(.linux) .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-:where(.linux) .flap div > div + div { margin-top: 1.7cqh; }
-:where(.linux) .flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
-:where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+:where(.linux) .flap div > div + div { margin-top: round(1.7cqh, 1px); }
+:where(.linux) .flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: var(--row); }
+:where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
 :where(.linux) .flap span { margin-right: auto; }
 :where(.linux) .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
 :where(.linux) .flap b { cursor: default; }
 :where(.linux) .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; }
 :where(.linux) .flap p:has(button:only-of-type):hover { color: var(--ink); }

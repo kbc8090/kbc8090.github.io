@@ -79,22 +79,20 @@
 	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 	.hero ~ :is(.keys, .mouse) { display: none; } /* they say the same */
 }
-/* While something slides, Firefox draws its text a bit lower, so every row would jump when it stops.
-   It does not when it gets each place from a variable. Chrome has no such trouble, and slides better without. */
-@property --slide { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+/* While it slides, Firefox draws the text a bit softer. Without the slow end you do not see that change. */
 @supports (-moz-appearance: none) {
-	.flap > div { --slide: var(--away, 0px); translate: var(--slide); transition: --slide 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
-	.out .flap > div { --slide: 0px; translate: var(--slide); transition: --slide 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
-	.out .flap ~ .flap > div { --slide: -0.02px; } /* in windows of an odd width 0 is just past the middle of a pixel, and it would jump there */
+	.out .flap > div { transition: translate 0.36s cubic-bezier(0.22, 0.75, 0.45, 0.95); }
 }
-.flap h3 { display: flex; align-items: center; gap: 9px; height: 5.4cqh; margin-bottom: 1.6cqh; color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: 1; white-space: nowrap; }
+/* All rows are whole pixels high, or Firefox moves some of them by one when the slide is over */
+.flap > div > * { --row: round(4.2cqh, 1px); }
+.flap h3 { display: flex; align-items: center; gap: 9px; height: round(5.4cqh, 1px); margin-bottom: round(1.6cqh, 1px); color: color-mix(in oklab, var(--c2) 45%, var(--ink)); font-size: clamp(15px, 3.3cqh, 17px); font-weight: 650; line-height: round(5.4cqh, 1px); white-space: nowrap; }
 .flap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.flap div > div + div { margin-top: 1.7cqh; }
-.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: 4.2cqh; }
-.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: 4.2cqh; color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: 1; white-space: nowrap; }
+.flap div > div + div { margin-top: round(1.7cqh, 1px); }
+.flap h4 { margin: 0; color: var(--ink); font-size: clamp(12.5px, 2.7cqh, 14.5px); font-weight: 650; line-height: var(--row); }
+.flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
 .flap span { margin-right: auto; }
 .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-.flap :is(button, b) { min-width: 3.7cqh; height: 3.6cqh; margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(3.6cqh - 2px); cursor: pointer; }
+.flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
 .flap b { cursor: default; }
 .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
 .flap p:has(button:only-of-type):hover { color: var(--ink); }
