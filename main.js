@@ -8,9 +8,6 @@ const onPage = []; // what to do each time a page has come in, also the first on
 /* ---------- What can wait until the page has been drawn once ---------- */
 const later = (job) => requestAnimationFrame(() => setTimeout(job));
 
-/* ---------- Page glow: fade it in ---------- */
-later(() => root.classList.add('glow'));
-
 /* ---------- Light that follows the pointer across a card ---------- */
 addEventListener('pointermove', (e) => {
 	const el = e.target.closest?.('.card');
@@ -411,13 +408,15 @@ brand.addEventListener('focus', () => brand.matches(':focus-visible') && point(t
 brand.addEventListener('blur', () => { if (!brand.matches(':hover')) point(false); }); // a new page takes the focus away as well
 
 /* ---------- One clock for everything that moves ----------
-   Both kinds of snake step together, so the screen is redrawn once per step and not twice.
-   It stops when the tab is hidden, when there is a post to read, when the desktop on the
-   Linux page covers everything, and when nobody has touched the page for a while. */
+   The snakes and the glow step together, so the screen is redrawn once per step and not three times.
+   It stops when the tab is hidden, when the desktop on the Linux page covers everything, and when
+   nobody has touched the page for a while. Where there is a post to read, only the glow goes on. */
 const FPS = 30;   // steps per second; more costs more
 const REST = 60;  // seconds without the pointer, keys or scrolling before everything pauses
-const steps = [];
-const still = () => document.hidden || root.classList.contains('reading') || root.classList.contains('covered');
+const steps = [];  // the snakes
+const always = []; // the glow
+const reading = () => root.classList.contains('reading');
+const still = () => document.hidden || root.classList.contains('covered');
 let ticking = false, before = 0, touched = 0;
 function tick(now) {
 	if (still() || now - touched > REST * 1000) {
@@ -426,9 +425,9 @@ function tick(now) {
 	}
 	const dt = Math.min(Math.max(now - before, 0) / 1000, 0.1); // never backwards, and no leaps after a pause
 	before = now;
-	for (const step of steps) step(now, dt);
+	for (const step of reading() ? always : [...steps, ...always]) step(now, dt);
 	// Not on every frame: fast screens would redraw far more often than anyone can see
-	setTimeout(() => requestAnimationFrame(tick), 1000 / FPS - 8);
+	setTimeout(() => requestAnimationFrame(tick), 1000 / (reading() ? 10 : FPS) - 8);
 }
 function wake() {
 	touched = performance.now();
@@ -440,6 +439,74 @@ function wake() {
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'resize']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', wake);
 onPage.push(wake);
+
+/* ---------- The glow: two colors that drift about, each on its own side of the page ----------
+   Each side has two balls that circle each other, now one and now two, so its shape keeps changing. They are drawn
+   once, and from then on only moved. They are so soft and slow that ten moves a second look the same as moving them on
+   every frame, and cost far less. */
+later(() => {
+	const PAUSE = 0.1; // seconds between two moves
+	const SIZES = [0.86, 0.7]; // how big the two are, compared to the size below
+	const lamp = document.createElement('div');
+	lamp.className = 'lamp';
+	lamp.setAttribute('aria-hidden', 'true');
+	// From -1 to 1 and back, over and over, but hardly ever the same way: two waves of different lengths, in seconds
+	const drift = (...lengths) => {
+		const waves = lengths.map((length, i) => [i ? 0.38 : 0.62, Math.PI * 2 / length, between(0, Math.PI * 2)]);
+		return (time) => waves.reduce((sum, [much, speed, start]) => sum + much * Math.sin(time * speed + start), 0);
+	};
+	const sides = [-1, 1].map((way) => ({
+		way,
+		balls: SIZES.map((share) => {
+			const el = document.createElement('i');
+			if (way > 0) el.className = 'second';
+			lamp.append(el);
+			return { el, share };
+		}),
+		across: drift(109, 74),
+		down: drift(91, 56),
+		apart: drift(39, 26),
+		turned: between(0, Math.PI * 2),
+	}));
+	let time = 0, waited = 0, half, tall, size;
+
+	const move = () => {
+		const whole = (n) => Math.round(n * devicePixelRatio) / devicePixelRatio;
+		for (const { way, balls, across, down, apart, turned } of sides) {
+			const angle = way * time * Math.PI * 2 / 61 + turned;
+			const gap = size * (0.34 + 0.2 * apart(time));
+			balls.forEach(({ el, share }, i) => {
+				const turn = i ? -gap : gap;
+				// From as near to the middle as it can come with only its faint edge over it, to the edge of the window
+				const near = Math.min(0.64 * size * share, half);
+				const out = 0.5 + 0.34 * across(time) + turn * Math.cos(angle) / half;
+				const x = half + way * (near + (half * 1.04 - near) * Math.min(Math.max(out, 0), 1));
+				const y = tall * (0.5 + 0.36 * down(time)) + turn * Math.sin(angle);
+				el.style.transform = `translate(${whole(x)}px,${whole(y)}px)`;
+			});
+		}
+	};
+	always.push((now, dt) => {
+		time += dt;
+		waited += dt;
+		if (waited < PAUSE - 0.01) return;
+		waited = 0;
+		move();
+	});
+	// Also runs once at the start
+	new ResizeObserver(() => {
+		half = lamp.clientWidth / 2;
+		tall = lamp.clientHeight;
+		size = Math.min(Math.max(half * 0.66, 210), 660, Math.max(tall * 0.75, 300));
+		for (const { el, share } of sides.flatMap(({ balls }) => balls)) {
+			const radius = Math.round(size * share);
+			el.style.width = el.style.height = `${radius * 2}px`;
+			el.style.margin = `${-radius}px`;
+		}
+		move();
+	}).observe(lamp);
+	document.body.prepend(lamp);
+});
 
 /* ---------- Snakes that wander along the background grid, except where there is a post to read ---------- */
 {

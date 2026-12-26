@@ -12,7 +12,6 @@
 /* ---------- The desktop: a small dwm (see linux.js) ----------
    It keeps the colors of the real one, whatever the page's own are */
 .linux .hero { max-width: none; height: clamp(430px, 55vw, max(430px, min(612px, 100svh - 230px))); margin-top: 46px; }
-.linux .hero::before { inset: -16% -22%; }
 .linux .hero img { border-radius: 0; box-shadow: none; }
 .desk {
 	--bar: 26px;
