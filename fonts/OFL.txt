@@ -1,7 +1,7 @@
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 Copyright 2019 The Golos Text Project Authors (https://github.com/googlefonts/golos-text)
 Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)
-Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+Copyright 2024 The Parkinsans Project Authors (https://github.com/redstonedesign/parkinsans)
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 Copyright 2019 The Recursive Project Authors (https://github.com/arrowtype/recursive)
