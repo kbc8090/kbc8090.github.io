@@ -221,6 +221,12 @@ html { cursor: var(--arrow) 4 4, default; }
 a, button, summary, label, input { cursor: var(--arrow) 4 4, pointer; }
 :is(a, button, summary, label, input):active { cursor: var(--arrow-down) 4 4, pointer; }
 
+/* Selected text: the background runs from one of the two colors to the other and back, a step further with every
+   paragraph. Always equally light, so the text on it stays readable whatever colors are rolled. */
+@property --step { syntax: "<number>"; inherits: true; initial-value: 0; }
+:is(main, section, article, .cards, .posts) > * { --step: calc(abs(mod(sibling-index() - 1, 12) - 6) / 6); }
+::selection { background: color-mix(in srgb, color-mix(in oklch, oklch(0.6 var(--k2) var(--h2)), oklch(0.6 var(--k1) var(--h1)) calc(var(--step) * 100%)) 55%, transparent); color: var(--ink); }
+
 *, *::before, *::after { box-sizing: border-box; }
 body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; text-shadow: var(--small-shade); }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
