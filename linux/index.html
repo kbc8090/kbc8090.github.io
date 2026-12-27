@@ -105,6 +105,14 @@
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
 	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	/* The mouse pointer: an arrow edged in the two colors, a little smaller while you press something. Pictures cannot
+	   read variables, so main.js puts the colors in when new ones are rolled. */
+	--arrow-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linejoin='round'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%2310131a' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-dark-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linejoin='round' transform='translate(.63 .63) scale(.86)'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%2310131a' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-light: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%23fff' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-light-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round' transform='translate(.63 .63) scale(.86)'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%23fff' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow: var(--arrow-dark);
+	--arrow-down: var(--arrow-dark-down);
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
 
@@ -145,6 +153,8 @@
 [data-mode="light"] {
 	color-scheme: light;
 	--at: 2;
+	--arrow: var(--arrow-light);
+	--arrow-down: var(--arrow-light-down);
 	--bg: #f2f4f8;
 	--panel: #fff;
 	--pane: #ffffffb8;
@@ -201,6 +211,10 @@
 	::-webkit-scrollbar { width: 14px; background: var(--groove); }
 	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
 }
+
+html { cursor: var(--arrow) 4 4, default; }
+a, button, summary, label, input { cursor: var(--arrow) 4 4, pointer; }
+:is(a, button, summary, label, input):active { cursor: var(--arrow-down) 4 4, pointer; }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { position: relative; display: flow-root; margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; text-shadow: var(--small-shade); }
@@ -282,9 +296,9 @@ a { color: inherit; }
    blinks while the page changes under it. */
 .modes { position: relative; display: flex; flex: none; height: 32px; margin: 0 0 0 8px; padding: 0; border: 0; border-radius: 10px; background: #868ea024; }
 .modes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 36px; border-radius: 10px; background: #868ea070; transform: translateX(calc(var(--at) * 100%)); transition: transform 0.2s cubic-bezier(0.3, 0.9, 0.3, 1); }
-.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); cursor: pointer; transition: color 0.15s; }
+.modes label { position: relative; display: grid; place-items: center; width: 36px; color: var(--soft); transition: color 0.15s; }
 .modes label:hover, .modes label:has(:checked) { color: var(--ink); }
-.modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.modes input { position: absolute; inset: 0; margin: 0; opacity: 0; }
 .modes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .modes:has(:focus-visible)::before { outline: 2px solid var(--c1); outline-offset: 2px; }
 /* The page melts from one brightness into the other, while the switch itself just moves on */
@@ -295,7 +309,7 @@ a { color: inherit; }
 ::view-transition-new(modes) { animation: none; }
 .switching :not(.modes, .modes *), .switching :not(.modes)::before, .switching ::after { transition: none !important; }
 
-.colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.colors { position: relative; display: grid; place-items: center; width: 52px; height: 44px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; }
 .colors circle { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .colors circle:first-of-type { fill: var(--c1); }
 /* Without this the blend below isolates the whole menu, and its glass stops blurring the page */
@@ -446,7 +460,7 @@ footer a:last-child { justify-self: end; }
 
 /* The font picker */
 .fonts { position: relative; z-index: 2; }
-summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; cursor: pointer; transition: border-color 0.2s; }
+summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; transition: border-color 0.2s; }
 summary::-webkit-details-marker { display: none; }
 summary:hover, [open]:not(.closing) > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
 summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
@@ -481,11 +495,11 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	transition-property: transform, opacity;
 }
 .fonts:not([open]) fieldset { display: none; } /* or its fonts would be fetched before it is opened */
-.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; line-height: round(1.4em, 1px); /* whole pixels, or some rows would jump by one at the end */ text-align: center; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.fonts label { position: relative; padding: 9px 6px; border-radius: 10px; color: var(--soft); font-size: 1.0625rem; font-weight: 550; line-height: 1.4; line-height: round(1.4em, 1px); /* whole pixels, or some rows would jump by one at the end */ text-align: center; white-space: nowrap; transition: color 0.15s, background-color 0.15s; }
 .fonts label:hover { background: color-mix(in srgb, var(--gleam) 7%, transparent); color: var(--ink); }
 .fonts label:has(:checked) { background: color-mix(in srgb, var(--mid) 24%, transparent); color: var(--ink); }
 .fonts label:has(:focus-visible) { outline: 2px solid var(--c1); }
-.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.fonts input { position: absolute; inset: 0; margin: 0; opacity: 0; }
 
 @media (max-width: 800px) { .fonts fieldset { grid-template-columns: repeat(4, 1fr); width: min(600px, 100vw - 48px); } }
 @media (max-width: 760px) {
@@ -541,7 +555,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	.menu::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
-<script src="/main.js?v=38" defer></script>
+<script src="/main.js?v=39" defer></script>
 <style data-for="linux">
 
 @font-face { font-family: "Bar"; src: url("/fonts/ubuntu-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
@@ -569,7 +583,6 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 	text-shadow: none;
 	-webkit-user-select: none;
 	user-select: none;
-	cursor: default;
 	transition: box-shadow 0.25s;
 }
 :where(.linux) .desk.whole { --grow: 58px; }
@@ -587,7 +600,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .bare:not(.whole) .grow { display: none; }
 :where(.linux) .bare .grow { height: 25px; border-radius: 0 0 0 8px; opacity: 0.6; }
 :where(.linux) .bare .grow:hover { opacity: 1; }
-:where(.linux) .demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); cursor: pointer; transition: opacity 0.35s; }
+:where(.linux) .demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); transition: opacity 0.35s; }
 :where(.linux) .demo svg, :where(.linux) .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
 :where(.linux) .demo svg { margin-right: -33px;  animation: here 1.2s 1.2s ease-in-out 16; }
 :where(.linux) .used .demo svg { animation: none; }
@@ -595,7 +608,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .desk:hover:not(:focus-within, .whole) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c1) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 20%, transparent), 0 40px 90px color-mix(in srgb, var(--cast) 80%, transparent); }
 @media (scripting: none) {
 :where(.linux) .demo { display: none; } }
-:where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+:where(.linux) .hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 :where(.linux) .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; }
 :where(.linux) .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
 :where(.linux) .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
@@ -605,7 +618,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
 :where(.linux) .flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
 :where(.linux) .out .flap { width: var(--wide);  visibility: visible; transition: none; }
-:where(.linux) .flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+:where(.linux) .flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
 :where(.linux) .flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
 :where(.linux) .out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 :where(.linux) .hero ~ :is(.keys, .mouse) { display: none; } 
@@ -621,8 +634,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
 :where(.linux) .flap span { margin-right: auto; }
 :where(.linux) .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
-:where(.linux) .flap b { cursor: default; }
+:where(.linux) .flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); }
 :where(.linux) .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; }
 :where(.linux) .flap p:has(button:only-of-type):hover { color: var(--ink); }
 :where(.linux) .flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
@@ -694,7 +706,6 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .line b { position: absolute; left: 0; width: 25px; color: #6a6a85; font-weight: inherit; text-align: right; }
 :where(.linux) .line.now { background: #363646b3; }
 :where(.linux) .line.now b { color: #ffa066; }
-:where(.linux) .line[data-key] { cursor: pointer; }
 @media (hover: hover) {
 :where(.linux) .line[data-key]:hover { background: #363646; } }
 :where(.linux) .win .term { position: absolute; left: 0; bottom: 0; min-height: 100%; padding: 5px 7px; white-space: pre; }
@@ -719,13 +730,13 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 :where(.linux) .win[data-name="nitrogen"][hidden] { display: none; }
 :where(.linux) .picking .win:not([data-name="nitrogen"]), :where(.linux) .peek .win:not([data-name="nitrogen"]) { opacity: 0.12; transition-duration: 0.25s; }
 :where(.linux) .papers { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; flex: 1; min-height: 0; padding: 4px; overflow: auto; scrollbar-width: thin; border: 1px solid #16161d; border-radius: 3px; background: #1f1f28; }
-:where(.linux) .desk .papers button { padding: 3px; border-radius: 3px; cursor: pointer; }
+:where(.linux) .desk .papers button { padding: 3px; border-radius: 3px; }
 :where(.linux) .papers img { display: block; width: 100%; height: auto; border-radius: 1px; }
 :where(.linux) .desk .papers button:hover { background: #363646; }
 :where(.linux) .desk .papers button[aria-pressed="true"] { background: #957fb8; }
 :where(.linux) .picked, :where(.linux) .unsaved { display: flex; align-items: center; gap: 6px; }
 :where(.linux) .picked span { flex: 1; overflow: hidden; color: #c8c093; text-align: center; text-overflow: ellipsis; }
-:where(.linux) .desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; cursor: pointer; }
+:where(.linux) .desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; }
 :where(.linux) .desk :is(.picked, .unsaved) button:hover { background: #54546d; }
 :where(.linux) .desk :is(.picked, .unsaved) button:last-child { background: #7fb4ca; color: #16161d; }
 :where(.linux) .desk :is(.picked, .unsaved) button:last-child:hover { background: #a3d4d5; }
@@ -753,7 +764,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 @keyframes third { 0%, 76% { opacity: 0; } }
 :where(.linux) .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
-:where(.linux) .keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+:where(.linux) .keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; transition: color 0.15s, border-color 0.15s; }
 :where(.linux) .keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
 :where(.linux) .keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
 :where(.linux) .keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }

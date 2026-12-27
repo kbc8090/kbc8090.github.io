@@ -28,7 +28,6 @@
 	text-shadow: none;
 	-webkit-user-select: none;
 	user-select: none;
-	cursor: default;
 	transition: box-shadow 0.25s;
 }
 .desk.whole { --grow: 58px; }
@@ -51,7 +50,7 @@
 .bare .grow:hover { opacity: 1; }
 
 /* Says that you can use it. It steps back while you do, and the arrow is still once you have. */
-.demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); cursor: pointer; transition: opacity 0.35s; }
+.demo { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; gap: 7px; margin: 0; padding: 0; border: 0; translate: -50%; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 1.125rem; font-weight: 650; line-height: 22px; white-space: nowrap; text-shadow: var(--small-shade), 0 0 16px color-mix(in srgb, var(--c1) 55%, transparent); transition: opacity 0.35s; }
 .demo svg, .hint svg { width: 26px; height: 24px; margin-top: 7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c1)) drop-shadow(0 0 12px var(--c1)); }
 .demo svg { margin-right: -33px; /* so the words are in the middle */ animation: here 1.2s 1.2s ease-in-out 16; }
 .used .demo svg { animation: none; }
@@ -60,7 +59,7 @@
 @media (scripting: none) { .demo { display: none; } }
 
 /* An arrow to that button, from the moment you use the desktop until you have found it */
-.hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.hint { position: absolute; right: 7px; bottom: calc(100% + 3px); display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--c1) 80%, var(--ink)); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 20px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .desk:focus-within:not(.known) + .hint { opacity: 1; visibility: visible; transition-delay: 0.4s; } /* after the lists on both sides */
 .desk:focus-within:not(.known) + .hint svg { animation: here 1s 0.7s ease-in-out 4; }
 .desk:focus-within:not(.known) .grow { color: #ffa066; filter: drop-shadow(0 0 5px #ffa066); }
@@ -73,7 +72,7 @@
 	.flap { --wide: clamp(192px, 50vw - 584px, 262px); --away: calc(100% + 30px); display: block; position: absolute; top: 42px; right: 100%; bottom: 22px; min-height: 440px; visibility: hidden; transition: visibility 0.28s; }
 	.flap ~ .flap { --away: calc(-100% - 30px); right: auto; left: 100%; }
 	.out .flap { width: var(--wide); /* what the snakes keep out of */ visibility: visible; transition: none; }
-	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; cursor: default; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
+	.flap > div { position: absolute; top: 0; right: -20px; bottom: 0; width: calc(var(--wide) + 20px); container-type: size; padding: 14px 32px 12px 16px; border: 1.5px solid var(--c2); border-radius: 14px; background: color-mix(in oklab, var(--c2) 7%, var(--bg)); box-shadow: 0 0 24px color-mix(in srgb, var(--c2) 28%, transparent); text-align: left; -webkit-user-select: none; user-select: none; translate: var(--away); transition: translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.6); }
 	.flap ~ .flap > div { right: auto; left: -20px; padding: 14px 16px 12px 32px; }
 	.out .flap > div { translate: 0; transition: translate 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
 	.hero ~ :is(.keys, .mouse) { display: none; } /* they say the same */
@@ -91,8 +90,7 @@
 .flap p { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); color: var(--soft); font-size: clamp(12.5px, 2.7cqh, 14.5px); line-height: var(--row); white-space: nowrap; }
 .flap span { margin-right: auto; }
 .flap :is(i, em) { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-style: normal; font-weight: 600; }
-.flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); cursor: pointer; }
-.flap b { cursor: default; }
+.flap :is(button, b) { min-width: 3.7cqh; height: calc(var(--row) - 4px); margin: 0; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--c2) 12%, transparent); color: color-mix(in oklab, var(--c2) 60%, var(--ink)); font: inherit; font-size: 0.93em; font-weight: 650; text-align: center; text-shadow: inherit; line-height: calc(var(--row) - 6px); }
 .flap button:only-of-type::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 6px; } /* all of the line is the button */
 .flap p:has(button:only-of-type):hover { color: var(--ink); }
 .flap button:hover { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 30%, transparent); color: var(--ink); }
@@ -176,7 +174,6 @@
 .line b { position: absolute; left: 0; width: 25px; color: #6a6a85; font-weight: inherit; text-align: right; }
 .line.now { background: #363646b3; }
 .line.now b { color: #ffa066; }
-.line[data-key] { cursor: pointer; }
 @media (hover: hover) { .line[data-key]:hover { background: #363646; } }
 .win .term { position: absolute; left: 0; bottom: 0; min-height: 100%; padding: 5px 7px; white-space: pre; } /* the newest line is at the bottom */
 .desk .artix { width: 12px; height: 12px; margin-left: 1px; color: #957fb8; vertical-align: -1px; }
@@ -202,13 +199,13 @@
 .win[data-name="nitrogen"][hidden] { display: none; }
 .picking .win:not([data-name="nitrogen"]), .peek .win:not([data-name="nitrogen"]) { opacity: 0.12; transition-duration: 0.25s; }
 .papers { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; flex: 1; min-height: 0; padding: 4px; overflow: auto; scrollbar-width: thin; border: 1px solid #16161d; border-radius: 3px; background: #1f1f28; }
-.desk .papers button { padding: 3px; border-radius: 3px; cursor: pointer; }
+.desk .papers button { padding: 3px; border-radius: 3px; }
 .papers img { display: block; width: 100%; height: auto; border-radius: 1px; }
 .desk .papers button:hover { background: #363646; }
 .desk .papers button[aria-pressed="true"] { background: #957fb8; }
 .picked, .unsaved { display: flex; align-items: center; gap: 6px; }
 .picked span { flex: 1; overflow: hidden; color: #c8c093; text-align: center; text-overflow: ellipsis; }
-.desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; cursor: pointer; }
+.desk :is(.picked, .unsaved) button { padding: 0 12px; border: 1px solid #16161d; border-radius: 4px; background: #363646; color: #dcd7ba; }
 .desk :is(.picked, .unsaved) button:hover { background: #54546d; }
 .desk :is(.picked, .unsaved) button:last-child { background: #7fb4ca; color: #16161d; }
 .desk :is(.picked, .unsaved) button:last-child:hover { background: #a3d4d5; }
@@ -244,7 +241,7 @@
 
 /* What to press, also for a tap. This and the list below it are for windows too narrow for the ones that slide out. */
 .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; margin: 18px auto 0; }
-.keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.keys button { padding: 6px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--soft); font: inherit; font-size: 0.9375rem; font-weight: 500; text-shadow: inherit; transition: color 0.15s, border-color 0.15s; }
 .keys button:hover { border-color: color-mix(in srgb, var(--mid) 55%, transparent); color: var(--ink); }
 .keys button:active { background-color: color-mix(in srgb, var(--mid) 24%, transparent); }
 .keys kbd { margin-right: 8px; color: var(--c1); font: inherit; font-weight: 650; }
