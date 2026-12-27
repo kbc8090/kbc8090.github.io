@@ -107,6 +107,14 @@ addEventListener("pageshow", (e) => {
 	--mid: color-mix(in oklch, var(--c1), var(--c2));
 	--bar: color-mix(in oklab, var(--c1) 78%, #000);
 	--groove: oklch(var(--track) calc(var(--k2) * 0.2) var(--h2)); /* always this dark, whatever the color */
+	/* The mouse pointer: an arrow edged in the two colors, a little smaller while you press something. Pictures cannot
+	   read variables, so main.js puts the colors in when new ones are rolled. */
+	--arrow-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linejoin='round'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%2310131a' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-dark-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linejoin='round' transform='translate(.63 .63) scale(.86)'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%2310131a' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-light: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%23fff' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow-light-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round' transform='translate(.63 .63) scale(.86)'><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='4.5'/><path d='M4.5 4.5 23 11.5 14.7 14.7 11.5 23Z' fill='%23fff' stroke='url(%23a)' stroke-width='2'/></g></svg>");
+	--arrow: var(--arrow-dark);
+	--arrow-down: var(--arrow-dark-down);
 	transition: 0.7s ease;
 	transition-property: --h1, --h2, --l1, --l2, --k1, --k2;
 
@@ -147,6 +155,8 @@ addEventListener("pageshow", (e) => {
 [data-mode="light"] {
 	color-scheme: light;
 	--at: 2;
+	--arrow: var(--arrow-light);
+	--arrow-down: var(--arrow-light-down);
 	--bg: #f2f4f8;
 	--panel: #fff;
 	--pane: #ffffffb8;
@@ -203,6 +213,10 @@ addEventListener("pageshow", (e) => {
 	::-webkit-scrollbar { width: 14px; background: var(--groove); }
 	::-webkit-scrollbar-thumb { border: 3px solid var(--groove); border-radius: 9px; background: var(--bar); }
 }
+
+html { cursor: var(--arrow) 4 4, default; }
+a, button, summary, label, input { cursor: var(--arrow) 4 4, pointer; }
+:is(a, button, summary, label, input):active { cursor: var(--arrow-down) 4 4, pointer; }
 
 :root { overflow-y: auto; transition: none; }
 /* ---------- Glow: two colors that drift about, each on its own side of the page ----------

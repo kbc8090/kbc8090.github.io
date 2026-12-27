@@ -185,6 +185,18 @@ function dress(part) {
    They last until the tab is closed. The next page puts them on before it is drawn, at the top of index.html. */
 const pageColors = () => Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
 let colors = pageColors();
+// The mouse pointer is a picture, which cannot read those. So its two colors, always written the same way, are replaced.
+function recolorArrow() {
+	const now = getComputedStyle(root);
+	for (const [name, lightest] of [['dark', 1], ['light', 0.6]]) for (const down of ['', '-down']) { // the same as --most
+		let n = 0;
+		const picture = now.getPropertyValue(`--arrow-${name}${down}`).replace(/oklch\([^)]*\)/g, () => {
+			n++;
+			return `oklch(${Math.min(colors[`l${n}`], lightest)} ${colors[`k${n}`]} ${colors[`h${n}`]})`;
+		});
+		root.style.setProperty(`--arrow-${name}${down}`, picture);
+	}
+}
 document.querySelector('.colors').addEventListener('click', () => {
 	colors = {};
 	for (const n of [1, 2]) {
@@ -193,6 +205,7 @@ document.querySelector('.colors').addEventListener('click', () => {
 		colors[`k${n}`] = between(0.04, 0.29); // from pastel to vivid
 	}
 	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
+	recolorArrow();
 	try { localStorage.rolled = sessionStorage.colors = root.style.cssText; } catch {} // blocked: they last until the next page
 });
 // For pages that were already open, or loaded ahead of time, when they were rolled
