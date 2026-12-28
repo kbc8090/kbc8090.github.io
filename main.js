@@ -291,7 +291,7 @@ fonts.addEventListener('change', async ({ target }) => {
 	const top = fonts.getBoundingClientRect().top;
 	setFont(target);
 	// The page may have become longer or shorter, so keep the list where it was
-	if (fonts.open) scrollBy({ top: fonts.getBoundingClientRect().top - top, behavior: 'instant' });
+	scrollBy({ top: fonts.getBoundingClientRect().top - top, behavior: 'instant' });
 	try { localStorage.font = target.value; } catch {} // blocked: it lasts until the next page
 });
 // Browsers hide a closed box at once, so it is only really closed when its animation is over
@@ -907,9 +907,3 @@ addEventListener('pointerover', function warm(e) {
 	document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://github.com' }));
 	removeEventListener('pointerover', warm);
 }, { passive: true });
-
-/* ---------- Our own menu on a right-click: in context.js, which nobody has to wait for ----------
-   Raise the number whenever it changes. */
-if (matchMedia('(any-hover: hover)').matches && 'popover' in HTMLElement.prototype) addEventListener('load', () => {
-	(window.requestIdleCallback ?? setTimeout)(() => document.head.append(Object.assign(document.createElement('script'), { src: '/context.js?v=1' })));
-});
