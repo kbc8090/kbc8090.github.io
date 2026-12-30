@@ -8,7 +8,7 @@
 const FROM = { address: 'website@send.zerix.net', name: 'zerix.net' };
 const PER_HOUR = 5; // messages from one visitor
 
-const answer = (status, error) => Response.json(error ? { error } : { sent: true }, { status, headers: { 'Cache-Control': 'no-store' } });
+const answer = (status, error, code) => Response.json(error ? { error, code } : { sent: true }, { status, headers: { 'Cache-Control': 'no-store' } });
 const oneLine = (text, longest) => String(text ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim().slice(0, longest);
 
 export async function onRequestPost({ request, env }) {
@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env }) {
 		// It also says "success" about a message that bounced
 		if (!reply.ok || !success || result?.permanent_bounces?.length) {
 			console.error('Not sent:', reply.status, JSON.stringify(errors));
-			return answer(502, 'failed');
+			return answer(502, 'failed', errors?.[0]?.code ?? reply.status); // Cloudflare's number for what went wrong
 		}
 	} catch (error) {
 		console.error('Not sent:', error.message);
