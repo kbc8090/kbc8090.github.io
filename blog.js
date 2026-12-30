@@ -2,9 +2,9 @@
    again. The address says which one is open, if any: main.js calls follow() whenever that has changed.
    main.js also loads this file, once someone is on the way to the blog. */
 const LIST = '/blog/';
-// Escape closes a post, unless the font box is open: then it is for that. It listens before the box does.
+// Escape closes a post, unless the font box or the mail box is open: then it is for that. It listens before they do.
 addEventListener('keydown', (e) => {
-	if (e.key !== 'Escape' || fonts.open || !location.pathname.startsWith(LIST) || location.pathname === LIST) return;
+	if (e.key !== 'Escape' || fonts.open || document.querySelector('.letter.open') || !location.pathname.startsWith(LIST) || location.pathname === LIST) return;
 	e.preventDefault(); // or the browser takes it as "stop loading"
 	if (!e.repeat) location.href = LIST;
 }, true);

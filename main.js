@@ -175,7 +175,7 @@ function fuse(link) {
 
 // Everything in a page that does something, once for each page
 function dress(part) {
-	part.querySelectorAll('.go a, .intro > p a, footer a').forEach(fuse);
+	part.querySelectorAll('.go a, .intro > p a, footer a:last-child').forEach(fuse);
 	part.querySelectorAll('.flood').forEach(flood);
 	part.querySelectorAll('.solid').forEach(press);
 	part.querySelectorAll('.track').forEach(runAround);
@@ -907,3 +907,22 @@ addEventListener('pointerover', function warm(e) {
 	document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://github.com' }));
 	removeEventListener('pointerover', warm);
 }, { passive: true });
+
+/* ---------- The button at the bottom opens a box to write in ----------
+   It is in mail.js, fetched once the button comes in sight. Raise the number whenever that file changes.
+   With Ctrl or the like, or if it cannot be fetched, the link does what it always did. */
+const write = document.querySelector('.write');
+const bringMail = () => import('/mail.js?v=1');
+if ('popover' in HTMLElement.prototype) {
+	new IntersectionObserver(([{ isIntersecting }], watch) => {
+		if (!isIntersecting) return;
+		watch.disconnect();
+		(window.requestIdleCallback ?? setTimeout)(() => bringMail().catch(() => {}));
+	}).observe(write);
+	write.setAttribute('role', 'button');
+	write.addEventListener('click', async (e) => {
+		if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		try { (await bringMail()).toggleLetter(); } catch { location.href = write.href; }
+	});
+}
