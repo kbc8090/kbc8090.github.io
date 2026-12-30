@@ -175,7 +175,7 @@ function fuse(link) {
 
 // Everything in a page that does something, once for each page
 function dress(part) {
-	part.querySelectorAll('.go a, .intro > p a, footer a').forEach(fuse);
+	part.querySelectorAll('.go a, .intro > p a, footer a:last-child').forEach(fuse);
 	part.querySelectorAll('.flood').forEach(flood);
 	part.querySelectorAll('.solid').forEach(press);
 	part.querySelectorAll('.track').forEach(runAround);
@@ -185,16 +185,16 @@ function dress(part) {
    They last until the tab is closed. The next page puts them on before it is drawn, at the top of index.html. */
 const pageColors = () => Object.fromEntries(['h1', 'l1', 'k1', 'h2', 'l2', 'k2'].map((n) => [n, css(`--${n}`)]));
 let colors = pageColors();
-// The mouse pointer is a picture, which cannot read those. So its two colors, always written the same way, are replaced.
-function recolorArrow() {
+// The mouse pointers are pictures, which cannot read those. So their two colors, always written the same way, are replaced.
+function recolorPointers() {
 	const now = getComputedStyle(root);
-	for (const [name, lightest] of [['dark', 1], ['light', 0.6]]) for (const down of ['', '-down']) { // the same as --most
+	for (const [mode, lightest] of [['dark', 1], ['light', 0.6]]) for (const name of [`arrow-${mode}`, `arrow-${mode}-down`, `beam-${mode}`]) { // the same as --most
 		let n = 0;
-		const picture = now.getPropertyValue(`--arrow-${name}${down}`).replace(/oklch\([^)]*\)/g, () => {
+		const picture = now.getPropertyValue(`--${name}`).replace(/oklch\([^)]*\)/g, () => {
 			n++;
 			return `oklch(${Math.min(colors[`l${n}`], lightest)} ${colors[`k${n}`]} ${colors[`h${n}`]})`;
 		});
-		root.style.setProperty(`--arrow-${name}${down}`, picture);
+		root.style.setProperty(`--${name}`, picture);
 	}
 }
 document.querySelector('.colors').addEventListener('click', () => {
@@ -205,7 +205,7 @@ document.querySelector('.colors').addEventListener('click', () => {
 		colors[`k${n}`] = between(0.04, 0.29); // from pastel to vivid
 	}
 	for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
-	recolorArrow();
+	recolorPointers();
 	try { localStorage.rolled = sessionStorage.colors = root.style.cssText; } catch {} // blocked: they last until the next page
 });
 // For pages that were already open, or loaded ahead of time, when they were rolled
@@ -628,7 +628,7 @@ later(() => {
 	const sizes = new ResizeObserver(measure); // also runs once for everything new
 	onPage.push(async () => {
 		sizes.disconnect();
-		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .flap, .boxed, .card, .keys button, .changes, .shots a, summary')];
+		blocks = [...document.querySelectorAll('.btn, .hero img, .desk, .flap, .boxed, .card, .keys button, .changes, .shots a, summary, .write')];
 		for (const el of [layer, document.body, ...blocks]) sizes.observe(el); // the layer is as big as the window
 		await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((animation) => animation.finished));
 		measure(); // again, now that they have come in and are in their places
@@ -907,3 +907,22 @@ addEventListener('pointerover', function warm(e) {
 	document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://github.com' }));
 	removeEventListener('pointerover', warm);
 }, { passive: true });
+
+/* ---------- The button at the bottom opens a box to write in ----------
+   It is in mail.js, fetched once the button comes in sight. Raise the number whenever that file changes.
+   With Ctrl or the like, or if it cannot be fetched, the link does what it always did. */
+const write = document.querySelector('.write');
+const bringMail = () => import('/mail.js?v=3');
+if ('popover' in HTMLElement.prototype) {
+	new IntersectionObserver(([{ isIntersecting }], watch) => {
+		if (!isIntersecting) return;
+		watch.disconnect();
+		(window.requestIdleCallback ?? setTimeout)(() => bringMail().catch(() => {}));
+	}).observe(write);
+	write.setAttribute('role', 'button');
+	write.addEventListener('click', async (e) => {
+		if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		try { (await bringMail()).toggleLetter(); } catch { location.href = write.href; }
+	});
+}

@@ -59,7 +59,7 @@ body:has(> .blog) { display: flex; flex-direction: column; min-height: 100svh; }
 .sheet > .when { margin-top: 4px; }
 
 article { margin-top: 18px; color: var(--text); overflow-wrap: break-word; }
-article :is(p, li, h1, h2, h3, pre) { cursor: text; } /* the usual one for text, to read and select */
+article :is(p, li, h1, h2, h3, pre) { cursor: var(--beam) 16 16, text; }
 article > * + * { margin-top: 1em; }
 article h1, article h2, article h3 { margin-top: 1.4em; color: var(--ink); }
 article h1, article h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }

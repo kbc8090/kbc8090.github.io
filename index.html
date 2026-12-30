@@ -116,6 +116,10 @@
 	--arrow-dark-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><defs><path id='p' d='M4.5 4.5 20.28 15.02 11.56 16.75 5.68 23.43Z'/></defs><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linejoin='round' fill='none' transform='translate(.63 .63) scale(.86)'><g stroke='%23000'><use href='%23p' stroke-width='5.6' stroke-opacity='.12'/><use href='%23p' stroke-width='4.6' stroke-opacity='.18'/><use href='%23p' stroke-width='3.7' stroke-opacity='.3'/></g><use href='%23p' fill='%2310131a'/><g stroke='url(%23a)'><use href='%23p' stroke-width='3' stroke-opacity='.25'/><use href='%23p' stroke-width='2.2' stroke-opacity='.4'/><use href='%23p' stroke-width='1.3'/></g></g></svg>");
 	--arrow-light: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round'><path d='M4.5 4.5 20.28 15.02 11.56 16.75 5.68 23.43Z' fill='url(%23a)' stroke='url(%23a)' stroke-width='2'/><path d='M5.62 6.45 17.72 14.51 11.03 15.84 6.53 20.96Z' fill='%23fff' stroke='%23fff' stroke-width='.9' stroke-opacity='.5'/></g></svg>");
 	--arrow-light-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='5' y1='5' x2='22' y2='22'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linejoin='round' transform='translate(.63 .63) scale(.86)'><path d='M4.5 4.5 20.28 15.02 11.56 16.75 5.68 23.43Z' fill='url(%23a)' stroke='url(%23a)' stroke-width='2'/><path d='M5.62 6.45 17.72 14.51 11.03 15.84 6.53 20.96Z' fill='%23fff' stroke='%23fff' stroke-width='.9' stroke-opacity='.5'/></g></svg>");
+	/* And the one over text you can read closely or write in */
+	--beam-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><defs><path id='p' d='M12 6.5C14.2 6.5 16 7.3 16 9.5V22.5C16 24.7 14.2 25.5 12 25.5M20 6.5C17.8 6.5 16 7.3 16 9.5M20 25.5C17.8 25.5 16 24.7 16 22.5'/></defs><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='16' y1='6' x2='16' y2='26'><stop stop-color='oklch(0.82 0.15 184)'/><stop offset='1' stop-color='oklch(0.65 0.21 298)'/></linearGradient><g stroke-linecap='round' stroke-linejoin='round' fill='none'><g stroke='%23000'><use href='%23p' stroke-width='7.2' stroke-opacity='.12'/><use href='%23p' stroke-width='6.3' stroke-opacity='.18'/><use href='%23p' stroke-width='5.4' stroke-opacity='.35'/></g><g stroke='url(%23a)'><use href='%23p' stroke-width='4.9' stroke-opacity='.3'/><use href='%23p' stroke-width='4.2'/></g><use href='%23p' stroke='%2310131a' stroke-width='1.7'/></g></svg>");
+	--beam-light: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><defs><path id='p' d='M12 6.5C14.2 6.5 16 7.3 16 9.5V22.5C16 24.7 14.2 25.5 12 25.5M20 6.5C17.8 6.5 16 7.3 16 9.5M20 25.5C17.8 25.5 16 24.7 16 22.5'/></defs><linearGradient id='a' gradientUnits='userSpaceOnUse' x1='16' y1='6' x2='16' y2='26'><stop stop-color='oklch(0.6 0.15 184)'/><stop offset='1' stop-color='oklch(0.6 0.21 298)'/></linearGradient><g stroke-linecap='round' stroke-linejoin='round' fill='none'><g stroke='url(%23a)'><use href='%23p' stroke-width='4.2'/></g><use href='%23p' stroke='%23fff' stroke-width='1.7'/></g></svg>");
+	--beam: var(--beam-dark);
 	--arrow: var(--arrow-dark);
 	--arrow-down: var(--arrow-dark-down);
 	transition: 0.7s ease;
@@ -158,6 +162,7 @@
 [data-mode="light"] {
 	color-scheme: light;
 	--at: 2;
+	--beam: var(--beam-light);
 	--arrow: var(--arrow-light);
 	--arrow-down: var(--arrow-light-down);
 	--bg: #f2f4f8;
@@ -425,7 +430,7 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 .track { position: absolute; inset: -25px; width: calc(100% + 50px); height: calc(100% + 50px); pointer-events: none; }
 
 /* Links in text: a spark lands on the line where the pointer comes in and burns along it to both ends (see main.js) */
-.go a, .intro > p a, footer a {
+.go a, .intro > p a, footer a:last-child {
 	--spark: #fff;
 	position: relative;
 	padding-block: 6px;
@@ -433,9 +438,9 @@ h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 650; line-height: 1.0
 	text-decoration: none;
 	background: linear-gradient(color-mix(in srgb, var(--gleam) 24%, transparent) 0 0) no-repeat 0 calc(100% - 4px) / 100% 1px;
 }
-[data-mode="light"] :is(.go a, .intro > p a, footer a) { --spark: var(--c1); }
-:is(.go a, .intro > p a, footer a)::after { content: ""; position: absolute; inset: auto 0 3px; height: 2px; background: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); clip-path: inset(0 100% 0 0); pointer-events: none; }
-:is(.go a, .intro > p a, footer a).burning::after { clip-path: inset(0); }
+[data-mode="light"] :is(.go a, .intro > p a, footer a:last-child) { --spark: var(--c1); }
+:is(.go a, .intro > p a, footer a:last-child)::after { content: ""; position: absolute; inset: auto 0 3px; height: 2px; background: linear-gradient(90deg, var(--c1), var(--mid), var(--c2)); clip-path: inset(0 100% 0 0); pointer-events: none; }
+:is(.go a, .intro > p a, footer a:last-child).burning::after { clip-path: inset(0); }
 .ember, .fleck { position: absolute; pointer-events: none; }
 .ember { left: -8px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, var(--spark) 14%, color-mix(in srgb, var(--c1) 60%, transparent) 30%, color-mix(in srgb, var(--c1) 18%, transparent) 60%, transparent); }
 .fleck { bottom: 3px; width: 2px; height: 2px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 5px 1px var(--c1); }
@@ -471,11 +476,11 @@ footer a:last-child { justify-self: end; }
 
 /* The font picker */
 .fonts { position: relative; z-index: 2; }
-summary { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; list-style: none; transition: border-color 0.2s; }
+summary, .write { position: relative; z-index: 1; /* above the shadow of its list */ padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane) padding-box; color: var(--ink); font-weight: 550; text-decoration: none; list-style: none; transition: border-color 0.2s; }
 summary::-webkit-details-marker { display: none; }
-summary:hover, [open]:not(.closing) > summary { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
-summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
-[open]:not(.closing) > summary::after { transform: translateY(-2px) rotate(225deg); }
+summary:hover, [open]:not(.closing) > summary, .write:is(:hover, [aria-expanded="true"]) { border-color: color-mix(in srgb, var(--mid) 55%, transparent); }
+:is(summary, .write)::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 2px 10px; border: solid var(--c1); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+[open]:not(.closing) > summary::after, .write[aria-expanded="true"]::after { transform: translateY(-2px) rotate(225deg); }
 .fonts fieldset {
 	position: absolute;
 	bottom: calc(100% + 10px);
@@ -567,7 +572,7 @@ summary::after { content: ""; display: inline-block; width: 7px; height: 7px; ma
 }
 </style>
 <!-- Browsers keep main.js for a while. Raise the number whenever it changes, so nobody gets an old one. -->
-<script src="/main.js?v=39" defer></script>
+<script src="/main.js?v=44" defer></script>
 <script>/* A link clicked before the scripts above are ready waits for them, or the page would load anew instead of animating. Two seconds at most. */
 if (window.navigation) {
 	let link;
@@ -679,7 +684,7 @@ if (window.navigation) {
 </main>
 
 <footer>
-	<a href="mailto:zerix@zerix.net">zerix@zerix.net</a>
+	<a class="write" href="mailto:zerix@zerix.net">Contact Me</a>
 	<details class="fonts">
 		<summary>Font: <span>Bricolage</span></summary>
 		<fieldset aria-label="Font">
