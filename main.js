@@ -912,7 +912,7 @@ addEventListener('pointerover', function warm(e) {
    It is in mail.js, fetched once the button comes in sight. Raise the number whenever that file changes.
    With Ctrl or the like, or if it cannot be fetched, the link does what it always did. */
 const write = document.querySelector('.write');
-const bringMail = () => import('/mail.js?v=3');
+const bringMail = () => import('/mail.js?v=4');
 if ('popover' in HTMLElement.prototype) {
 	new IntersectionObserver(([{ isIntersecting }], watch) => {
 		if (!isIntersecting) return;
