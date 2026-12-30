@@ -3,7 +3,7 @@
 const TO = ['zerix', 'zerix.net'].join('@');
 const style = document.createElement('style');
 style.textContent = `
-.letter { position: fixed; inset: auto; width: 440px; height: 420px; min-width: 0; margin: 0; padding: 0; overflow: visible; border: 0; background: none; color: var(--ink); font-size: 0.9375rem; line-height: 1.5; }
+.letter { position: fixed; inset: auto; min-width: 0; margin: 0; padding: 0; overflow: visible; border: 0; background: none; color: var(--ink); font-size: 0.9375rem; line-height: 1.5; }
 /* The same glass as the menu's, but thicker, as there is more to read on it */
 .letter::before { content: ""; position: absolute; inset: -32px; clip-path: inset(32px round 18px); background: color-mix(in srgb, var(--panel) var(--thick, 62%), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); pointer-events: none; }
 [data-mode="light"] .letter { --thick: 74%; }
@@ -69,7 +69,8 @@ const { from, subject, text, website } = letter.elements;
 const [word, sendButton, ownApp, grip] = ['.word', '.send', '.foot a', '.grip'].map((part) => letter.querySelector(part));
 const EDGE = 12; // it keeps this far from the edge of the window
 const SMALLEST = [320, 330];
-let place = { left: 0, top: 0, width: 440, height: 420 };
+const START = { width: 625, height: 480 };
+let place = { left: 0, top: 0, ...START };
 let small; // what it was before it was made big
 let folding; // the way out
 const button = document.querySelector('.write');
@@ -178,12 +179,10 @@ hold(grip, ({ clientX, clientY }) => {
 grip.addEventListener('click', () => {
 	if (pulled) return pulled = false;
 	const was = { ...place };
-	if (small) { put({ ...small, top: place.top + place.height - small.height }); small = null; }
-	else {
-		small = was;
-		const [width, height] = [720, Math.min(680, innerHeight - 120)];
-		put({ left: place.left, top: place.top + place.height - height, width, height });
-	}
+	const big = { width: Math.max(was.width, 800), height: Math.max(was.height, Math.min(720, innerHeight - 120)) };
+	const next = small ?? (big.width > was.width || big.height > was.height ? big : START); // pulled that big already: back to how it opens
+	small = next === big ? was : null;
+	put({ ...next, left: was.left, top: was.top + was.height - next.height });
 	const sizes = (box) => Object.fromEntries(Object.entries(box).map(([side, size]) => [side, `${Math.round(size)}px`]));
 	letter.animate([sizes(was), sizes(place)], { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
 });
