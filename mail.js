@@ -18,7 +18,7 @@ style.textContent = `
 /* The line under what you are filling in takes on the two colors */
 .letter .line::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; z-index: 1; height: 1px; background: linear-gradient(90deg, var(--c1), var(--c2)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1); pointer-events: none; }
 .letter .line:focus-within::after { transform: none; }
-.letter :is(input, textarea) { min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; caret-color: var(--c1); cursor: text; }
+.letter :is(input, textarea) { min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; caret-color: var(--c1); cursor: var(--beam) 16 16, text; }
 .letter input { flex: 1; align-self: stretch; }
 .letter ::placeholder { color: color-mix(in srgb, var(--soft) 72%, transparent); opacity: 1; }
 .letter :autofill { box-shadow: inset 0 0 0 99px var(--panel); -webkit-text-fill-color: var(--ink); }
