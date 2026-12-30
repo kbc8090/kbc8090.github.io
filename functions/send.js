@@ -12,8 +12,9 @@ const answer = (status, error, code) => Response.json(error ? { error, code } : 
 const oneLine = (text, longest) => String(text ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim().slice(0, longest);
 
 export async function onRequestPost({ request, env }) {
-	const { MAIL_TOKEN, MAIL_ACCOUNT, MAIL_TO } = env;
-	if (!MAIL_TOKEN || !MAIL_ACCOUNT || !MAIL_TO) return answer(503, 'setup');
+	const missing = ['MAIL_TOKEN', 'MAIL_ACCOUNT', 'MAIL_TO'].filter((name) => !env[name]?.trim());
+	if (missing.length) return answer(503, 'setup', missing);
+	const [MAIL_TOKEN, MAIL_ACCOUNT, MAIL_TO] = [env.MAIL_TOKEN, env.MAIL_ACCOUNT, env.MAIL_TO].map((value) => value.trim()); // a space gets copied along easily
 	// Only from a page of this site
 	if (request.headers.get('Origin') !== new URL(request.url).origin) return answer(403, 'origin');
 
